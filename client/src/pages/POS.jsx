@@ -13,6 +13,7 @@ const POS = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [autoPrint, setAutoPrint] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cash');
+    const [lastOrder, setLastOrder] = useState(null);
 
     useEffect(() => {
         const fetchMenu = async () => {
@@ -103,6 +104,7 @@ const POS = () => {
                 payment_method: 'cash'
             });
             console.log('Order Paid:', res.data);
+            setLastOrder({ cart: [...cart], tableNumber }); // Save data for receipt before clearing
             setPaymentMethod('cash');
             setAutoPrint(true);
             setShowReceipt(true);
@@ -343,9 +345,10 @@ const POS = () => {
                 onClose={() => {
                     setShowReceipt(false);
                     setAutoPrint(false);
+                    setLastOrder(null);
                 }}
-                cart={cart.length > 0 ? cart : []} // Handle empty cart after checkout
-                tableNumber={tableNumber}
+                cart={lastOrder ? lastOrder.cart : []}
+                tableNumber={lastOrder ? lastOrder.tableNumber : ''}
                 autoPrint={autoPrint}
                 paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
             />
