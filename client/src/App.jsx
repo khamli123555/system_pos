@@ -1,0 +1,56 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Reports from './pages/Reports';
+import POS from './pages/POS';
+import KitchenView from './pages/KitchenView';
+import CashierDashboard from './pages/CashierDashboard';
+import PrivateRoute from './components/PrivateRoute';
+
+import Sidebar from './components/Sidebar';
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <div className="flex min-h-screen bg-emerald-100 font-sans text-gray-900 overflow-hidden">
+          <Sidebar />
+          <div className="flex-1 h-screen overflow-y-auto">
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/dashboard" element={
+                <PrivateRoute role="admin">
+                  <Dashboard />
+                </PrivateRoute>
+              } />
+              <Route path="/reports" element={
+                <PrivateRoute role="admin">
+                  <Reports />
+                </PrivateRoute>
+              } />
+              <Route path="/pos" element={
+                <PrivateRoute>
+                  <POS />
+                </PrivateRoute>
+              } />
+              <Route path="/kitchen" element={
+                <PrivateRoute>
+                  <KitchenView />
+                </PrivateRoute>
+              } />
+              <Route path="/cashier" element={
+                <PrivateRoute>
+                  <CashierDashboard />
+                </PrivateRoute>
+              } />
+              <Route path="/" element={<Navigate to="/pos" />} />
+            </Routes>
+          </div>
+        </div>
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;

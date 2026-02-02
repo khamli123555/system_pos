@@ -1,0 +1,68 @@
+import { createContext, useState, useEffect } from 'react';
+import axios from 'axios';
+
+export const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+    const [user, setUser] = useState(null);
+    const [token, setToken] = useState(localStorage.getItem('token'));
+    const [loading, setLoading] = useState(true);
+
+    // Configure axios defaults
+    if (token) {
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    }
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            if (token) {
+                try {
+                    // Decode token or fetch user profile if endpoint exists
+                    // For now, assuming token is valid, or validation happens on usage.
+                    // Ideally we have a /me endpoint.
+                    // Let's decode or simulate:
+                    const storedUser = JSON.parse(localStorage.getItem('user'));
+                    if (storedUser) setUser(storedUser);
+
+                } catch (error) {
+                    console.error("Auth check failed", error);
+                    logout();
+                }
+            }
+            setLoading(false);
+        };
+
+        fetchUser();
+    }, [token]);
+
+    const login = async (username, password) => {
+        try {
+            const res = await axios.post('http://localhost:5000/api/auth/login', { username, password });
+            const { token, user } = res.data;
+
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(user));
+            setToken(token);
+            setUser(user);
+            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            return true;
+        } catch (error) {
+            console.error("Login failed", error);
+            throw error;
+        }
+    };
+
+    const logout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setToken(null);
+        setUser(null);
+        delete axios.defaults.headers.common['Authorization'];
+    };
+
+    return (
+        <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
