@@ -23,6 +23,7 @@ const POS = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [autoPrint, setAutoPrint] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cash');
+    const [lastOrder, setLastOrder] = useState(null);
 
     // Data Fetching
     useEffect(() => {
@@ -178,16 +179,13 @@ const POS = () => {
         try {
             const checkoutData = {
                 items: cart,
-                table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
-                order_type: orderType,
-                status: 'paid',
-                payment_method: paymentDetails.method,
-                amount_received: paymentDetails.amountReceived
-            };
-
-            await axios.post('http://localhost:5000/api/orders', checkoutData);
-
-            setPaymentMethod(paymentDetails.method);
+                table_number: tableNumber,
+                order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
+                status: 'paid', // Direct checkout
+                payment_method: 'cash'
+            });
+            console.log('Order Paid:', res.data);
+            setPaymentMethod('cash');
             setAutoPrint(true);
             setShowPayment(false);
             setShowReceipt(true);
@@ -453,9 +451,10 @@ const POS = () => {
                 onClose={() => {
                     setShowReceipt(false);
                     setAutoPrint(false);
+                    setLastOrder(null);
                 }}
-                cart={cart.length > 0 ? cart : []}
-                tableNumber={orderType === 'takeaway' ? 'Emporter' : tableNumber}
+                cart={cart.length > 0 ? cart : []} // Handle empty cart after checkout
+                tableNumber={tableNumber}
                 autoPrint={autoPrint}
                 paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
             />
