@@ -183,7 +183,7 @@ const POS = () => {
                 order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
                 status: 'paid', // Direct checkout
                 payment_method: 'cash'
-            });
+            };
             console.log('Order Paid:', res.data);
             setPaymentMethod('cash');
             setAutoPrint(true);
