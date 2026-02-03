@@ -8,7 +8,7 @@ const Order = sequelize.define('Order', {
         primaryKey: true,
     },
     status: {
-        type: DataTypes.ENUM('open', 'pending', 'completed', 'cancelled', 'paid'),
+        type: DataTypes.ENUM('open', 'pending', 'preparing', 'ready', 'completed', 'cancelled', 'paid'),
         defaultValue: 'open',
     },
     total_amount: {
@@ -20,7 +20,7 @@ const Order = sequelize.define('Order', {
         allowNull: true,
     },
     table_number: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: true,
     },
     notes: {

@@ -80,7 +80,13 @@ exports.createOrder = async (req, res) => {
 exports.getAllOrders = async (req, res) => {
     try {
         const orders = await Order.findAll({
-            include: [OrderItem],
+            include: [{
+                model: OrderItem,
+                include: [{
+                    model: Product,
+                    include: ['Category']
+                }]
+            }],
             order: [['createdAt', 'DESC']]
         });
         res.json(orders);

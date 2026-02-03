@@ -1,34 +1,48 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { ShoppingCart, LayoutGrid, CreditCard, LogOut, Utensils, Send, Printer, User, Search, Trash2, Plus, Minus } from 'lucide-react';
+import { ShoppingCart, LayoutGrid, Utensils, Send, Printer, Search, Trash2, Plus, Minus, ChefHat, ShoppingBag } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
+import PaymentModal from '../components/PaymentModal';
+import toast from 'react-hot-toast';
 
 const POS = () => {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
+
+    // Order State
+    const [orderType, setOrderType] = useState('dine-in'); // 'dine-in' | 'takeaway'
     const [tableNumber, setTableNumber] = useState('');
+
+    // Modals
     const [showReceipt, setShowReceipt] = useState(false);
+    const [showPayment, setShowPayment] = useState(false);
+
+    // UI State
     const [searchQuery, setSearchQuery] = useState('');
     const [autoPrint, setAutoPrint] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cash');
 
+    // Data Fetching
     useEffect(() => {
         const fetchMenu = async () => {
             try {
-                const catRes = await axios.get('http://localhost:5000/api/menu/categories');
+                const [catRes, prodRes] = await Promise.all([
+                    axios.get('http://localhost:5000/api/menu/categories'),
+                    axios.get('http://localhost:5000/api/menu/products')
+                ]);
                 setCategories(catRes.data);
-                const prodRes = await axios.get('http://localhost:5000/api/menu/products');
                 setProducts(prodRes.data);
 
-                // Handle loading an order for edit
+                // Handle edit mode
                 const params = new URLSearchParams(window.location.search);
                 const editId = params.get('edit');
                 if (editId) {
                     const orderRes = await axios.get(`http://localhost:5000/api/orders/${editId}`);
                     const orderData = orderRes.data;
                     setTableNumber(orderData.table_number.toString());
+                    setOrderType(orderData.order_type);
                     setCart(orderData.OrderItems.map(item => ({
                         product_id: item.product_id,
                         name: item.Product?.name,
@@ -36,14 +50,66 @@ const POS = () => {
                         quantity: item.quantity,
                         notes: item.notes || ''
                     })));
+                    toast.success('Commande chargée pour modification');
                 }
             } catch (err) {
                 console.error("Failed to fetch menu/order", err);
+                toast.error('Erreur de chargement du menu');
             }
         };
         fetchMenu();
     }, []);
 
+    // Polling for Ready Orders (Notification)
+    useEffect(() => {
+        const checkReadyOrders = async () => {
+            try {
+                const res = await axios.get('http://localhost:5000/api/orders');
+                // Filter for orders that are 'ready' and were updated recently or not acknowledged
+                // For simplicity, we just check 'ready' status. In production, we'd track "notified" IDs locally.
+                const readyOrders = res.data.filter(o => o.status === 'ready');
+
+                // We use a simple local storage or state to avoid spamming toast
+                const notifiedKey = 'notified_orders';
+                const notified = JSON.parse(Number(sessionStorage.getItem(notifiedKey) || '[]'));
+
+                readyOrders.forEach(order => {
+                    if (!notified.includes(order.id)) {
+                        // Play sound
+                        try {
+                            const audio = new AudioContext(); // Simple beep
+                            const osc = audio.createOscillator();
+                            osc.connect(audio.destination);
+                            osc.frequency.value = 800; // High pitch for alert
+                            osc.start();
+                            osc.stop(audio.currentTime + 0.2);
+                        } catch (e) { }
+
+                        toast.success(`Commande #${order.id} (Table ${order.table_number}) est PRÊTE !`, {
+                            duration: 5000,
+                            icon: '🔔',
+                            style: {
+                                background: '#059669', // Emerald 600
+                                color: '#fff',
+                                fontWeight: 'bold'
+                            }
+                        });
+                        notified.push(order.id);
+                    }
+                });
+
+                sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
+
+            } catch (err) {
+                // Silent fail for polling
+            }
+        };
+
+        const interval = setInterval(checkReadyOrders, 10000); // Check every 10s
+        return () => clearInterval(interval);
+    }, []);
+
+    // Cart Logic
     const addToCart = (product) => {
         const existing = cart.find(item => item.product_id === product.id);
         if (existing) {
@@ -59,6 +125,21 @@ const POS = () => {
                 notes: ''
             }]);
         }
+        // Sound feedback
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 1000;
+            gain.gain.value = 0.1;
+            osc.start();
+            osc.stop(ctx.currentTime + 0.1);
+        } catch (e) {
+            // Audio context might be blocked or not supported
+        }
+        toast.success(`Ajouté: ${product.name}`, { duration: 1000, icon: '🛒' });
     };
 
     const updateItemNote = (productId, note) => {
@@ -69,20 +150,22 @@ const POS = () => {
 
     const removeFromCart = (productId) => {
         setCart(cart.filter(item => item.product_id !== productId));
+        toast('Produit retiré', { icon: '🗑️' });
     };
 
     const updateQuantity = (productId, delta) => {
         setCart(cart.map(item => {
             if (item.product_id === productId) {
-                const newQty = Math.max(1, item.quantity + delta);
+                const newQty = item.quantity + delta;
+                if (newQty <= 0) return null; // Remove if 0
                 return { ...item, quantity: newQty };
             }
             return item;
-        }));
+        }).filter(Boolean));
     };
 
     const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-    const total = subtotal; // For now. Modal will add tax.
+    const total = subtotal;
 
     const filteredProducts = products.filter(p => {
         const matchesCategory = selectedCategory ? p.category_id === selectedCategory : true;
@@ -90,145 +173,178 @@ const POS = () => {
         return matchesCategory && matchesSearch;
     });
 
-    const handleCheckout = async () => {
-        if (cart.length === 0) return alert('Votre panier est vide');
-        if (!tableNumber) return alert('Veuillez sélectionner une table');
-
+    // Checkout Logic
+    const handlePaymentConfirm = async (paymentDetails) => {
         try {
-            const res = await axios.post('http://localhost:5000/api/orders', {
+            const checkoutData = {
                 items: cart,
-                table_number: tableNumber,
-                order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
-                status: 'paid', // Direct checkout
-                payment_method: 'cash'
-            });
-            console.log('Order Paid:', res.data);
-            setPaymentMethod('cash');
+                table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
+                order_type: orderType,
+                status: 'paid',
+                payment_method: paymentDetails.method,
+                amount_received: paymentDetails.amountReceived
+            };
+
+            await axios.post('http://localhost:5000/api/orders', checkoutData);
+
+            setPaymentMethod(paymentDetails.method);
             setAutoPrint(true);
+            setShowPayment(false);
             setShowReceipt(true);
-            setCart([]);
-            setTableNumber('');
+
+            toast.success('Paiement validé avec succès !');
+
+            // Clear state after short delay to allow receipt generation
+            setTimeout(() => {
+                setCart([]);
+                setTableNumber('');
+                setOrderType('dine-in');
+            }, 500);
+
         } catch (err) {
             console.error(err);
-            alert('Erreur lors de la validation');
+            toast.error('Erreur lors du paiement');
         }
     };
 
     const handleSendToKitchen = async () => {
-        if (cart.length === 0) return alert('Panier vide');
-        if (!tableNumber) return alert('Veuillez sélectionner une table');
+        if (cart.length === 0) return toast.error('Panier vide');
+        if (orderType === 'dine-in' && !tableNumber) return toast.error('Veuillez sélectionner une table');
 
         try {
-            const res = await axios.post('http://localhost:5000/api/orders', {
+            await axios.post('http://localhost:5000/api/orders', {
                 items: cart,
-                table_number: tableNumber,
-                order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
-                status: 'pending' // Sent to kitchen
+                table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
+                order_type: orderType,
+                status: 'pending'
             });
-            console.log('Sent to Kitchen:', res.data);
-            alert('Commande envoyée en cuisine !');
+
+            toast.success('Commande envoyée en cuisine !', { duration: 3000, icon: '👨‍🍳' });
             setCart([]);
             setTableNumber('');
+            setOrderType('dine-in'); // Reset to default
         } catch (err) {
             console.error(err);
-            alert('Erreur lors de l’envoi');
+            toast.error('Erreur lors de l’envoi');
         }
     };
 
+    const initiateCheckout = () => {
+        if (cart.length === 0) return toast.error('Panier vide');
+        if (orderType === 'dine-in' && !tableNumber) return toast.error('Veuillez sélectionner une table');
+        setShowPayment(true);
+    };
+
     return (
-        <div className="flex h-screen overflow-hidden bg-emerald-950 font-sans text-gray-100">
+        <div className="flex h-screen overflow-hidden bg-dark-950 font-sans text-gray-100">
             {/* Left Sidebar: Categories & Products */}
             <div className="flex w-3/4 flex-col border-r border-emerald-900/50">
                 {/* Header Section */}
-                <div className="flex h-20 items-center justify-between bg-emerald-900/40 backdrop-blur-md px-8 shadow-lg border-b border-emerald-800/30">
+                <div className="flex h-20 items-center justify-between bg-dark-900/80 backdrop-blur-md px-6 shadow-lg border-b border-emerald-800/30 z-10">
                     <div className="flex items-center gap-3">
-                        <div className="bg-orange-500 p-2 rounded-lg shadow-inner">
-                            <Utensils className="text-white" size={24} />
-                        </div>
-                        <h1 className="text-xl font-black uppercase tracking-widest text-orange-400">Restro POS</h1>
+                        <h1 className="text-xl font-black uppercase tracking-widest text-accent-500">
+                            POS <span className="text-emerald-500">System</span>
+                        </h1>
                     </div>
 
-                    <div className="flex flex-1 max-w-md mx-8">
-                        <div className="relative w-full">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400" size={18} />
+                    <div className="flex flex-1 max-w-lg mx-8 gap-4">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" size={18} />
                             <input
                                 type="text"
-                                placeholder="Rechercher un plat..."
-                                className="w-full bg-emerald-900/50 border border-emerald-700/50 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 placeholder:text-emerald-600 transition-all font-medium"
+                                placeholder="Rechercher (Code, Nom)..."
+                                className="w-full bg-emerald-950/50 border border-emerald-800/50 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 placeholder:text-emerald-700 transition-all font-medium text-white"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2 bg-emerald-900/60 px-4 py-2 rounded-xl border border-emerald-700/30">
-                            <span className="text-xs font-bold text-emerald-400 uppercase">Table:</span>
-                            <select
-                                value={tableNumber}
-                                onChange={(e) => setTableNumber(e.target.value)}
-                                className="bg-transparent text-sm font-bold text-orange-400 focus:outline-none border-none cursor-pointer"
+                    {/* Order Settings */}
+                    <div className="flex items-center gap-3">
+                        {/* Order Type Toggle */}
+                        <div className="flex bg-emerald-950 rounded-xl p-1 border border-emerald-800/50">
+                            <button
+                                onClick={() => { setOrderType('dine-in'); setTableNumber(''); }}
+                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'dine-in' ? 'bg-emerald-600 text-white shadow' : 'text-emerald-500 hover:text-white'}`}
                             >
-                                <option value="" className="text-gray-900 font-sans">Sélectionner</option>
-                                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
-                                    <option key={n} value={n} className="text-gray-900 font-sans">Table {n}</option>
-                                ))}
-                                <option value="Emporter" className="text-gray-900 font-sans">Emporter</option>
-                            </select>
+                                <Utensils size={14} /> Sur Place
+                            </button>
+                            <button
+                                onClick={() => { setOrderType('takeaway'); setTableNumber('Emporter'); }}
+                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'takeaway' ? 'bg-accent-600 text-white shadow' : 'text-emerald-500 hover:text-white'}`}
+                            >
+                                <ShoppingBag size={14} /> Emporter
+                            </button>
                         </div>
+
+                        {/* Table Selector (Only for Dine-in) */}
+                        {orderType === 'dine-in' && (
+                            <div className="flex items-center gap-2 bg-emerald-950 px-4 py-2 rounded-xl border border-emerald-800/50 animate-fade-in">
+                                <span className="text-xs font-bold text-emerald-500 uppercase">Table:</span>
+                                <select
+                                    value={tableNumber}
+                                    onChange={(e) => setTableNumber(e.target.value)}
+                                    className="bg-transparent text-sm font-bold text-accent-400 focus:outline-none border-none cursor-pointer w-20"
+                                >
+                                    <option value="" className="text-gray-900">Choose</option>
+                                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(n => (
+                                        <option key={n} value={n} className="text-gray-900">T-{n}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {/* Categories Bar */}
-                <div className="flex min-h-[70px] items-center space-x-3 bg-emerald-900/20 px-8 py-3 overflow-x-auto no-scrollbar">
+                <div className="flex min-h-[76px] items-center space-x-3 bg-dark-900 px-6 py-3 overflow-x-auto no-scrollbar border-b border-emerald-900/30">
                     <button
                         onClick={() => setSelectedCategory(null)}
-                        className={`flex whitespace-nowrap items-center space-x-2 rounded-xl px-5 py-2.5 font-bold transition-all transform active:scale-95 ${!selectedCategory ? 'bg-orange-500 text-white shadow-lg' : 'bg-emerald-800/40 text-emerald-300 hover:bg-emerald-800/60'}`}
+                        className={`flex whitespace-nowrap items-center space-x-2 rounded-xl px-5 py-3 font-bold transition-all transform active:scale-95 border ${!selectedCategory ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
                     >
                         <LayoutGrid size={18} />
-                        <span className="text-sm">Tous les Menu</span>
+                        <span className="text-xs uppercase tracking-wider">Tout</span>
                     </button>
                     {categories.map(cat => (
                         <button
                             key={cat.id}
                             onClick={() => setSelectedCategory(cat.id)}
-                            className={`flex whitespace-nowrap items-center space-x-2 rounded-xl px-5 py-2.5 font-bold transition-all transform active:scale-95 ${selectedCategory === cat.id ? 'bg-orange-500 text-white shadow-lg' : 'bg-emerald-800/40 text-emerald-300 hover:bg-emerald-800/60'}`}
+                            className={`flex whitespace-nowrap items-center space-x-2 rounded-xl px-5 py-3 font-bold transition-all transform active:scale-95 border ${selectedCategory === cat.id ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
                         >
-                            <span className="text-sm uppercase">{cat.name}</span>
+                            <span className="text-xs uppercase tracking-wider">{cat.name}</span>
                         </button>
                     ))}
                 </div>
 
                 {/* Product Grid */}
-                <div className="flex-1 overflow-y-auto p-8 no-scrollbar scroll-smooth">
-                    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                <div className="flex-1 overflow-y-auto p-6 no-scrollbar bg-dark-950">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5">
                         {filteredProducts.map(product => (
                             <div
                                 key={product.id}
                                 onClick={() => addToCart(product)}
-                                className="group relative cursor-pointer overflow-hidden rounded-2xl bg-emerald-900/30 border border-emerald-800/40 p-3 transition-all hover:bg-emerald-900/50 hover:border-orange-500/30 active:scale-95 shadow-xl"
+                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-emerald-900/10 border border-emerald-800/30 p-3 transition-all hover:bg-emerald-800/20 hover:border-accent-500/50 active:scale-95 shadow-md hover:shadow-xl hover:shadow-accent-900/10"
                             >
-                                <div className="aspect-square w-full mb-3 overflow-hidden rounded-xl bg-emerald-950">
+                                <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-emerald-950/50 relative">
                                     {product.image_url ? (
                                         <img
                                             src={product.image_url}
                                             alt={product.name}
-                                            className="h-full w-full object-cover rounded-xl transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
+                                            loading="lazy"
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center">
-                                            <Utensils className="text-emerald-800" size={40} />
+                                            <Utensils className="text-emerald-800" size={32} />
                                         </div>
                                     )}
-                                </div>
-                                <div className="px-1">
-                                    <h3 className="text-sm font-bold text-gray-200 line-clamp-1 mb-1 group-hover:text-white uppercase tracking-tight">{product.name}</h3>
-                                    <div className="flex items-center justify-between">
-                                        <p className="text-lg font-black text-orange-500">{parseFloat(product.price).toFixed(0)} <span className="text-[10px] text-orange-400 font-bold ml-0.5">MAD</span></p>
-                                        <div className="bg-orange-500/10 p-1.5 rounded-lg text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors">
-                                            <Plus size={16} />
-                                        </div>
+                                    <div className="absolute top-2 right-2 bg-dark-950/80 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/10">
+                                        <span className="text-xs font-black text-accent-400">{parseFloat(product.price).toFixed(0)}</span>
                                     </div>
+                                </div>
+                                <div className="mt-auto px-1">
+                                    <h3 className="text-sm font-bold text-gray-200 line-clamp-1 group-hover:text-white uppercase tracking-tight mb-1">{product.name}</h3>
                                 </div>
                             </div>
                         ))}
@@ -236,118 +352,120 @@ const POS = () => {
                 </div>
             </div>
 
-            {/* Right Sidebar: Panier (Cart) */}
-            <div className="flex w-1/4 flex-col bg-emerald-950 border-emerald-900 shadow-[-10px_0_30px_-15px_rgba(0,0,0,0.5)]">
-                <div className="flex h-20 items-center justify-between border-b border-emerald-900/50 px-6 bg-emerald-900/10">
-                    <h2 className="flex items-center text-xl font-black text-gray-200 uppercase tracking-widest">
-                        <ShoppingCart className="mr-3 text-orange-500" /> Panier
-                    </h2>
+            {/* Right Sidebar: Cart */}
+            <div className="flex w-1/4 flex-col bg-dark-900 border-l border-emerald-900 shadow-2xl z-20">
+                <div className="flex h-20 items-center justify-between border-b border-emerald-800/30 px-6 bg-emerald-950/20">
+                    <div className="flex items-center gap-3">
+                        <div className="bg-emerald-500/10 p-2 rounded-lg text-emerald-500">
+                            <ShoppingCart size={20} />
+                        </div>
+                        <div>
+                            <h2 className="text-sm font-black text-white uppercase tracking-widest">Panier</h2>
+                            <p className="text-[10px] text-gray-400 font-bold uppercase">{cart.length} Articles</p>
+                        </div>
+                    </div>
                     {cart.length > 0 && (
-                        <button onClick={() => setCart([])} className="text-xs font-bold text-red-400 hover:text-red-300 transition-colors uppercase">Vider</button>
+                        <button
+                            onClick={() => {
+                                if (window.confirm('Vider le panier ?')) setCart([]);
+                            }}
+                            className="bg-red-500/10 hover:bg-red-500/20 p-2 rounded-lg text-red-400 transition-colors"
+                        >
+                            <Trash2 size={16} />
+                        </button>
                     )}
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-5 no-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 no-scrollbar space-y-3">
                     {cart.length === 0 ? (
-                        <div className="flex h-full flex-col items-center justify-center text-emerald-800 space-y-4">
-                            <div className="p-8 rounded-full bg-emerald-900/10 border-2 border-emerald-900/20 animate-pulse">
-                                <ShoppingCart size={64} className="opacity-40" />
-                            </div>
-                            <p className="font-bold text-sm uppercase tracking-tighter opacity-60">Votre panier est vide</p>
+                        <div className="flex h-full flex-col items-center justify-center text-emerald-800/40 space-y-6">
+                            <ShoppingCart size={80} strokeWidth={1} />
+                            <p className="font-bold text-sm uppercase tracking-widest">Panier Vide</p>
                         </div>
                     ) : (
-                        <div className="space-y-4">
-                            {cart.map((item, index) => (
-                                <div key={index} className="flex flex-col gap-2 rounded-2xl bg-emerald-900/20 border border-emerald-800/30 p-4 transition-all hover:bg-emerald-900/30">
-                                    <div className="flex justify-between items-start">
-                                        <div className="flex-1">
-                                            <h4 className="font-bold text-sm text-gray-200 uppercase tracking-tighter line-clamp-2">{item.name}</h4>
-                                            <input
-                                                type="text"
-                                                placeholder="Note (ex: Sans oignon)"
-                                                className="mt-1 w-full bg-transparent text-[10px] text-emerald-500 italic focus:outline-none border-b border-emerald-900/50"
-                                                value={item.notes}
-                                                onChange={(e) => updateItemNote(item.product_id, e.target.value)}
-                                            />
+                        cart.map((item, index) => (
+                            <div key={index} className="flex flex-col gap-2 rounded-xl bg-emerald-950/40 border border-emerald-800/20 p-3 hover:border-emerald-700/50 transition-colors group">
+                                <div className="flex justify-between items-start">
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="font-bold text-sm text-gray-200 uppercase tracking-tight truncate">{item.name}</h4>
+                                        <div className="text-[10px] text-accent-400 font-bold mt-0.5">
+                                            {item.price.toFixed(0)} MAD
                                         </div>
-                                        <button onClick={() => removeFromCart(item.product_id)} className="ml-3 text-red-900 hover:text-red-400 transition-colors">
-                                            <Trash2 size={16} />
-                                        </button>
                                     </div>
-                                    <div className="flex items-center justify-between mt-2">
-                                        <div className="flex items-center gap-3 bg-emerald-950/50 rounded-lg p-1 border border-emerald-800/20">
-                                            <button
-                                                onClick={() => updateQuantity(item.product_id, -1)}
-                                                className="p-1 text-emerald-400 hover:text-orange-500 transition-colors"
-                                            >
-                                                <Minus size={14} />
-                                            </button>
-                                            <span className="text-xs font-black text-orange-400 w-4 text-center">{item.quantity}</span>
-                                            <button
-                                                onClick={() => updateQuantity(item.product_id, 1)}
-                                                className="p-1 text-emerald-400 hover:text-orange-500 transition-colors"
-                                            >
-                                                <Plus size={14} />
-                                            </button>
-                                        </div>
-                                        <div className="font-black text-gray-100 italic">{(item.price * item.quantity).toFixed(0)} <span className="text-[10px] text-gray-500">MAD</span></div>
+                                    <div className="flex items-center gap-2 bg-dark-950 rounded-lg p-1 border border-emerald-800/30 ml-2">
+                                        <button onClick={() => updateQuantity(item.product_id, -1)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Minus size={12} /></button>
+                                        <span className="text-xs font-black min-w-[20px] text-center">{item.quantity}</span>
+                                        <button onClick={() => updateQuantity(item.product_id, 1)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Plus size={12} /></button>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
+                                <input
+                                    type="text"
+                                    placeholder="Ajouter une note..."
+                                    className="w-full bg-transparent text-[10px] text-gray-400 placeholder:text-emerald-900 focus:outline-none focus:text-emerald-400 border-b border-transparent focus:border-emerald-800 transition-colors"
+                                    value={item.notes}
+                                    onChange={(e) => updateItemNote(item.product_id, e.target.value)}
+                                />
+                            </div>
+                        ))
                     )}
                 </div>
 
                 {/* Footer Actions */}
-                <div className="border-t border-emerald-900/50 bg-emerald-900/10 p-6 space-y-4 shadow-[0_-10px_30px_-5px_rgba(0,0,0,0.3)]">
-                    <div className="space-y-2">
-                        <div className="flex justify-between text-sm text-emerald-400 font-bold uppercase tracking-wider">
+                <div className="bg-dark-900 border-t border-emerald-800/30 p-5 shadow-[0_-10px_40px_-5px_rgba(0,0,0,0.5)] z-20">
+                    <div className="space-y-3 mb-5">
+                        <div className="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-wider">
                             <span>Sous-total</span>
-                            <span>{subtotal.toFixed(0)} MAD</span>
+                            <span>{subtotal.toFixed(2)} MAD</span>
                         </div>
-                        <div className="flex justify-between text-2xl font-black text-white italic border-t border-emerald-800/30 pt-4">
-                            <span className="text-orange-500 uppercase not-italic tracking-tighter">Total</span>
-                            <span>{total.toFixed(0)} <span className="text-sm">MAD</span></span>
+                        <div className="flex justify-between items-end border-t border-dashed border-emerald-800/50 pt-3">
+                            <span className="text-sm font-black text-white uppercase tracking-widest">Total</span>
+                            <span className="text-3xl font-black text-accent-500 leading-none">{total.toFixed(0)} <span className="text-sm text-gray-500 font-bold">MAD</span></span>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-[1fr_2fr] gap-3">
                         <button
                             onClick={handleSendToKitchen}
                             disabled={cart.length === 0}
-                            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-black uppercase tracking-widest transition-all ${cart.length === 0 ? 'bg-emerald-900/40 text-emerald-800 cursor-not-allowed' : 'bg-emerald-800 text-emerald-200 hover:bg-emerald-700 active:scale-95 shadow-lg'}`}
+                            className="flex flex-col items-center justify-center gap-1 rounded-xl py-3 bg-emerald-900/30 text-emerald-400 border border-emerald-800/50 hover:bg-emerald-800/50 hover:text-white hover:border-emerald-500/50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            <Send size={16} /> En Cuisine
+                            <ChefHat size={20} />
+                            <span className="text-[10px] font-black uppercase tracking-widest">Cuisine</span>
                         </button>
+
                         <button
-                            onClick={handleCheckout}
+                            onClick={initiateCheckout}
                             disabled={cart.length === 0}
-                            className={`flex items-center justify-center gap-2 rounded-xl py-4 text-xs font-black uppercase tracking-widest transition-all ${cart.length === 0 ? 'bg-emerald-900/40 text-emerald-800 cursor-not-allowed' : 'bg-orange-600 text-white hover:bg-orange-700 active:scale-95 shadow-[0_0_20px_rgba(234,88,12,0.3)]'}`}
+                            className="flex items-center justify-center gap-3 rounded-xl py-3 bg-accent-600 text-white font-black uppercase tracking-widest shadow-lg shadow-accent-900/40 hover:bg-accent-500 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                         >
-                            <Printer size={16} /> Facture
+                            <span>Payer</span>
+                            <div className="bg-white/20 p-1.5 rounded-lg">
+                                <Printer size={16} />
+                            </div>
                         </button>
                     </div>
-
-                    <button
-                        disabled={cart.length === 0}
-                        className={`w-full flex items-center justify-center gap-2 rounded-xl py-4 text-sm font-black uppercase tracking-widest transition-all ${cart.length === 0 ? 'bg-emerald-900/40 text-emerald-800 cursor-not-allowed' : 'bg-emerald-100 text-emerald-900 hover:bg-white active:scale-95 shadow-xl'}`}
-                    >
-                        <CreditCard size={18} /> Paiement
-                    </button>
                 </div>
             </div>
 
-            {/* Receipt Modal */}
+            {/* Modals */}
             <ReceiptModal
                 isOpen={showReceipt}
                 onClose={() => {
                     setShowReceipt(false);
                     setAutoPrint(false);
                 }}
-                cart={cart.length > 0 ? cart : []} // Handle empty cart after checkout
-                tableNumber={tableNumber}
+                cart={cart.length > 0 ? cart : []}
+                tableNumber={orderType === 'takeaway' ? 'Emporter' : tableNumber}
                 autoPrint={autoPrint}
                 paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
+            />
+
+            <PaymentModal
+                isOpen={showPayment}
+                onClose={() => setShowPayment(false)}
+                onConfirm={handlePaymentConfirm}
+                totalAmount={total}
+                tableNumber={orderType === 'takeaway' ? 'Emporter' : tableNumber}
             />
         </div>
     );

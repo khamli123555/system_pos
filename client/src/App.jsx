@@ -10,11 +10,19 @@ import PrivateRoute from './components/PrivateRoute';
 
 import Sidebar from './components/Sidebar';
 
+import { Toaster } from 'react-hot-toast';
+
 function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="flex min-h-screen bg-emerald-100 font-sans text-gray-900 overflow-hidden">
+        <div className="flex min-h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden">
+          <Toaster position="top-right" toastOptions={{
+            style: {
+              background: '#064e3b',
+              color: '#fff',
+            },
+          }} />
           <Sidebar />
           <div className="flex-1 h-screen overflow-y-auto">
             <Routes>
@@ -35,7 +43,7 @@ function App() {
                 </PrivateRoute>
               } />
               <Route path="/kitchen" element={
-                <PrivateRoute>
+                <PrivateRoute role={['kitchen', 'admin', 'waiter']}>
                   <KitchenView />
                 </PrivateRoute>
               } />
