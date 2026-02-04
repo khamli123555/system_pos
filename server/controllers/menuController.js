@@ -63,8 +63,19 @@ exports.getAllProducts = async (req, res) => {
 
 exports.createProduct = async (req, res) => {
     try {
-        const { name, price, category_id, image_url, stock } = req.body;
-        const product = await Product.create({ name, price, category_id, image_url, stock });
+        const { name, price, category_id } = req.body;
+        let image_url = req.body.image_url;
+
+        if (req.file) {
+            image_url = `/uploads/${req.file.filename}`;
+        }
+
+        const product = await Product.create({
+            name,
+            price,
+            category_id,
+            image_url
+        });
         res.status(201).json(product);
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
@@ -77,7 +88,12 @@ exports.updateProduct = async (req, res) => {
         const product = await Product.findByPk(id);
         if (!product) return res.status(404).json({ message: 'Product not found' });
 
-        await product.update(req.body);
+        const updates = { ...req.body };
+        if (req.file) {
+            updates.image_url = `/uploads/${req.file.filename}`;
+        }
+
+        await product.update(updates);
         res.json(product);
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });

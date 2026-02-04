@@ -13,9 +13,8 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
         }
     }, [isOpen, autoPrint, onClose]);
 
-    const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-    const tax = subtotal * 0.1; // 10% VAT
-    const total = subtotal + tax;
+    const subtotal = cart.reduce((acc, item) => acc + (parseFloat(item.price) * item.quantity), 0);
+    const total = subtotal;
 
     const handlePrint = () => {
         window.print();
@@ -36,8 +35,8 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                 <div className="p-8 print:p-4 text-gray-800 font-mono text-sm leading-relaxed" id="receipt-content">
                     <div className="text-center mb-6">
                         <h1 className="text-2xl font-bold uppercase tracking-wider text-green-800">RESTAURANT RESTRO</h1>
-                        <p className="text-xs text-gray-500 mt-1">123 Rue de la Gastronomie, Casablanca</p>
-                        <p className="text-xs text-gray-500">Tél: +212 5 22 00 00 00</p>
+                        <p className="text-xs text-gray-500 mt-1">ben karrich tetouan</p>
+                        <p className="text-xs text-gray-500">Tél: +212 7 22 50 22 66</p>
                         <div className="mt-4 border-y border-dashed py-2">
                             <p className="uppercase font-bold">Reçu Client</p>
                             <p>Date: {new Date().toLocaleString()}</p>
@@ -73,10 +72,6 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                             <span className="text-gray-500">Subtotal:</span>
                             <span className="tabular-nums">{subtotal.toFixed(2)} MAD</span>
                         </div>
-                        <div className="flex justify-between">
-                            <span className="text-gray-500">TVA (10%):</span>
-                            <span className="tabular-nums">{tax.toFixed(2)} MAD</span>
-                        </div>
                         <div className="flex justify-between text-lg font-bold border-t pt-2 mt-2">
                             <span className="text-green-800">TOTAL:</span>
                             <span className="text-green-800 tabular-nums">{total.toFixed(2)} MAD</span>
@@ -86,7 +81,7 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                     <div className="mt-8 text-center text-[10px] text-gray-500 border-t pt-4">
                         <p className="font-bold text-gray-700 uppercase mb-1">Mode de Paiement: {paymentMethod || 'Espèces'}</p>
                         <p>Merci de votre visite!</p>
-                        <p>Suivez-nous sur Instagram @RestroMaroc</p>
+                        <p>Suivez-nous sur Instagram @Restroelkhamlichi</p>
                     </div>
                 </div>
 

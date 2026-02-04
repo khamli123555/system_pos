@@ -8,7 +8,7 @@ const Order = sequelize.define('Order', {
         primaryKey: true,
     },
     status: {
-        type: DataTypes.ENUM('open', 'pending', 'preparing', 'ready', 'completed', 'cancelled', 'paid'),
+        type: DataTypes.STRING,
         defaultValue: 'open',
     },
     total_amount: {

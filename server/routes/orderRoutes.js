@@ -9,5 +9,9 @@ router.get('/:id', verifyToken, orderController.getOrderById);
 router.put('/:id/status', verifyToken, orderController.updateOrderStatus);
 router.post('/split', verifyToken, orderController.splitOrder);
 router.post('/merge', verifyToken, orderController.mergeOrders);
+router.get('/tables/occupied', verifyToken, orderController.getOccupiedTables);
+router.get('/table/:tableNumber/active', verifyToken, orderController.getActiveOrderByTable);
+router.post('/:id/items', verifyToken, orderController.addItemsToOrder);
+router.put('/:id/cancel', verifyToken, orderController.cancelOrder);
 
 module.exports = router;

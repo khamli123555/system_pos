@@ -51,3 +51,72 @@ exports.login = async (req, res) => {
         res.status(500).json({ message: 'Server error', error: error.message });
     }
 };
+
+exports.getAllUsers = async (req, res) => {
+    try {
+        const users = await User.findAll({
+            attributes: ['id', 'username', 'role', 'createdAt']
+        });
+        res.json(users);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.updateUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { username, role, password } = req.body;
+        const user = await User.findByPk(id);
+
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        const updates = { username, role };
+        if (password) {
+            const salt = await bcrypt.genSalt(10);
+            updates.password_hash = await bcrypt.hash(password, salt);
+        }
+
+        await user.update(updates);
+        res.json({ message: 'User updated', user: { id: user.id, username: user.username, role: user.role } });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.deleteUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const user = await User.findByPk(id);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        await user.destroy();
+        res.json({ message: 'User deleted' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.verifyAdmin = async (req, res) => {
+    try {
+        const { username, password } = req.body;
+
+        const user = await User.findOne({ where: { username } });
+        if (!user) {
+            return res.status(400).json({ message: 'Invalid credentials' });
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password_hash);
+        if (!isMatch) {
+            return res.status(400).json({ message: 'Invalid credentials' });
+        }
+
+        if (user.role !== 'admin') {
+            return res.status(403).json({ message: 'User is not an admin' });
+        }
+
+        res.json({ success: true, message: 'Authorized' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};

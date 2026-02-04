@@ -11,8 +11,9 @@ router.delete('/categories/:id', verifyToken, isAdmin, menuController.deleteCate
 
 // Products
 router.get('/products', menuController.getAllProducts); // Public
-router.post('/products', verifyToken, isAdmin, menuController.createProduct);
-router.put('/products/:id', verifyToken, isAdmin, menuController.updateProduct);
+const upload = require('../middleware/uploadMiddleware');
+router.post('/products', verifyToken, isAdmin, upload.single('image'), menuController.createProduct);
+router.put('/products/:id', verifyToken, isAdmin, upload.single('image'), menuController.updateProduct);
 router.delete('/products/:id', verifyToken, isAdmin, menuController.deleteProduct);
 
 module.exports = router;

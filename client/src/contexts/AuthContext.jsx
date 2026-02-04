@@ -45,7 +45,7 @@ export const AuthProvider = ({ children }) => {
             setToken(token);
             setUser(user);
             axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-            return true;
+            return user;
         } catch (error) {
             console.error("Login failed", error);
             throw error;

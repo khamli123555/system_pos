@@ -4,12 +4,20 @@ import { Plus, Edit, Trash2, Settings, Users, Package, Grid, AlertCircle, ChefHa
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import toast from 'react-hot-toast';
 
+
+import AdminModal from '../components/AdminModal';
+
 const Dashboard = () => {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
+    const [users, setUsers] = useState([]);
     const [orders, setOrders] = useState([]);
     const [activeTab, setActiveTab] = useState('products');
     const [loading, setLoading] = useState(true);
+
+    const [modalOpen, setModalOpen] = useState(false);
+    const [modalConfig, setModalConfig] = useState({ title: '', fields: [], onSubmit: () => { } });
+    const [initialData, setInitialData] = useState({});
 
     useEffect(() => {
         fetchData();
@@ -17,14 +25,16 @@ const Dashboard = () => {
 
     const fetchData = async () => {
         try {
-            const [catRes, prodRes, orderRes] = await Promise.all([
+            const [catRes, prodRes, orderRes, userRes] = await Promise.all([
                 axios.get('http://localhost:5000/api/menu/categories'),
                 axios.get('http://localhost:5000/api/menu/products'),
-                axios.get('http://localhost:5000/api/orders')
+                axios.get('http://localhost:5000/api/orders'),
+                axios.get('http://localhost:5000/api/auth/users', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
             ]);
             setCategories(catRes.data);
             setProducts(prodRes.data);
             setOrders(orderRes.data);
+            setUsers(userRes.data);
             setLoading(false);
         } catch (err) {
             console.error(err);
@@ -43,6 +53,96 @@ const Dashboard = () => {
                 toast.error("Erreur lors de la suppression");
             }
         }
+    };
+
+    const deleteUser = async (id) => {
+        if (confirm('Supprimer cet utilisateur ?')) {
+            try {
+                await axios.delete(`http://localhost:5000/api/auth/users/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+                toast.success("Utilisateur supprimé");
+                fetchData();
+            } catch (err) {
+                toast.error("Erreur lors de la suppression");
+            }
+        }
+    };
+
+    const handleSave = async (url, method, data) => {
+        try {
+            const headers = { Authorization: `Bearer ${localStorage.getItem('token')}` };
+
+            let payload = data;
+            // Check if there's a file object in the data
+            const hasFile = Object.values(data).some(val => val instanceof File);
+
+            if (hasFile) {
+                payload = new FormData();
+                Object.entries(data).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null) {
+                        payload.append(key, value);
+                    }
+                });
+                headers['Content-Type'] = 'multipart/form-data';
+            }
+
+            if (method === 'post') await axios.post(url, payload, { headers });
+            else await axios.put(url, payload, { headers });
+
+            toast.success("Enregistré avec succès !");
+            setModalOpen(false);
+            fetchData();
+        } catch (err) {
+            console.error(err);
+            toast.error("Erreur lors de l'enregistrement");
+        }
+    };
+
+    const openProductModal = (product = null) => {
+        const data = product ? { ...product } : {};
+        setInitialData(data);
+        setModalConfig({
+            title: product ? 'Modifier Produit' : 'Nouveau Produit',
+            fields: [
+                { name: 'name', label: 'Nom du Produit', required: true },
+                { name: 'price', label: 'Prix', type: 'number', required: true },
+                { name: 'category_id', label: 'Catégorie', type: 'select', options: categories.map(c => ({ value: c.id, label: c.name })), required: true },
+                { name: 'image_url', label: 'Image URL (Lien)', placeholder: 'https://exemple.com/image.jpg' },
+                { name: 'image', label: 'OU Upload Image (Fichier Local)', type: 'file' }
+            ],
+            onSubmit: (data) => handleSave(`http://localhost:5000/api/menu/products${product ? `/${product.id}` : ''}`, product ? 'put' : 'post', data)
+        });
+        setModalOpen(true);
+    };
+
+    const openCategoryModal = (category = null) => {
+        setInitialData(category || {});
+        setModalConfig({
+            title: category ? 'Modifier Catégorie' : 'Nouvelle Catégorie',
+            fields: [
+                { name: 'name', label: 'Nom', required: true },
+                { name: 'icon', label: 'Icône (Lucide Name)' },
+                { name: 'printer_location', label: 'Imprimante', type: 'select', options: [{ value: 'Kitchen', label: 'Cuisine (Standard)' }, { value: 'Grill', label: 'Grill' }] }
+            ],
+            onSubmit: (data) => handleSave(`http://localhost:5000/api/menu/categories${category ? `/${category.id}` : ''}`, category ? 'put' : 'post', data)
+        });
+        setModalOpen(true);
+    };
+
+    const openUserModal = (user = null) => {
+        setInitialData(user || {});
+        setModalConfig({
+            title: user ? 'Modifier Utilisateur' : 'Nouvel Utilisateur',
+            fields: [
+                { name: 'username', label: 'Nom d\'utilisateur', required: true },
+                { name: 'password', label: 'Mot de passe', type: 'password', required: !user },
+                { name: 'role', label: 'Rôle', type: 'select', options: [{ value: 'admin', label: 'Administrateur' }, { value: 'waiter', label: 'Serveur' }, { value: 'kitchen', label: 'Cuisine' }], required: true }
+            ],
+            onSubmit: (data) => {
+                const url = user ? `http://localhost:5000/api/auth/users/${user.id}` : `http://localhost:5000/api/auth/register`;
+                handleSave(url, user ? 'put' : 'post', data);
+            }
+        });
+        setModalOpen(true);
     };
 
     // KPI Calculations
@@ -142,7 +242,7 @@ const Dashboard = () => {
                 <div className="space-y-6 animate-slide-up">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xl font-bold text-white">Produits ({products.length})</h2>
-                        <button className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/20 active:scale-95">
+                        <button onClick={() => openProductModal()} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/20 active:scale-95">
                             <Plus size={18} /> Ajouter
                         </button>
                     </div>
@@ -164,7 +264,7 @@ const Dashboard = () => {
                                     <p className="text-emerald-500 font-black">{parseFloat(product.price).toFixed(0)} MAD</p>
                                 </div>
                                 <div className="flex flex-col gap-2 justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button className="p-1.5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors"><Edit size={14} /></button>
+                                    <button onClick={() => openProductModal(product)} className="p-1.5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors"><Edit size={14} /></button>
                                     <button onClick={() => deleteProduct(product.id)} className="p-1.5 hover:bg-red-500/20 rounded-lg text-gray-400 hover:text-red-500 transition-colors"><Trash2 size={14} /></button>
                                 </div>
                             </div>
@@ -177,7 +277,7 @@ const Dashboard = () => {
                 <div className="space-y-6 animate-slide-up">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xl font-bold text-white">Catégories</h2>
-                        <button className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/20 active:scale-95">
+                        <button onClick={() => openCategoryModal()} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/20 active:scale-95">
                             <Plus size={18} /> Ajouter
                         </button>
                     </div>
@@ -202,7 +302,7 @@ const Dashboard = () => {
                                         </td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-2 text-gray-400">
-                                                <button className="hover:text-white transition-colors"><Edit size={16} /></button>
+                                                <button onClick={() => openCategoryModal(cat)} className="hover:text-white transition-colors"><Edit size={16} /></button>
                                             </div>
                                         </td>
                                     </tr>
@@ -214,13 +314,58 @@ const Dashboard = () => {
             )}
 
             {activeTab === 'users' && (
-                <div className="flex flex-col items-center justify-center py-20 opacity-50 space-y-4">
-                    <div className="p-6 bg-white/5 rounded-full">
-                        <Users size={48} className="text-gray-400" />
+                <div className="space-y-6 animate-slide-up">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-xl font-bold text-white">Utilisateurs</h2>
+                        <button onClick={() => openUserModal()} className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/20 active:scale-95">
+                            <Plus size={18} /> Ajouter
+                        </button>
                     </div>
-                    <p className="text-gray-400 font-medium">Gestion des utilisateurs bientôt disponible</p>
+
+                    <div className="bg-dark-900 border border-white/5 rounded-3xl overflow-hidden">
+                        <table className="w-full text-left">
+                            <thead>
+                                <tr className="bg-white/5 text-gray-400 text-xs font-bold uppercase tracking-wider">
+                                    <th className="px-6 py-4">Nom d'utilisateur</th>
+                                    <th className="px-6 py-4">Rôle</th>
+                                    <th className="px-6 py-4">Date de Création</th>
+                                    <th className="px-6 py-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/5">
+                                {users.map(user => (
+                                    <tr key={user.id} className="hover:bg-white/5 transition-colors">
+                                        <td className="px-6 py-4 font-bold text-gray-200">{user.username}</td>
+                                        <td className="px-6 py-4">
+                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase inline-flex items-center gap-1.5 ${user.role === 'admin' ? 'bg-purple-500/20 text-purple-400' : 'bg-blue-500/20 text-blue-400'}`}>
+                                                <Users size={12} /> {user.role}
+                                            </span>
+                                        </td>
+                                        <td className="px-6 py-4 text-gray-400 text-sm">
+                                            {new Date(user.createdAt).toLocaleDateString()}
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            <div className="flex justify-end gap-2 text-gray-400">
+                                                <button onClick={() => openUserModal(user)} className="p-2 hover:bg-white/10 rounded-lg hover:text-white transition-colors"><Edit size={16} /></button>
+                                                <button onClick={() => deleteUser(user.id)} className="p-2 hover:bg-red-500/10 rounded-lg hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
+
+            <AdminModal
+                isOpen={modalOpen}
+                onClose={() => setModalOpen(false)}
+                title={modalConfig.title}
+                fields={modalConfig.fields}
+                initialData={initialData}
+                onSubmit={modalConfig.onSubmit}
+            />
         </div>
     );
 };

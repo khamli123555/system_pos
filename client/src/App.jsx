@@ -38,7 +38,7 @@ function App() {
                 </PrivateRoute>
               } />
               <Route path="/pos" element={
-                <PrivateRoute>
+                <PrivateRoute role={['admin', 'waiter']}>
                   <POS />
                 </PrivateRoute>
               } />
@@ -48,7 +48,7 @@ function App() {
                 </PrivateRoute>
               } />
               <Route path="/cashier" element={
-                <PrivateRoute>
+                <PrivateRoute role="admin">
                   <CashierDashboard />
                 </PrivateRoute>
               } />

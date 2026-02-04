@@ -1,29 +1,40 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { ShoppingCart, LayoutGrid, Utensils, Send, Printer, Search, Trash2, Plus, Minus, ChefHat, ShoppingBag } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
 import PaymentModal from '../components/PaymentModal';
+import ConfirmationModal from '../components/ConfirmationModal';
+import TableSelectionModal from '../components/TableSelectionModal';
+import AdminAuthorizationModal from '../components/AdminAuthorizationModal';
 import toast from 'react-hot-toast';
+import { AuthContext } from '../contexts/AuthContext';
 
 const POS = () => {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const { user } = useContext(AuthContext); // Get user context
 
     // Order State
     const [orderType, setOrderType] = useState('dine-in'); // 'dine-in' | 'takeaway'
     const [tableNumber, setTableNumber] = useState('');
+    const [activeOrderId, setActiveOrderId] = useState(null); // ID of loaded order
 
     // Modals
     const [showReceipt, setShowReceipt] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
+    const [showActiveOrderModal, setShowActiveOrderModal] = useState(false);
+    const [showClearCartModal, setShowClearCartModal] = useState(false);
+    const [pendingActiveOrder, setPendingActiveOrder] = useState(null);
+    const [showTableSelector, setShowTableSelector] = useState(false);
+    const [occupiedTables, setOccupiedTables] = useState([]);
 
-    // UI State
     const [searchQuery, setSearchQuery] = useState('');
     const [autoPrint, setAutoPrint] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cash');
-    const [lastOrder, setLastOrder] = useState(null);
+    const [receiptData, setReceiptData] = useState(null); // Snapshot for receipt
+    const [showAdminAuth, setShowAdminAuth] = useState(false);
 
     // Data Fetching
     useEffect(() => {
@@ -35,24 +46,6 @@ const POS = () => {
                 ]);
                 setCategories(catRes.data);
                 setProducts(prodRes.data);
-
-                // Handle edit mode
-                const params = new URLSearchParams(window.location.search);
-                const editId = params.get('edit');
-                if (editId) {
-                    const orderRes = await axios.get(`http://localhost:5000/api/orders/${editId}`);
-                    const orderData = orderRes.data;
-                    setTableNumber(orderData.table_number.toString());
-                    setOrderType(orderData.order_type);
-                    setCart(orderData.OrderItems.map(item => ({
-                        product_id: item.product_id,
-                        name: item.Product?.name,
-                        price: parseFloat(item.price_at_time),
-                        quantity: item.quantity,
-                        notes: item.notes || ''
-                    })));
-                    toast.success('Commande chargée pour modification');
-                }
             } catch (err) {
                 console.error("Failed to fetch menu/order", err);
                 toast.error('Erreur de chargement du menu');
@@ -61,27 +54,83 @@ const POS = () => {
         fetchMenu();
     }, []);
 
+    // Fetch Occupied Tables when modal opens
+    useEffect(() => {
+        if (showTableSelector) {
+            axios.get('http://localhost:5000/api/orders/tables/occupied')
+                .then(res => setOccupiedTables(res.data.map(String))) // Ensure strings
+                .catch(err => console.error(err));
+        }
+    }, [showTableSelector]);
+
+    // Check Active Order on Table Change
+    useEffect(() => {
+        if (orderType === 'dine-in' && tableNumber) {
+            checkActiveOrder(tableNumber);
+        } else {
+            setActiveOrderId(null);
+        }
+    }, [tableNumber, orderType]);
+
+    const checkActiveOrder = async (tableNum) => {
+        try {
+            const res = await axios.get(`http://localhost:5000/api/orders/table/${tableNum}/active`);
+            // Found active order
+            setPendingActiveOrder(res.data);
+            setShowActiveOrderModal(true);
+        } catch (err) {
+            // No active order (404), do nothing, proceed as new
+            setActiveOrderId(null);
+            setPendingActiveOrder(null);
+            // DO NOT clear cart here. If user added items then selected table, keep them.
+            // setCart([]); 
+        }
+    };
+
+    const handleContinueOrder = () => {
+        if (pendingActiveOrder) {
+            setActiveOrderId(pendingActiveOrder.id);
+
+            const existingItems = pendingActiveOrder.OrderItems.map(item => ({
+                product_id: item.product_id,
+                name: item.Product?.name,
+                price: parseFloat(item.price_at_time),
+                quantity: item.quantity,
+                notes: item.notes || '',
+                existing: true // Mark as existing to avoid re-sending
+            }));
+
+            // Merge existing items with ONLY NEW items currently in cart (prevent duplicates)
+            const newItemsInCart = cart.filter(item => !item.existing);
+            setCart([...existingItems, ...newItemsInCart]);
+
+            toast.success(`Commande #${pendingActiveOrder.id} chargée`);
+        }
+        setShowActiveOrderModal(false);
+    };
+
+    const handleCancelOrderSelection = () => {
+        setTableNumber(''); // Reset selection
+        setShowActiveOrderModal(false);
+        setPendingActiveOrder(null);
+    };
+
     // Polling for Ready Orders (Notification)
     useEffect(() => {
         const checkReadyOrders = async () => {
             try {
                 const res = await axios.get('http://localhost:5000/api/orders');
-                // Filter for orders that are 'ready' and were updated recently or not acknowledged
-                // For simplicity, we just check 'ready' status. In production, we'd track "notified" IDs locally.
                 const readyOrders = res.data.filter(o => o.status === 'ready');
-
-                // We use a simple local storage or state to avoid spamming toast
                 const notifiedKey = 'notified_orders';
                 const notified = JSON.parse(Number(sessionStorage.getItem(notifiedKey) || '[]'));
 
                 readyOrders.forEach(order => {
                     if (!notified.includes(order.id)) {
-                        // Play sound
                         try {
                             const audio = new AudioContext(); // Simple beep
                             const osc = audio.createOscillator();
                             osc.connect(audio.destination);
-                            osc.frequency.value = 800; // High pitch for alert
+                            osc.frequency.value = 800;
                             osc.start();
                             osc.stop(audio.currentTime + 0.2);
                         } catch (e) { }
@@ -89,33 +138,26 @@ const POS = () => {
                         toast.success(`Commande #${order.id} (Table ${order.table_number}) est PRÊTE !`, {
                             duration: 5000,
                             icon: '🔔',
-                            style: {
-                                background: '#059669', // Emerald 600
-                                color: '#fff',
-                                fontWeight: 'bold'
-                            }
+                            style: { background: '#059669', color: '#fff', fontWeight: 'bold' }
                         });
                         notified.push(order.id);
                     }
                 });
-
                 sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
 
-            } catch (err) {
-                // Silent fail for polling
-            }
+            } catch (err) { }
         };
 
-        const interval = setInterval(checkReadyOrders, 10000); // Check every 10s
+        const interval = setInterval(checkReadyOrders, 10000);
         return () => clearInterval(interval);
     }, []);
 
     // Cart Logic
     const addToCart = (product) => {
-        const existing = cart.find(item => item.product_id === product.id);
+        const existing = cart.find(item => item.product_id === product.id && !item.existing);
         if (existing) {
             setCart(cart.map(item =>
-                item.product_id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+                (item.product_id === product.id && !item.existing) ? { ...item, quantity: item.quantity + 1 } : item
             ));
         } else {
             setCart([...cart, {
@@ -123,7 +165,8 @@ const POS = () => {
                 name: product.name,
                 price: parseFloat(product.price),
                 quantity: 1,
-                notes: ''
+                notes: '',
+                existing: false
             }]);
         }
         // Sound feedback
@@ -137,28 +180,23 @@ const POS = () => {
             gain.gain.value = 0.1;
             osc.start();
             osc.stop(ctx.currentTime + 0.1);
-        } catch (e) {
-            // Audio context might be blocked or not supported
-        }
+        } catch (e) { }
         toast.success(`Ajouté: ${product.name}`, { duration: 1000, icon: '🛒' });
     };
 
     const updateItemNote = (productId, note) => {
         setCart(cart.map(item =>
-            item.product_id === productId ? { ...item, notes: note } : item
+            item.product_id === productId && !item.existing ? { ...item, notes: note } : item
         ));
     };
 
-    const removeFromCart = (productId) => {
-        setCart(cart.filter(item => item.product_id !== productId));
-        toast('Produit retiré', { icon: '🗑️' });
-    };
+    const updateQuantity = (productId, delta, isExisting) => {
+        if (isExisting) return; // Prevent modifying existing sent items in this simplified view
 
-    const updateQuantity = (productId, delta) => {
         setCart(cart.map(item => {
-            if (item.product_id === productId) {
+            if (item.product_id === productId && !item.existing) {
                 const newQty = item.quantity + delta;
-                if (newQty <= 0) return null; // Remove if 0
+                if (newQty <= 0) return null;
                 return { ...item, quantity: newQty };
             }
             return item;
@@ -177,31 +215,56 @@ const POS = () => {
     // Checkout Logic
     const handlePaymentConfirm = async (paymentDetails) => {
         try {
-            const checkoutData = {
-                items: cart,
-                table_number: tableNumber,
-                order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
-                status: 'paid', // Direct checkout
-                payment_method: 'cash'
-            };
-            console.log('Order Paid:', res.data);
-            setPaymentMethod('cash');
-            setAutoPrint(true);
+            if (activeOrderId) {
+                // Update existing order
+                const newItems = cart.filter(item => !item.existing);
+                if (newItems.length > 0) {
+                    await axios.post(`http://localhost:5000/api/orders/${activeOrderId}/items`, { items: newItems });
+                }
+
+                await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, {
+                    status: 'paid',
+                    payment_method: paymentDetails.method
+                });
+
+            } else {
+                // Create new order
+                const checkoutData = {
+                    items: cart,
+                    table_number: tableNumber,
+                    order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
+                    status: 'paid', // Direct checkout
+                    payment_method: paymentDetails.method
+                };
+                await axios.post('http://localhost:5000/api/orders', checkoutData);
+            }
+
+            setPaymentMethod(paymentDetails.method || 'cash');
+            setAutoPrint(false); // DISABLED AUTO PRINT
+
+            // Snapshot data for receipt before clearing state
+            setReceiptData({
+                cart: [...cart],
+                tableNumber: tableNumber,
+                paymentMethod: paymentDetails.method || 'cash',
+                orderId: activeOrderId // Optional
+            });
+
             setShowPayment(false);
             setShowReceipt(true);
 
             toast.success('Paiement validé avec succès !');
 
-            // Clear state after short delay to allow receipt generation
             setTimeout(() => {
                 setCart([]);
                 setTableNumber('');
                 setOrderType('dine-in');
+                setActiveOrderId(null);
             }, 500);
 
         } catch (err) {
             console.error(err);
-            toast.error('Erreur lors du paiement');
+            toast.error(err.response?.data?.message || 'Erreur lors du paiement');
         }
     };
 
@@ -209,28 +272,78 @@ const POS = () => {
         if (cart.length === 0) return toast.error('Panier vide');
         if (orderType === 'dine-in' && !tableNumber) return toast.error('Veuillez sélectionner une table');
 
-        try {
-            await axios.post('http://localhost:5000/api/orders', {
-                items: cart,
-                table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
-                order_type: orderType,
-                status: 'pending'
-            });
+        const newItems = cart.filter(item => !item.existing);
+        if (newItems.length === 0) return toast.error('Aucun nouvel article à envoyer');
 
-            toast.success('Commande envoyée en cuisine !', { duration: 3000, icon: '👨‍🍳' });
-            setCart([]);
-            setTableNumber('');
-            setOrderType('dine-in'); // Reset to default
+        try {
+            if (activeOrderId) {
+                // Add to existing
+                await axios.post(`http://localhost:5000/api/orders/${activeOrderId}/items`, {
+                    items: newItems
+                });
+                toast.success('Commande mise à jour !', { duration: 3000, icon: '🔄' });
+            } else {
+                // Create new
+                const res = await axios.post('http://localhost:5000/api/orders', {
+                    items: cart,
+                    table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
+                    order_type: orderType,
+                    status: 'pending'
+                });
+                // Set as active
+                setActiveOrderId(res.data.id);
+                toast.success('Commande envoyée en cuisine !', { duration: 3000, icon: '👨‍🍳' });
+            }
+
+            setCart(cart.map(i => ({ ...i, existing: true })));
+
         } catch (err) {
             console.error(err);
-            toast.error('Erreur lors de l’envoi');
+            toast.error(err.response?.data?.message || 'Erreur lors de l’envoi');
         }
     };
 
     const initiateCheckout = () => {
         if (cart.length === 0) return toast.error('Panier vide');
         if (orderType === 'dine-in' && !tableNumber) return toast.error('Veuillez sélectionner une table');
+
+        // Check ownership for waiters
+        if (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) {
+            setShowAdminAuth(true);
+            return;
+        }
+
         setShowPayment(true);
+    };
+
+    const openTableSelector = () => {
+        setShowTableSelector(true);
+    };
+
+    const handleFreeTable = async () => {
+        if (!pendingActiveOrder) return;
+
+        // Permission Check for Free Table
+        if (user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) {
+            toast.error("Vous ne pouvez pas libérer une table qui ne vous appartient pas.");
+            return;
+        }
+
+        if (!window.confirm("Êtes-vous sûr de vouloir libérer cette table ? La commande sera annulée.")) return;
+
+        try {
+            await axios.put(`http://localhost:5000/api/orders/${pendingActiveOrder.id}/cancel`);
+            toast.success(`Table ${tableNumber} libérée (Commande annulée)`);
+
+            setOccupiedTables(prev => prev.filter(t => t !== tableNumber));
+
+            setTableNumber('');
+            setPendingActiveOrder(null);
+            setShowActiveOrderModal(false);
+        } catch (err) {
+            console.error(err);
+            toast.error("Erreur lors de la libération de la table");
+        }
     };
 
     return (
@@ -251,7 +364,7 @@ const POS = () => {
                             <input
                                 type="text"
                                 placeholder="Rechercher (Code, Nom)..."
-                                className="w-full bg-emerald-950/50 border border-emerald-800/50 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 placeholder:text-emerald-700 transition-all font-medium text-white"
+                                className="w-full bg-emerald-950/50 border border-emerald-800/50 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 placeholder:text-emerald-600/70 text-white font-bold transition-all"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -280,16 +393,12 @@ const POS = () => {
                         {orderType === 'dine-in' && (
                             <div className="flex items-center gap-2 bg-emerald-950 px-4 py-2 rounded-xl border border-emerald-800/50 animate-fade-in">
                                 <span className="text-xs font-bold text-emerald-500 uppercase">Table:</span>
-                                <select
-                                    value={tableNumber}
-                                    onChange={(e) => setTableNumber(e.target.value)}
-                                    className="bg-transparent text-sm font-bold text-accent-400 focus:outline-none border-none cursor-pointer w-20"
+                                <button
+                                    onClick={openTableSelector}
+                                    className="px-3 text-sm font-bold text-accent-400 focus:outline-none hover:text-white transition-colors uppercase tracking-widest min-w-[60px] text-left"
                                 >
-                                    <option value="" className="text-gray-900">Choose</option>
-                                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(n => (
-                                        <option key={n} value={n} className="text-gray-900">T-{n}</option>
-                                    ))}
-                                </select>
+                                    {tableNumber ? `T-${tableNumber}` : 'CHOISIR'}
+                                </button>
                             </div>
                         )}
                     </div>
@@ -299,18 +408,18 @@ const POS = () => {
                 <div className="flex min-h-[76px] items-center space-x-3 bg-dark-900 px-6 py-3 overflow-x-auto no-scrollbar border-b border-emerald-900/30">
                     <button
                         onClick={() => setSelectedCategory(null)}
-                        className={`flex whitespace-nowrap items-center space-x-2 rounded-xl px-5 py-3 font-bold transition-all transform active:scale-95 border ${!selectedCategory ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
+                        className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${!selectedCategory ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
                     >
-                        <LayoutGrid size={18} />
-                        <span className="text-xs uppercase tracking-wider">Tout</span>
+                        <LayoutGrid size={16} />
+                        <span className="text-[10px] uppercase tracking-wider">Tout</span>
                     </button>
                     {categories.map(cat => (
                         <button
                             key={cat.id}
                             onClick={() => setSelectedCategory(cat.id)}
-                            className={`flex whitespace-nowrap items-center space-x-2 rounded-xl px-5 py-3 font-bold transition-all transform active:scale-95 border ${selectedCategory === cat.id ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
+                            className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${selectedCategory === cat.id ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
                         >
-                            <span className="text-xs uppercase tracking-wider">{cat.name}</span>
+                            <span className="text-[10px] uppercase tracking-wider">{cat.name}</span>
                         </button>
                     ))}
                 </div>
@@ -360,17 +469,24 @@ const POS = () => {
                         <div>
                             <h2 className="text-sm font-black text-white uppercase tracking-widest">Panier</h2>
                             <p className="text-[10px] text-gray-400 font-bold uppercase">{cart.length} Articles</p>
+                            {activeOrderId && <span className="text-[10px] text-accent-500 font-bold animate-pulse">COMMANDE #{activeOrderId}</span>}
                         </div>
                     </div>
                     {cart.length > 0 && (
-                        <button
-                            onClick={() => {
-                                if (window.confirm('Vider le panier ?')) setCart([]);
-                            }}
-                            className="bg-red-500/10 hover:bg-red-500/20 p-2 rounded-lg text-red-400 transition-colors"
-                        >
-                            <Trash2 size={16} />
-                        </button>
+                        <div className="flex items-center gap-2">
+                            {/* Show Ownership Banner/Badge */}
+                            {activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id && (
+                                <span className="text-[10px] bg-yellow-500/20 text-yellow-500 px-2 py-1 rounded border border-yellow-500/30 uppercase font-bold animate-pulse">
+                                    Mode Ajout
+                                </span>
+                            )}
+                            <button
+                                onClick={() => setShowClearCartModal(true)}
+                                className="bg-red-500/10 hover:bg-red-500/20 p-2 rounded-lg text-red-400 transition-colors"
+                            >
+                                <Trash2 size={16} />
+                            </button>
+                        </div>
                     )}
                 </div>
 
@@ -382,27 +498,38 @@ const POS = () => {
                         </div>
                     ) : (
                         cart.map((item, index) => (
-                            <div key={index} className="flex flex-col gap-2 rounded-xl bg-emerald-950/40 border border-emerald-800/20 p-3 hover:border-emerald-700/50 transition-colors group">
+                            <div key={index} className={`flex flex-col gap-2 rounded-xl border p-3 transition-colors group ${item.existing ? 'bg-dark-950/60 border-emerald-900/20 opacity-70' : 'bg-emerald-950/40 border-emerald-800/20 hover:border-emerald-700/50'}`}>
                                 <div className="flex justify-between items-start">
                                     <div className="flex-1 min-w-0">
-                                        <h4 className="font-bold text-sm text-gray-200 uppercase tracking-tight truncate">{item.name}</h4>
+                                        <h4 className="font-bold text-sm text-gray-200 uppercase tracking-tight truncate">
+                                            {item.name} {item.existing && <span className="text-[9px] text-emerald-500 bg-emerald-900/50 px-1 rounded ml-1">ENVOYÉ</span>}
+                                        </h4>
                                         <div className="text-[10px] text-accent-400 font-bold mt-0.5">
                                             {item.price.toFixed(0)} MAD
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2 bg-dark-950 rounded-lg p-1 border border-emerald-800/30 ml-2">
-                                        <button onClick={() => updateQuantity(item.product_id, -1)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Minus size={12} /></button>
-                                        <span className="text-xs font-black min-w-[20px] text-center">{item.quantity}</span>
-                                        <button onClick={() => updateQuantity(item.product_id, 1)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Plus size={12} /></button>
-                                    </div>
+                                    {!item.existing && (
+                                        <div className="flex items-center gap-2 bg-dark-950 rounded-lg p-1 border border-emerald-800/30 ml-2">
+                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Minus size={12} /></button>
+                                            <span className="text-xs font-black min-w-[20px] text-center">{item.quantity}</span>
+                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Plus size={12} /></button>
+                                        </div>
+                                    )}
+                                    {item.existing && (
+                                        <div className="flex items-center px-2 py-1">
+                                            <span className="text-xs font-black min-w-[20px] text-center">x{item.quantity}</span>
+                                        </div>
+                                    )}
                                 </div>
-                                <input
-                                    type="text"
-                                    placeholder="Ajouter une note..."
-                                    className="w-full bg-transparent text-[10px] text-gray-400 placeholder:text-emerald-900 focus:outline-none focus:text-emerald-400 border-b border-transparent focus:border-emerald-800 transition-colors"
-                                    value={item.notes}
-                                    onChange={(e) => updateItemNote(item.product_id, e.target.value)}
-                                />
+                                {!item.existing && (
+                                    <input
+                                        type="text"
+                                        placeholder="Ajouter une note..."
+                                        className="w-full bg-transparent text-[10px] text-gray-400 placeholder:text-emerald-900 focus:outline-none focus:text-emerald-400 border-b border-transparent focus:border-emerald-800 transition-colors"
+                                        value={item.notes}
+                                        onChange={(e) => updateItemNote(item.product_id, e.target.value)}
+                                    />
+                                )}
                             </div>
                         ))
                     )}
@@ -424,7 +551,7 @@ const POS = () => {
                     <div className="grid grid-cols-[1fr_2fr] gap-3">
                         <button
                             onClick={handleSendToKitchen}
-                            disabled={cart.length === 0}
+                            disabled={cart.length === 0 || cart.every(i => i.existing)}
                             className="flex flex-col items-center justify-center gap-1 rounded-xl py-3 bg-emerald-900/30 text-emerald-400 border border-emerald-800/50 hover:bg-emerald-800/50 hover:text-white hover:border-emerald-500/50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <ChefHat size={20} />
@@ -433,10 +560,13 @@ const POS = () => {
 
                         <button
                             onClick={initiateCheckout}
-                            disabled={cart.length === 0}
-                            className="flex items-center justify-center gap-3 rounded-xl py-3 bg-accent-600 text-white font-black uppercase tracking-widest shadow-lg shadow-accent-900/40 hover:bg-accent-500 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
+                            disabled={cart.length === 0 || (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)}
+                            className={`flex items-center justify-center gap-3 rounded-xl py-3 font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none ${(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
+                                ? 'bg-gray-600 text-gray-300 cursor-not-allowed'
+                                : 'bg-accent-600 text-white shadow-lg shadow-accent-900/40 hover:bg-accent-500'
+                                }`}
                         >
-                            <span>Payer</span>
+                            <span>{(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) ? 'Lecture Seule' : 'Payer'}</span>
                             <div className="bg-white/20 p-1.5 rounded-lg">
                                 <Printer size={16} />
                             </div>
@@ -451,12 +581,15 @@ const POS = () => {
                 onClose={() => {
                     setShowReceipt(false);
                     setAutoPrint(false);
-                    setLastOrder(null);
+                    setTableNumber('');
+                    setOrderType('dine-in');
+                    setActiveOrderId(null);
+                    setReceiptData(null); // Clear snapshot
                 }}
-                cart={cart.length > 0 ? cart : []} // Handle empty cart after checkout
-                tableNumber={tableNumber}
+                cart={receiptData?.cart || []}
+                tableNumber={receiptData?.tableNumber || ''}
                 autoPrint={autoPrint}
-                paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
+                paymentMethod={receiptData?.paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
             />
 
             <PaymentModal
@@ -465,6 +598,59 @@ const POS = () => {
                 onConfirm={handlePaymentConfirm}
                 totalAmount={total}
                 tableNumber={orderType === 'takeaway' ? 'Emporter' : tableNumber}
+            />
+
+            {/* Table Selector Modal */}
+            <TableSelectionModal
+                isOpen={showTableSelector}
+                onClose={() => setShowTableSelector(false)}
+                onSelect={(num) => {
+                    // Clear cart only if switching start NEW table from an EXISTING table session
+                    if (tableNumber && tableNumber !== num) {
+                        setCart([]);
+                    }
+                    setTableNumber(num);
+                    setShowTableSelector(false);
+                }}
+                occupiedTables={occupiedTables}
+                currentTable={tableNumber}
+            />
+
+            <AdminAuthorizationModal
+                isOpen={showAdminAuth}
+                onClose={() => setShowAdminAuth(false)}
+                onSuccess={() => {
+                    setShowPayment(true);
+                }}
+            />
+
+            {/* Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={showActiveOrderModal}
+                title="Commande Active Détectée"
+                message={`La table ${tableNumber} a déjà une commande active (#${pendingActiveOrder?.id}). Que voulez-vous faire ?`}
+                onConfirm={handleContinueOrder}
+                onClose={handleCancelOrderSelection} // Use onClose to handle "X" and Cancel button
+                confirmText="Continuer la commande"
+                cancelText="Annuler"
+                onOtherAction={handleFreeTable}
+                otherActionText="Libérer la table"
+            />
+
+            {/* Clear Cart Confirmation */}
+            <ConfirmationModal
+                isOpen={showClearCartModal}
+                title="Vider le Panier"
+                message="Voulez-vous vraiment supprimer tous les articles du panier ?"
+                onConfirm={() => {
+                    setCart([]);
+                    setShowClearCartModal(false);
+                    toast.success('Panier vidé');
+                }}
+                onClose={() => setShowClearCartModal(false)}
+                confirmText="Vider"
+                cancelText="Annuler"
+                isDanger={true}
             />
         </div>
     );

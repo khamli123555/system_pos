@@ -1,25 +1,98 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { BarChart, DollarSign, Calendar, TrendingUp, Package, Receipt, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { BarChart, DollarSign, Calendar, TrendingUp, ArrowUpRight, ArrowDownRight, Download, ShoppingBag, Package, Receipt } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const Reports = () => {
-    const [payments, setPayments] = useState([]);
-    const [totalRevenue, setTotalRevenue] = useState(0);
+    const [orders, setOrders] = useState([]);
+    const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]); // Default to today
+    const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]); // Default to today
 
     useEffect(() => {
-        fetchPayments();
+        fetchOrders(); // Renamed from fetchPayments
     }, []);
 
-    const fetchPayments = async () => {
+    const fetchOrders = async () => { // Renamed from fetchPayments
         try {
-            // Check if backend provides payments, otherwise mock or fetch orders
             const res = await axios.get('http://localhost:5000/api/orders');
-            const completedOrders = res.data.filter(o => o.status === 'completed');
-            setPayments(completedOrders);
-            const total = completedOrders.reduce((acc, curr) => acc + parseFloat(curr.total_amount), 0);
-            setTotalRevenue(total);
+            setOrders(Array.isArray(res.data) ? res.data : []); // Store all orders safely
         } catch (err) {
             console.error(err);
+        }
+    };
+
+    // Safe calculations with filtering
+    const filteredOrders = Array.isArray(orders) ? orders.filter(o => {
+        if (o.status !== 'paid') return false;
+
+        const orderDate = new Date(o.createdAt).setHours(0, 0, 0, 0);
+        const start = new Date(startDate).setHours(0, 0, 0, 0);
+        const end = new Date(endDate).setHours(0, 0, 0, 0);
+
+        return orderDate >= start && orderDate <= end;
+    }) : [];
+
+    // Use filteredOrders for all calculations below
+    const paidOrders = filteredOrders; // maintain existing variable name for minimal refactor, or rename below
+    const totalRevenue = filteredOrders.reduce((sum, order) => {
+        const amount = parseFloat(order.total_amount);
+        return sum + (isNaN(amount) ? 0 : amount);
+    }, 0);
+    const totalOrders = paidOrders.length;
+    const averageOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
+
+    const exportToPDF = () => {
+        try {
+            const doc = new jsPDF();
+
+            // Header
+            doc.setFontSize(20);
+            doc.setTextColor(40, 40, 40);
+            doc.text("Rapport de Ventes - Restro POS", 14, 22);
+
+            doc.setFontSize(11);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Période: ${startDate} au ${endDate}`, 14, 30);
+            doc.text(`Généré le: ${new Date().toLocaleString()} `, 14, 36);
+
+            // Summary Cards
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Revenu Total: ${totalRevenue.toFixed(2)} MAD`, 14, 50);
+            doc.text(`Commandes Payées: ${totalOrders} `, 14, 57);
+            doc.text(`Panier Moyen: ${averageOrderValue.toFixed(2)} MAD`, 14, 64);
+
+            // Orders Table
+            const tableColumn = ["ID", "Date", "Table", "Type", "Total (MAD)", "Méthode"];
+            const tableRows = [];
+
+            paidOrders.forEach(order => { // Use paidOrders for the table
+                const orderData = [
+                    order.id,
+                    new Date(order.createdAt).toLocaleDateString(),
+                    order.table_number || 'N/A',
+                    order.order_type,
+                    parseFloat(order.total_amount).toFixed(2),
+                    order.payment_method || '-'
+                ];
+                tableRows.push(orderData);
+            });
+
+            autoTable(doc, {
+                head: [tableColumn],
+                body: tableRows,
+                startY: 75,
+                theme: 'grid',
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [16, 185, 129] } // Emerald-500
+            });
+
+            doc.save(`rapport_ventes_${startDate}_${endDate}.pdf`);
+            toast.success("Rapport PDF exporté !");
+        } catch (error) {
+            console.error("PDF Export Error:", error);
+            toast.error("Échec de l'export PDF");
         }
     };
 
@@ -36,10 +109,33 @@ const Reports = () => {
                     </div>
                 </div>
 
-                <div className="flex gap-4">
-                    <div className="flex items-center gap-2 bg-emerald-900/60 px-4 py-2 rounded-xl border border-emerald-700/30">
-                        <Calendar size={14} className="text-emerald-400" />
-                        <span className="text-xs font-bold uppercase">Aujourd'hui</span>
+                <div className="flex gap-3">
+                    <button
+                        onClick={exportToPDF}
+                        className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-lg active:scale-95"
+                    >
+                        <Download size={18} /> Exporter PDF
+                    </button>
+                    <div className="flex items-center gap-3 bg-emerald-900/60 p-2 rounded-xl border border-emerald-700/30">
+                        <div className="flex items-center gap-2 bg-emerald-950/50 px-3 py-2 rounded-lg border border-emerald-800/30 hover:border-emerald-500/50 transition-colors">
+                            <span className="text-[10px] font-bold text-emerald-500 uppercase">Du</span>
+                            <input
+                                type="date"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                className="bg-transparent text-xs font-bold uppercase text-white outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100"
+                            />
+                        </div>
+                        <span className="text-emerald-500 font-bold">-</span>
+                        <div className="flex items-center gap-2 bg-emerald-950/50 px-3 py-2 rounded-lg border border-emerald-800/30 hover:border-emerald-500/50 transition-colors">
+                            <span className="text-[10px] font-bold text-emerald-500 uppercase">Au</span>
+                            <input
+                                type="date"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                                className="bg-transparent text-xs font-bold uppercase text-white outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
@@ -66,7 +162,7 @@ const Reports = () => {
                         <span className="text-[10px] font-black uppercase text-emerald-500 flex items-center gap-1 bg-emerald-500/10 px-2 py-1 rounded-full"><ArrowUpRight size={10} /> +5%</span>
                     </div>
                     <p className="text-emerald-600 text-[10px] font-black uppercase tracking-widest">Nombre de Commandes</p>
-                    <p className="text-3xl font-black text-white italic mt-1">{payments.length} <span className="text-sm uppercase not-italic opacity-50 font-bold tracking-tighter">Commandes</span></p>
+                    <p className="text-3xl font-black text-white italic mt-1">{paidOrders.length} <span className="text-sm uppercase not-italic opacity-50 font-bold tracking-tighter">Commandes</span></p>
                 </div>
 
                 <div className="rounded-2xl bg-emerald-900/20 border border-emerald-800/40 p-6 shadow-xl relative overflow-hidden group">
@@ -77,7 +173,7 @@ const Reports = () => {
                         <div className="bg-emerald-800 p-2 rounded-lg text-emerald-300"><Receipt size={20} /></div>
                     </div>
                     <p className="text-emerald-600 text-[10px] font-black uppercase tracking-widest">Panier Moyen</p>
-                    <p className="text-3xl font-black text-white italic mt-1">{payments.length > 0 ? (totalRevenue / payments.length).toFixed(0) : 0} <span className="text-sm">MAD</span></p>
+                    <p className="text-3xl font-black text-white italic mt-1">{paidOrders.length > 0 ? (totalRevenue / paidOrders.length).toFixed(0) : 0} <span className="text-sm">MAD</span></p>
                 </div>
             </div>
 
@@ -98,7 +194,7 @@ const Reports = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-emerald-800/20">
-                            {payments.map(order => (
+                            {paidOrders.map(order => (
                                 <tr key={order.id} className="hover:bg-emerald-800/10 transition-colors group">
                                     <td className="px-8 py-5 font-black text-emerald-400 italic tracking-widest">#{order.id}</td>
                                     <td className="px-8 py-5 text-gray-400 font-bold text-xs">{new Date(order.createdAt).toLocaleString()}</td>

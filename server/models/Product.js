@@ -18,14 +18,6 @@ const Product = sequelize.define('Product', {
     image_url: {
         type: DataTypes.STRING,
         allowNull: true,
-    },
-    stock: {
-        type: DataTypes.INTEGER,
-        defaultValue: 0,
-    },
-    is_available: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: true,
     }
 });
 

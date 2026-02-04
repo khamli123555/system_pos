@@ -20,8 +20,8 @@ const seedProducts = async () => {
 
         // 2. Create Products
         const products = [
-            { name: 'Tacos Poulet', price: 30.00, category_id: fastFood.id, image_url: 'https://images.unsplash.com/photo-1585238342427-6c0f74a98a4c?w=500&q=80' },
-            { name: 'Tacos Viande', price: 35.00, category_id: fastFood.id, image_url: 'https://images.unsplash.com/photo-1585238342427-6c0f74a98a4c?w=500&q=80' },
+            { name: 'Tacos Poulet', price: 30.00, category_id: fastFood.id, image_url: 'https://img.cuisineaz.com/660x495/2019/04/17/i146583-tacos-poulet-curry.webp' },
+            { name: 'Tacos Viande', price: 35.00, category_id: fastFood.id, image_url: 'https://www.ptitchef.com/imgupl/recipe/french-tacos--lg-457637p713643.webp' },
             { name: 'Tacos Mixte', price: 40.00, category_id: fastFood.id, image_url: 'https://images.unsplash.com/photo-1585238342427-6c0f74a98a4c?w=500&q=80' },
             { name: 'Burger Poulet', price: 30.00, category_id: fastFood.id, image_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80' },
             { name: 'Burger Viande', price: 35.00, category_id: fastFood.id, image_url: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80' },

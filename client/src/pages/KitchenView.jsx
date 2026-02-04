@@ -14,9 +14,14 @@ const KitchenView = () => {
 
     const fetchOrders = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/orders');
-            // Show both pending and preparing orders
-            const activeOrders = res.data.filter(order => ['pending', 'preparing'].includes(order.status));
+            // If user is a waiter, filter by their ID so they only see their orders
+            const endpoint = user?.role === 'waiter'
+                ? `http://localhost:5000/api/orders?userId=${user.id}`
+                : 'http://localhost:5000/api/orders';
+
+            const res = await axios.get(endpoint);
+
+            const activeOrders = res.data.filter(order => ['pending', 'preparing', 'ready'].includes(order.status));
             setOrders(activeOrders);
         } catch (err) {
             console.error("KDS Fetch Error:", err);
@@ -27,15 +32,17 @@ const KitchenView = () => {
     };
 
     useEffect(() => {
-        fetchOrders();
-        const interval = setInterval(fetchOrders, 5000); // Poll every 5 seconds
-        return () => clearInterval(interval);
-    }, []);
+        if (user) {
+            fetchOrders();
+            const interval = setInterval(fetchOrders, 5000);
+            return () => clearInterval(interval);
+        }
+    }, [user]);
 
     const updateStatus = async (orderId, newStatus) => {
         try {
             await axios.put(`http://localhost:5000/api/orders/${orderId}/status`, { status: newStatus });
-            toast.success(`Commande #${orderId} : ${newStatus === 'preparing' ? 'En préparation' : 'Prête !'}`);
+            toast.success(`Commande #${orderId} : ${newStatus === 'preparing' ? 'En préparation' : newStatus === 'ready' ? 'Prête !' : 'Servie !'}`);
             fetchOrders();
         } catch (err) {
             toast.error('Erreur mise à jour statut');
@@ -114,11 +121,14 @@ const KitchenView = () => {
                             return (
                                 <div key={order.id} className={`flex flex-col rounded-3xl overflow-hidden shadow-2xl transition-all border-2 ${order.status === 'preparing'
                                     ? 'bg-emerald-900/10 border-emerald-500/50 scale-[1.02]'
-                                    : 'bg-dark-900 border-emerald-900/30 opacity-90 hover:opacity-100 hover:border-emerald-700/50'
+                                    : order.status === 'ready'
+                                        ? 'bg-green-900/20 border-green-500/80 scale-[1.03] shadow-green-900/50'
+                                        : 'bg-dark-900 border-emerald-900/30 opacity-90 hover:opacity-100'
                                     }`}>
 
                                     {/* Card Header */}
-                                    <div className={`p-5 flex justify-between items-start ${order.status === 'preparing' ? 'bg-emerald-900/20' : 'bg-white/5'
+                                    <div className={`p-5 flex justify-between items-start ${order.status === 'preparing' ? 'bg-emerald-900/20'
+                                        : order.status === 'ready' ? 'bg-green-500/20' : 'bg-white/5'
                                         }`}>
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
@@ -176,7 +186,7 @@ const KitchenView = () => {
                                                     <Flame size={16} /> Démarrer
                                                 </button>
                                             )
-                                        ) : (
+                                        ) : order.status === 'preparing' ? (
                                             <>
                                                 <div className="flex items-center justify-center gap-2 text-xs font-bold text-emerald-500 bg-emerald-500/10 rounded-xl border border-emerald-500/20 py-3.5">
                                                     <Flame size={14} className="animate-pulse" />
@@ -195,7 +205,23 @@ const KitchenView = () => {
                                                     </button>
                                                 )}
                                             </>
-                                        )}
+                                        ) : order.status === 'ready' ? (
+                                            <>
+                                                <div className="col-span-2 flex items-center justify-between gap-3 bg-green-500/20 border border-green-500/30 rounded-xl p-3">
+                                                    <div className="flex items-center gap-2 text-green-400 font-bold uppercase text-xs animate-pulse">
+                                                        <CheckCircle size={18} /> Prête à servir
+                                                    </div>
+                                                    {isReadOnly && (
+                                                        <button
+                                                            onClick={() => updateStatus(order.id, 'served')}
+                                                            className="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-green-500 shadow-lg shadow-green-900/20"
+                                                        >
+                                                            Servir
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </>
+                                        ) : null}
                                     </div>
                                 </div>
                             );

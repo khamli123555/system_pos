@@ -1,49 +1,60 @@
-import React from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { X, AlertTriangle } from 'lucide-react';
 
-const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Confirmer", cancelText = "Annuler", variant = "danger" }) => {
+const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Confirm", cancelText = "Cancel", isDanger = false, onOtherAction, otherActionText }) => {
     if (!isOpen) return null;
 
-    const isDanger = variant === 'danger';
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-md bg-dark-900 border border-gray-800 rounded-2xl shadow-2xl animate-slide-up overflow-hidden">
-                <div className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className={`p-3 rounded-full ${isDanger ? 'bg-red-500/10 text-red-500' : 'bg-primary-500/10 text-primary-500'}`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+            <div className="w-full max-w-md bg-dark-900 rounded-3xl border border-emerald-900/50 shadow-2xl overflow-hidden animate-scale-in">
+
+                {/* Header */}
+                <div className="flex items-center justify-between p-6 border-b border-emerald-900/30 bg-emerald-950/20">
+                    <div className="flex items-center gap-3">
+                        <div className={`p-2 rounded-xl ${isDanger ? 'bg-red-500/20 text-red-500' : 'bg-accent-500/20 text-accent-500'}`}>
                             <AlertTriangle size={24} />
                         </div>
-                        <button
-                            onClick={onClose}
-                            className="text-gray-400 hover:text-white transition-colors"
-                        >
-                            <X size={20} />
-                        </button>
+                        <h2 className="text-xl font-black text-white uppercase tracking-tight">{title}</h2>
                     </div>
+                    <button
+                        onClick={onClose}
+                        className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
 
-                    <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-                    <p className="text-gray-400 mb-6 leading-relaxed">
+                {/* Content */}
+                <div className="p-6 space-y-4">
+                    <p className="text-gray-300 text-lg leading-relaxed font-medium">
                         {message}
                     </p>
+                </div>
 
-                    <div className="flex gap-3 justify-end">
+                {/* Footer */}
+                <div className="p-6 border-t border-emerald-900/30 bg-dark-950 flex flex-col md:flex-row gap-3">
+                    {onOtherAction && (
                         <button
-                            onClick={onClose}
-                            className="px-4 py-2.5 rounded-xl text-sm font-bold text-gray-300 hover:bg-white/5 transition-colors"
+                            onClick={onOtherAction}
+                            className="py-3 px-4 rounded-xl border border-red-500/30 text-red-500/80 font-bold uppercase tracking-wider hover:bg-red-950/50 hover:text-red-400 transition-all md:mr-auto"
                         >
-                            {cancelText}
+                            {otherActionText}
                         </button>
-                        <button
-                            onClick={onConfirm}
-                            className={`px-6 py-2.5 rounded-xl text-sm font-bold text-white shadow-lg transition-all transform active:scale-95 ${isDanger
-                                    ? 'bg-red-600 hover:bg-red-700 shadow-red-900/20'
-                                    : 'bg-primary-600 hover:bg-primary-700 shadow-primary-900/20'
-                                }`}
-                        >
-                            {confirmText}
-                        </button>
-                    </div>
+                    )}
+                    <button
+                        onClick={onClose}
+                        className="py-3 px-4 rounded-xl border border-emerald-800/30 text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-900/20 hover:text-white transition-all flex-1"
+                    >
+                        {cancelText}
+                    </button>
+                    <button
+                        onClick={onConfirm}
+                        className={`py-3 px-4 rounded-xl font-black uppercase tracking-wider text-white shadow-lg transition-all transform active:scale-95 flex-1 ${isDanger
+                            ? 'bg-red-600 hover:bg-red-500 shadow-red-900/20'
+                            : 'bg-accent-600 hover:bg-accent-500 shadow-accent-900/20'
+                            }`}
+                    >
+                        {confirmText}
+                    </button>
                 </div>
             </div>
         </div>

@@ -40,10 +40,10 @@ const Login = () => {
             // but explicit is better. 
             // Better to rely on the role we just selected if credentials match.
 
-            if (username === 'kitchen') {
+            if (user.role === 'kitchen') {
                 navigate('/kitchen');
-            } else if (username === 'admin') {
-                navigate('/dashboard'); // or /pos
+            } else if (user.role === 'admin') {
+                navigate('/dashboard');
             } else {
                 navigate('/pos');
             }
@@ -78,8 +78,8 @@ const Login = () => {
                         type="button"
                         onClick={() => setRole('waiter')}
                         className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'waiter'
-                                ? 'bg-emerald-600 border-emerald-500 text-white shadow-xl scale-[1.02]'
-                                : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
+                            ? 'bg-emerald-600 border-emerald-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
                             }`}
                     >
                         <User size={28} strokeWidth={role === 'waiter' ? 3 : 2} />
@@ -90,8 +90,8 @@ const Login = () => {
                         type="button"
                         onClick={() => setRole('kitchen')}
                         className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'kitchen'
-                                ? 'bg-orange-600 border-orange-500 text-white shadow-xl scale-[1.02]'
-                                : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
+                            ? 'bg-orange-600 border-orange-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
                             }`}
                     >
                         <ChefHat size={28} strokeWidth={role === 'kitchen' ? 3 : 2} />
@@ -102,8 +102,8 @@ const Login = () => {
                         type="button"
                         onClick={() => setRole('admin')}
                         className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'admin'
-                                ? 'bg-purple-600 border-purple-500 text-white shadow-xl scale-[1.02]'
-                                : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
+                            ? 'bg-purple-600 border-purple-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
                             }`}
                     >
                         <ShieldCheck size={28} strokeWidth={role === 'admin' ? 3 : 2} />

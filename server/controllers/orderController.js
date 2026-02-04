@@ -1,4 +1,4 @@
-const { Order, OrderItem, Product, Payment } = require('../models');
+const { Order, OrderItem, Product, Payment, Category } = require('../models');
 
 exports.createOrder = async (req, res) => {
     try {
@@ -12,12 +12,14 @@ exports.createOrder = async (req, res) => {
 
         for (const item of items) {
             const product = await Product.findByPk(item.product_id, {
-                include: ['Category'] // Assuming the association is defined
+                include: [Category] // Use direct Model reference for safety
             });
 
             if (!product) {
-                return res.status(404).json({ message: `Product ${item.product_id} not found` });
+                return res.status(404).json({ message: `Produit introuvable (ID: ${item.product_id})` });
             }
+
+
 
             const price = parseFloat(product.price);
             totalAmount += price * item.quantity;
@@ -41,6 +43,8 @@ exports.createOrder = async (req, res) => {
                 });
             }
         }
+
+
 
         const order = await Order.create({
             user_id: userId,
@@ -73,13 +77,22 @@ exports.createOrder = async (req, res) => {
 
         res.status(201).json(fullOrder);
     } catch (error) {
-        res.status(500).json({ message: 'Server error', error: error.message });
+        console.error('CREATE ORDER ERROR:', error); // Detail log
+        res.status(500).json({ message: 'Erreur serveur lors de la commande', error: error.message });
     }
 };
 
 exports.getAllOrders = async (req, res) => {
     try {
+        const { userId } = req.query;
+        const whereClause = {};
+
+        if (userId) {
+            whereClause.user_id = userId;
+        }
+
         const orders = await Order.findAll({
+            where: whereClause,
             include: [{
                 model: OrderItem,
                 include: [{
@@ -112,6 +125,11 @@ exports.updateOrderStatus = async (req, res) => {
         const { status, payment_method } = req.body;
         const order = await Order.findByPk(req.params.id);
         if (!order) return res.status(404).json({ message: 'Order not found' });
+
+        // Permission Check: Waiters can only pay/close their own orders
+        if (req.user && req.user.role === 'waiter' && order.user_id !== req.user.id) {
+            return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez encaisser que vos propres commandes.' });
+        }
 
         const updates = { status };
         if (payment_method) updates.payment_method = payment_method;
@@ -188,6 +206,120 @@ exports.mergeOrders = async (req, res) => {
         await source.update({ status: 'cancelled', notes: `Mergé into #${target.id}` });
 
         res.json({ targetOrder: await Order.findByPk(target.id, { include: [OrderItem] }) });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+exports.getActiveOrderByTable = async (req, res) => {
+    try {
+        const { tableNumber } = req.params;
+        const order = await Order.findOne({
+            where: {
+                table_number: tableNumber,
+                status: ['open', 'pending', 'preparing', 'ready', 'served']
+            },
+            include: [{ model: OrderItem, include: [Product] }]
+        });
+        if (!order) return res.status(404).json({ message: 'No active order' });
+        res.json(order);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.addItemsToOrder = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { items } = req.body; // [{ product_id, quantity, notes }]
+        const order = await Order.findByPk(id);
+
+        if (!order) return res.status(404).json({ message: 'Order not found' });
+
+        let addedAmount = 0;
+        const kitchenTickets = {};
+
+        for (const item of items) {
+            const product = await Product.findByPk(item.product_id, {
+                include: ['Category']
+            });
+            if (!product) continue;
+
+            const price = parseFloat(product.price);
+            addedAmount += price * item.quantity;
+
+            await OrderItem.create({
+                order_id: order.id,
+                product_id: product.id,
+                quantity: item.quantity,
+                price_at_time: price,
+                notes: item.notes
+            });
+
+            // Ticket Logic
+            const printer = product.Category ? product.Category.printer_location : 'Default';
+            if (printer) {
+                if (!kitchenTickets[printer]) kitchenTickets[printer] = [];
+                kitchenTickets[printer].push({
+                    name: product.name,
+                    quantity: item.quantity,
+                    notes: item.notes
+                });
+            }
+        }
+
+        await order.update({
+            total_amount: parseFloat(order.total_amount) + addedAmount
+        });
+
+        // Printing
+        console.log(`\n--- UPDATE ORDER #${order.id} [TABLE ${order.table_number}] ---`);
+        for (const [printer, ticketItems] of Object.entries(kitchenTickets)) {
+            console.log(`>>> PRINTING TO: ${printer} (ADDON) <<<`);
+            ticketItems.forEach(i => console.log(` - ${i.quantity}x ${i.name} ${i.notes ? `[NOTE: ${i.notes}]` : ''}`));
+        }
+        console.log('--- END TICKET ---\n');
+
+        const updatedOrder = await Order.findByPk(order.id, {
+            include: [{ model: OrderItem, include: [Product] }]
+        });
+        res.json(updatedOrder);
+
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.getOccupiedTables = async (req, res) => {
+    try {
+        const orders = await Order.findAll({
+            where: {
+                status: ['open', 'pending', 'preparing', 'ready', 'served'],
+                table_number: { [require('sequelize').Op.ne]: null }
+            },
+            attributes: ['table_number']
+        });
+
+        // Extract unique table numbers
+        const occupied = [...new Set(orders.map(o => o.table_number))];
+        res.json(occupied);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.cancelOrder = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const order = await Order.findByPk(id);
+        if (!order) return res.status(404).json({ message: 'Order not found' });
+
+        // Permission Check: Waiters can only cancel their own orders
+        if (req.user && req.user.role === 'waiter' && order.user_id !== req.user.id) {
+            return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez annuler que vos propres commandes.' });
+        }
+
+        await order.update({ status: 'cancelled' });
+        res.json({ message: 'Order cancelled', order });
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
     }
