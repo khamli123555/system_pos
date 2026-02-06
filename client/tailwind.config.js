@@ -11,12 +11,13 @@ export default {
             },
             colors: {
                 primary: {
+                    DEFAULT: '#10B981', // User Primary
                     50: '#ecfdf5',
                     100: '#d1fae5',
                     200: '#a7f3d0',
                     300: '#6ee7b7',
                     400: '#34d399',
-                    500: '#10b981',
+                    500: '#10B981', // MATCH
                     600: '#059669',
                     700: '#047857',
                     800: '#065f46',
@@ -24,35 +25,47 @@ export default {
                     950: '#022c22',
                 },
                 accent: {
-                    50: '#fff7ed',
-                    100: '#ffedd5',
-                    200: '#fed7aa',
-                    300: '#fdba74',
-                    400: '#fb923c',
-                    500: '#f97316',
-                    600: '#ea580c',
-                    700: '#c2410c',
-                    800: '#9a3412',
-                    900: '#7c2d12',
-                    950: '#431407',
+                    DEFAULT: '#F59E0B', // User Accent
+                    50: '#fffbeb',
+                    100: '#fef3c7',
+                    200: '#fde68a',
+                    300: '#fcd34d',
+                    400: '#fbbf24',
+                    500: '#F59E0B', // MATCH
+                    600: '#d97706',
+                    700: '#b45309',
+                    800: '#92400e',
+                    900: '#78350f',
+                    950: '#451a03',
                 },
                 dark: {
-                    900: '#0f172a',
-                    950: '#020617',
+                    800: '#1F2937', // User Borders (mapped to 800 for convenience or use strict borders)
+                    900: '#020617', // User Cards
+                    950: '#0F172A', // User Background
+                },
+                // Explicit text color for good measure if needed, though usually gray-200
+                text: {
+                    main: '#E5E7EB',
+                },
+                // Explicit border color
+                border: {
+                    DEFAULT: '#1F2937',
+                }
+            },
+            borderColor: theme => ({
+                ...theme('colors'),
+                DEFAULT: '#1F2937', // User Borders
+            }),
+            extend: {
+                textColor: {
+                    DEFAULT: '#E5E7EB', // User Text
                 }
             },
             animation: {
-                'blob': 'blob 7s infinite',
-                'fade-in': 'fadeIn 0.5s ease-in-out',
-                'slide-up': 'slideUp 0.5s ease-out',
+                'fade-in': 'fadeIn 0.3s ease-in-out',
+                'slide-up': 'slideUp 0.4s ease-out',
             },
             keyframes: {
-                blob: {
-                    '0%': { transform: 'translate(0px, 0px) scale(1)' },
-                    '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
-                    '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
-                    '100%': { transform: 'translate(0px, 0px) scale(1)' },
-                },
                 fadeIn: {
                     '0%': { opacity: '0' },
                     '100%': { opacity: '1' },

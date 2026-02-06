@@ -88,8 +88,8 @@ const CashierDashboard = () => {
     };
 
     return (
-        <div className="min-h-screen bg-emerald-950 text-gray-100 p-6 font-sans">
-            <div className="flex items-center justify-between mb-8 bg-emerald-900/30 p-4 rounded-2xl border border-emerald-800/30 backdrop-blur-md">
+        <div className="min-h-screen bg-dark-950 text-gray-100 p-6 font-sans">
+            <div className="flex items-center justify-between mb-8 bg-emerald-900/30 p-4 rounded-2xl border border-dark-800 backdrop-blur-md">
                 <div className="flex items-center gap-4">
                     <div className="bg-orange-500 p-3 rounded-xl shadow-lg shadow-orange-500/20">
                         <LayoutDashboard className="text-white" />
@@ -101,7 +101,7 @@ const CashierDashboard = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 bg-emerald-950/50 px-4 py-2 rounded-xl border border-emerald-800/20">
+                    <div className="flex items-center gap-2 bg-dark-900/50 px-4 py-2 rounded-xl border border-dark-800">
                         <Filter size={14} className="text-emerald-500" />
                         <span className="text-xs font-bold uppercase">Tous les types</span>
                     </div>
@@ -127,8 +127,8 @@ const CashierDashboard = () => {
                         </div>
                     ) : (
                         orders.map(order => (
-                            <div key={order.id} className="bg-emerald-900/20 border border-emerald-800/40 rounded-2xl flex flex-col shadow-xl transition-all hover:bg-emerald-900/30 hover:border-orange-500/30 group">
-                                <div className="p-4 flex justify-between items-start border-b border-emerald-800/20">
+                            <div key={order.id} className="bg-emerald-900/20 border border-dark-800 rounded-2xl flex flex-col shadow-xl transition-all hover:bg-emerald-900/30 hover:border-orange-500/30 group">
+                                <div className="p-4 flex justify-between items-start border-b border-dark-800">
                                     <div>
                                         <div className="flex items-center gap-2">
                                             <span className="text-lg font-black text-white italic">#{order.id}</span>
@@ -160,7 +160,7 @@ const CashierDashboard = () => {
                                         )}
                                     </div>
 
-                                    <div className="flex justify-between items-end border-t border-emerald-800/20 pt-4 mt-auto">
+                                    <div className="flex justify-between items-end border-t border-dark-800 pt-4 mt-auto">
                                         <div className="flex flex-col">
                                             <span className="text-[10px] uppercase font-bold text-emerald-600">Total à payer</span>
                                             <span className="text-xl font-black text-white italic">{parseFloat(order.total_amount).toFixed(0)} <span className="text-xs">MAD</span></span>

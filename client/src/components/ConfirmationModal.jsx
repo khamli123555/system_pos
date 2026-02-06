@@ -5,10 +5,10 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, confirm
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-md bg-dark-900 rounded-3xl border border-emerald-900/50 shadow-2xl overflow-hidden animate-scale-in">
+            <div className="w-full max-w-md bg-dark-900 rounded-3xl border border-dark-800 shadow-2xl overflow-hidden animate-scale-in">
 
                 {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b border-emerald-900/30 bg-emerald-950/20">
+                <div className="flex items-center justify-between p-6 border-b border-dark-800 bg-dark-900/50">
                     <div className="flex items-center gap-3">
                         <div className={`p-2 rounded-xl ${isDanger ? 'bg-red-500/20 text-red-500' : 'bg-accent-500/20 text-accent-500'}`}>
                             <AlertTriangle size={24} />
@@ -17,7 +17,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, confirm
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                        className="p-2 text-gray-400 hover:text-white hover:border-dark-800 rounded-xl transition-all"
                     >
                         <X size={20} />
                     </button>
@@ -31,7 +31,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, confirm
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-emerald-900/30 bg-dark-950 flex flex-col md:flex-row gap-3">
+                <div className="p-6 border-t border-dark-800 bg-dark-950 flex flex-col md:flex-row gap-3">
                     {onOtherAction && (
                         <button
                             onClick={onOtherAction}
@@ -42,7 +42,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, confirm
                     )}
                     <button
                         onClick={onClose}
-                        className="py-3 px-4 rounded-xl border border-emerald-800/30 text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-900/20 hover:text-white transition-all flex-1"
+                        className="py-3 px-4 rounded-xl border border-dark-800 text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-900/20 hover:text-white transition-all flex-1"
                     >
                         {cancelText}
                     </button>

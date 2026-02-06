@@ -182,7 +182,7 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-400 font-medium">Bon retour, Admin 👋</p>
                 </div>
 
-                <div className="flex bg-dark-900 rings-1 ring-white/10 p-1 rounded-xl">
+                <div className="flex bg-dark-900 border border-dark-800 p-1 rounded-xl">
                     {['products', 'categories', 'users'].map((tab) => (
                         <button
                             key={tab}
@@ -220,7 +220,7 @@ const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="bg-dark-900 border border-white/5 p-6 rounded-3xl shadow-xl flex flex-col justify-center">
+                <div className="bg-dark-900 border border-dark-800 p-6 rounded-3xl shadow-xl flex flex-col justify-center">
                     <p className="text-gray-400 font-bold uppercase tracking-widest text-xs mb-4">Revenu Hebdomadaire</p>
                     <div className="h-24 w-full">
                         <ResponsiveContainer width="100%" height="100%">
@@ -249,8 +249,8 @@ const Dashboard = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                         {products.map(product => (
-                            <div key={product.id} className="bg-dark-900/50 border border-white/5 rounded-2xl p-4 flex gap-4 hover:border-emerald-500/30 transition-all group">
-                                <div className="w-16 h-16 rounded-xl overflow-hidden bg-dark-950 flex-shrink-0 border border-white/5">
+                            <div key={product.id} className="bg-dark-900/50 border border-dark-800 rounded-2xl p-4 flex gap-4 hover:border-emerald-500/30 transition-all group">
+                                <div className="w-16 h-16 rounded-xl overflow-hidden bg-dark-950 flex-shrink-0 border border-dark-800">
                                     {product.image_url ? (
                                         <img src={product.image_url} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
                                     ) : (
@@ -282,7 +282,7 @@ const Dashboard = () => {
                         </button>
                     </div>
 
-                    <div className="bg-dark-900 border border-white/5 rounded-3xl overflow-hidden">
+                    <div className="bg-dark-900 border border-dark-800 rounded-3xl overflow-hidden">
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-white/5 text-gray-400 text-xs font-bold uppercase tracking-wider">
@@ -322,7 +322,7 @@ const Dashboard = () => {
                         </button>
                     </div>
 
-                    <div className="bg-dark-900 border border-white/5 rounded-3xl overflow-hidden">
+                    <div className="bg-dark-900 border border-dark-800 rounded-3xl overflow-hidden">
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-white/5 text-gray-400 text-xs font-bold uppercase tracking-wider">

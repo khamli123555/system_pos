@@ -3,7 +3,7 @@
 
 @layer base {
     body {
-        @apply bg-dark-950 text-gray-100 font-sans antialiased overflow-hidden selection:bg-accent-500/30 selection:text-accent-500;
+        @apply bg-dark-950 text-text-main font-sans antialiased overflow-hidden selection:bg-accent-500/30 selection:text-accent-500;
     }
 }
 
@@ -25,14 +25,17 @@
 }
 
 ::-webkit-scrollbar-track {
-    background: rgba(6, 78, 59, 0.1);
+    background: rgba(9, 9, 11, 0.5);
+    /* Zinc-950 */
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(16, 185, 129, 0.2);
-    border-radius: 10px;
+    background: rgba(63, 63, 70, 0.5);
+    /* Zinc-700 */
+    border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(249, 115, 22, 0.5);
+    background: rgba(217, 119, 6, 0.6);
+    /* Amber-600 */
 }

@@ -3,7 +3,7 @@ const { Order, OrderItem, Product, Payment, Category } = require('../models');
 exports.createOrder = async (req, res) => {
     try {
         // items: [{ product_id, quantity, notes }]
-        const { items, customer_name, table_number, order_type, notes } = req.body;
+        const { items, customer_name, table_number, order_type, notes, payment_method } = req.body;
         const userId = req.user ? req.user.id : null;
 
         let totalAmount = 0;
@@ -51,8 +51,9 @@ exports.createOrder = async (req, res) => {
             customer_name,
             table_number,
             total_amount: totalAmount,
-            status: 'pending', // Sent to kitchen
+            status: req.body.status || 'pending', // Allow 'paid' for direct checkout
             order_type: order_type || 'dine-in',
+            payment_method, // Save payment method if provided
             notes
         });
 

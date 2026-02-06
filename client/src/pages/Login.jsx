@@ -61,7 +61,7 @@ const Login = () => {
             <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-emerald-600/20 rounded-full blur-[100px] animate-blob"></div>
             <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-orange-600/20 rounded-full blur-[100px] animate-blob animation-delay-2000"></div>
 
-            <div className="w-full max-w-2xl space-y-8 rounded-3xl bg-dark-900/80 backdrop-blur-xl border border-white/10 p-12 shadow-2xl relative z-10 transition-all">
+            <div className="w-full max-w-2xl space-y-8 rounded-3xl bg-dark-900/80 backdrop-blur-xl border border-dark-800 p-12 shadow-2xl relative z-10 transition-all">
 
                 {/* Header */}
                 <div className="flex flex-col items-center">
@@ -79,7 +79,7 @@ const Login = () => {
                         onClick={() => setRole('waiter')}
                         className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'waiter'
                             ? 'bg-emerald-600 border-emerald-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
+                            : 'bg-dark-950/50 border-dark-800 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-dark-800'
                             }`}
                     >
                         <User size={28} strokeWidth={role === 'waiter' ? 3 : 2} />
@@ -91,7 +91,7 @@ const Login = () => {
                         onClick={() => setRole('kitchen')}
                         className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'kitchen'
                             ? 'bg-orange-600 border-orange-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
+                            : 'bg-dark-950/50 border-dark-800 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-dark-800'
                             }`}
                     >
                         <ChefHat size={28} strokeWidth={role === 'kitchen' ? 3 : 2} />
@@ -103,7 +103,7 @@ const Login = () => {
                         onClick={() => setRole('admin')}
                         className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'admin'
                             ? 'bg-purple-600 border-purple-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-dark-950/50 border-white/5 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-white/10'
+                            : 'bg-dark-950/50 border-dark-800 text-gray-500 hover:bg-dark-950 hover:text-gray-300 hover:border-dark-800'
                             }`}
                     >
                         <ShieldCheck size={28} strokeWidth={role === 'admin' ? 3 : 2} />
@@ -119,7 +119,7 @@ const Login = () => {
                                 type="text"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-xl border border-white/10 bg-dark-950 px-5 py-4 text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="block w-full rounded-xl border border-dark-800 bg-dark-950 px-5 py-4 text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                 placeholder={`Identifiant ${role.charAt(0).toUpperCase() + role.slice(1)}`}
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
@@ -130,7 +130,7 @@ const Login = () => {
                                 type="password"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-xl border border-white/10 bg-dark-950 px-5 py-4 text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="block w-full rounded-xl border border-dark-800 bg-dark-950 px-5 py-4 text-white placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                                 placeholder="Mot de passe"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}

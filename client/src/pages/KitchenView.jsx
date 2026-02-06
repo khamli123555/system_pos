@@ -63,9 +63,9 @@ const KitchenView = () => {
     return (
         <div className="min-h-screen bg-dark-950 text-gray-100 p-6 font-sans overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8 bg-dark-900 px-6 py-4 rounded-3xl border border-emerald-900/50 shadow-xl">
+            <div className="flex items-center justify-between mb-8 bg-dark-900 px-6 py-4 rounded-3xl border border-dark-800 shadow-xl">
                 <div className="flex items-center gap-4">
-                    <div className="bg-emerald-950/50 p-3 rounded-2xl border border-emerald-800/30">
+                    <div className="bg-dark-900/50 p-3 rounded-2xl border border-dark-800">
                         {getStationIcon()}
                     </div>
                     <div>
@@ -77,7 +77,7 @@ const KitchenView = () => {
                     </div>
                 </div>
 
-                <div className="flex bg-dark-950 p-1.5 rounded-2xl border border-emerald-900/50">
+                <div className="flex bg-dark-950 p-1.5 rounded-2xl border border-dark-800">
                     {['Kitchen', 'Grill'].map((s) => (
                         <button
                             key={s}
@@ -101,7 +101,7 @@ const KitchenView = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-20">
                     {orders.length === 0 ? (
                         <div className="col-span-full h-[60vh] flex flex-col items-center justify-center text-emerald-800/30 gap-6">
-                            <div className="p-8 rounded-full bg-emerald-900/5 border-2 border-emerald-900/10">
+                            <div className="p-8 rounded-full bg-emerald-900/5 border-2 border-dark-800">
                                 <CheckCircle size={80} />
                             </div>
                             <p className="text-xl font-black uppercase tracking-widest">Tout est calme</p>
@@ -123,7 +123,7 @@ const KitchenView = () => {
                                     ? 'bg-emerald-900/10 border-emerald-500/50 scale-[1.02]'
                                     : order.status === 'ready'
                                         ? 'bg-green-900/20 border-green-500/80 scale-[1.03] shadow-green-900/50'
-                                        : 'bg-dark-900 border-emerald-900/30 opacity-90 hover:opacity-100'
+                                        : 'bg-dark-900 border-dark-800 opacity-90 hover:opacity-100'
                                     }`}>
 
                                     {/* Card Header */}
@@ -155,7 +155,7 @@ const KitchenView = () => {
                                     <div className="flex-1 p-5 space-y-4">
                                         {stationItems.map((item, idx) => (
                                             <div key={idx} className="flex gap-4 items-start">
-                                                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-emerald-950 border border-emerald-800/50 flex items-center justify-center font-black text-white text-sm">
+                                                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-dark-900 border border-dark-800 flex items-center justify-center font-black text-white text-sm">
                                                     {item.quantity}
                                                 </div>
                                                 <div className="flex-1 pt-0.5">
@@ -172,10 +172,10 @@ const KitchenView = () => {
                                     </div>
 
                                     {/* Action Buttons */}
-                                    <div className="p-4 grid grid-cols-2 gap-3 border-t border-white/5 bg-black/20">
+                                    <div className="p-4 grid grid-cols-2 gap-3 border-t border-dark-800 bg-black/20">
                                         {order.status === 'pending' ? (
                                             isReadOnly ? (
-                                                <div className="col-span-2 flex items-center justify-center gap-2 text-xs font-bold text-gray-400 bg-white/5 rounded-xl border border-white/10 py-3.5">
+                                                <div className="col-span-2 flex items-center justify-center gap-2 text-xs font-bold text-gray-400 bg-white/5 rounded-xl border border-dark-800 py-3.5">
                                                     <Clock size={16} /> En Attente
                                                 </div>
                                             ) : (
@@ -193,7 +193,7 @@ const KitchenView = () => {
                                                     En Cours
                                                 </div>
                                                 {isReadOnly ? (
-                                                    <div className="flex items-center justify-center gap-2 text-xs font-bold text-gray-500 bg-white/5 rounded-xl border border-white/10 py-3.5">
+                                                    <div className="flex items-center justify-center gap-2 text-xs font-bold text-gray-500 bg-white/5 rounded-xl border border-dark-800 py-3.5">
                                                         <Eye size={16} /> Voir
                                                     </div>
                                                 ) : (

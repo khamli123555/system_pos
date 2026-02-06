@@ -97,8 +97,8 @@ const Reports = () => {
     };
 
     return (
-        <div className="min-h-screen bg-emerald-950 text-gray-100 p-8 font-sans">
-            <div className="flex items-center justify-between mb-10 bg-emerald-900/30 p-5 rounded-2xl border border-emerald-800/30 backdrop-blur-md shadow-2xl">
+        <div className="min-h-screen bg-dark-950 text-gray-100 p-8 font-sans">
+            <div className="flex items-center justify-between mb-10 bg-dark-900/30 p-5 rounded-2xl border border-dark-800 backdrop-blur-md shadow-2xl">
                 <div className="flex items-center gap-4">
                     <div className="bg-emerald-800 p-3 rounded-xl uppercase">
                         <BarChart className="text-orange-400" />
@@ -116,8 +116,8 @@ const Reports = () => {
                     >
                         <Download size={18} /> Exporter PDF
                     </button>
-                    <div className="flex items-center gap-3 bg-emerald-900/60 p-2 rounded-xl border border-emerald-700/30">
-                        <div className="flex items-center gap-2 bg-emerald-950/50 px-3 py-2 rounded-lg border border-emerald-800/30 hover:border-emerald-500/50 transition-colors">
+                    <div className="flex items-center gap-3 bg-emerald-900/60 p-2 rounded-xl border border-dark-800">
+                        <div className="flex items-center gap-2 bg-dark-900/50 px-3 py-2 rounded-lg border border-dark-800 hover:border-emerald-500/50 transition-colors">
                             <span className="text-[10px] font-bold text-emerald-500 uppercase">Du</span>
                             <input
                                 type="date"
@@ -127,7 +127,7 @@ const Reports = () => {
                             />
                         </div>
                         <span className="text-emerald-500 font-bold">-</span>
-                        <div className="flex items-center gap-2 bg-emerald-950/50 px-3 py-2 rounded-lg border border-emerald-800/30 hover:border-emerald-500/50 transition-colors">
+                        <div className="flex items-center gap-2 bg-emerald-950/50 px-3 py-2 rounded-lg border border-dark-800 hover:border-emerald-500/50 transition-colors">
                             <span className="text-[10px] font-bold text-emerald-500 uppercase">Au</span>
                             <input
                                 type="date"
@@ -141,7 +141,7 @@ const Reports = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-10">
-                <div className="rounded-2xl bg-emerald-900/20 border border-emerald-800/40 p-6 shadow-xl relative overflow-hidden group">
+                <div className="rounded-2xl bg-emerald-900/20 border border-dark-800 p-6 shadow-xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform duration-500">
                         <DollarSign size={80} className="text-orange-500" />
                     </div>
@@ -153,7 +153,7 @@ const Reports = () => {
                     <p className="text-3xl font-black text-white italic mt-1">{totalRevenue.toFixed(0)} <span className="text-sm">MAD</span></p>
                 </div>
 
-                <div className="rounded-2xl bg-emerald-900/20 border border-emerald-800/40 p-6 shadow-xl relative overflow-hidden group">
+                <div className="rounded-2xl bg-emerald-900/20 border border-dark-800 p-6 shadow-xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform duration-500">
                         <TrendingUp size={80} className="text-emerald-500" />
                     </div>
@@ -165,7 +165,7 @@ const Reports = () => {
                     <p className="text-3xl font-black text-white italic mt-1">{paidOrders.length} <span className="text-sm uppercase not-italic opacity-50 font-bold tracking-tighter">Commandes</span></p>
                 </div>
 
-                <div className="rounded-2xl bg-emerald-900/20 border border-emerald-800/40 p-6 shadow-xl relative overflow-hidden group">
+                <div className="rounded-2xl bg-emerald-900/20 border border-dark-800 p-6 shadow-xl relative overflow-hidden group">
                     <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform duration-500">
                         <Receipt size={80} className="text-emerald-500" />
                     </div>
@@ -177,14 +177,14 @@ const Reports = () => {
                 </div>
             </div>
 
-            <div className="rounded-2xl bg-emerald-900/20 border border-emerald-800/40 shadow-24 overflow-hidden shadow-2xl">
-                <div className="p-6 border-b border-emerald-800/20 bg-emerald-900/10">
+            <div className="rounded-2xl bg-emerald-900/20 border border-dark-800 shadow-24 overflow-hidden shadow-2xl">
+                <div className="p-6 border-b border-dark-800 bg-emerald-900/10">
                     <h2 className="text-lg font-black uppercase tracking-widest text-white">Transactions Récentes</h2>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="bg-emerald-900/40 text-emerald-500 text-[10px] font-black uppercase tracking-widest border-b border-emerald-800/30">
+                            <tr className="bg-emerald-900/40 text-emerald-500 text-[10px] font-black uppercase tracking-widest border-b border-dark-800">
                                 <th className="px-8 py-5">ID Commande</th>
                                 <th className="px-8 py-5">Date & Heure</th>
                                 <th className="px-8 py-5">Table</th>

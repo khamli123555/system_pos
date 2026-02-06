@@ -349,9 +349,9 @@ const POS = () => {
     return (
         <div className="flex h-screen overflow-hidden bg-dark-950 font-sans text-gray-100">
             {/* Left Sidebar: Categories & Products */}
-            <div className="flex w-3/4 flex-col border-r border-emerald-900/50">
+            <div className="flex w-3/4 flex-col border-r border-dark-800">
                 {/* Header Section */}
-                <div className="flex h-20 items-center justify-between bg-dark-900/80 backdrop-blur-md px-6 shadow-lg border-b border-emerald-800/30 z-10">
+                <div className="flex h-20 items-center justify-between bg-dark-900/80 backdrop-blur-md px-6 shadow-lg border-b border-dark-800 z-10">
                     <div className="flex items-center gap-3">
                         <h1 className="text-xl font-black uppercase tracking-widest text-accent-500">
                             POS <span className="text-emerald-500">System</span>
@@ -364,7 +364,7 @@ const POS = () => {
                             <input
                                 type="text"
                                 placeholder="Rechercher (Code, Nom)..."
-                                className="w-full bg-emerald-950/50 border border-emerald-800/50 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 placeholder:text-emerald-600/70 text-white font-bold transition-all"
+                                className="w-full bg-dark-900/50 border border-dark-800 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 placeholder:text-gray-500 text-white font-bold transition-all"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -374,7 +374,7 @@ const POS = () => {
                     {/* Order Settings */}
                     <div className="flex items-center gap-3">
                         {/* Order Type Toggle */}
-                        <div className="flex bg-emerald-950 rounded-xl p-1 border border-emerald-800/50">
+                        <div className="flex bg-emerald-950 rounded-xl p-1 border border-dark-800">
                             <button
                                 onClick={() => { setOrderType('dine-in'); setTableNumber(''); }}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'dine-in' ? 'bg-emerald-600 text-white shadow' : 'text-emerald-500 hover:text-white'}`}
@@ -391,7 +391,7 @@ const POS = () => {
 
                         {/* Table Selector (Only for Dine-in) */}
                         {orderType === 'dine-in' && (
-                            <div className="flex items-center gap-2 bg-emerald-950 px-4 py-2 rounded-xl border border-emerald-800/50 animate-fade-in">
+                            <div className="flex items-center gap-2 bg-emerald-950 px-4 py-2 rounded-xl border border-dark-800 animate-fade-in">
                                 <span className="text-xs font-bold text-emerald-500 uppercase">Table:</span>
                                 <button
                                     onClick={openTableSelector}
@@ -405,10 +405,10 @@ const POS = () => {
                 </div>
 
                 {/* Categories Bar */}
-                <div className="flex min-h-[76px] items-center space-x-3 bg-dark-900 px-6 py-3 overflow-x-auto no-scrollbar border-b border-emerald-900/30">
+                <div className="flex min-h-[76px] items-center space-x-3 bg-dark-900 px-6 py-3 overflow-x-auto no-scrollbar border-b border-dark-800">
                     <button
                         onClick={() => setSelectedCategory(null)}
-                        className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${!selectedCategory ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
+                        className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${!selectedCategory ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-dark-800 text-emerald-400 hover:bg-emerald-900/50'}`}
                     >
                         <LayoutGrid size={16} />
                         <span className="text-[10px] uppercase tracking-wider">Tout</span>
@@ -417,7 +417,7 @@ const POS = () => {
                         <button
                             key={cat.id}
                             onClick={() => setSelectedCategory(cat.id)}
-                            className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${selectedCategory === cat.id ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-emerald-800/30 text-emerald-400 hover:bg-emerald-900/50'}`}
+                            className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${selectedCategory === cat.id ? 'bg-accent-600 border-accent-500 text-white shadow-lg shadow-accent-900/20' : 'bg-emerald-950/30 border-dark-800 text-emerald-400 hover:bg-emerald-900/50'}`}
                         >
                             <span className="text-[10px] uppercase tracking-wider">{cat.name}</span>
                         </button>
@@ -431,9 +431,9 @@ const POS = () => {
                             <div
                                 key={product.id}
                                 onClick={() => addToCart(product)}
-                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-emerald-900/10 border border-emerald-800/30 p-3 transition-all hover:bg-emerald-800/20 hover:border-accent-500/50 active:scale-95 shadow-md hover:shadow-xl hover:shadow-accent-900/10"
+                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-emerald-900/10 border border-dark-800 p-3 transition-all hover:bg-emerald-800/20 hover:border-accent-500/50 active:scale-95 shadow-md hover:shadow-xl hover:shadow-accent-900/10"
                             >
-                                <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-emerald-950/50 relative">
+                                <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-dark-900/50 relative">
                                     {product.image_url ? (
                                         <img
                                             src={product.image_url}
@@ -446,7 +446,7 @@ const POS = () => {
                                             <Utensils className="text-emerald-800" size={32} />
                                         </div>
                                     )}
-                                    <div className="absolute top-2 right-2 bg-dark-950/80 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/10">
+                                    <div className="absolute top-2 right-2 bg-dark-950/80 backdrop-blur-sm px-2 py-1 rounded-lg border border-dark-800">
                                         <span className="text-xs font-black text-accent-400">{parseFloat(product.price).toFixed(0)}</span>
                                     </div>
                                 </div>
@@ -461,7 +461,7 @@ const POS = () => {
 
             {/* Right Sidebar: Cart */}
             <div className="flex w-1/4 flex-col bg-dark-900 border-l border-emerald-900 shadow-2xl z-20">
-                <div className="flex h-20 items-center justify-between border-b border-emerald-800/30 px-6 bg-emerald-950/20">
+                <div className="flex h-20 items-center justify-between border-b border-dark-800 px-6 bg-emerald-950/20">
                     <div className="flex items-center gap-3">
                         <div className="bg-emerald-500/10 p-2 rounded-lg text-emerald-500">
                             <ShoppingCart size={20} />
@@ -498,7 +498,7 @@ const POS = () => {
                         </div>
                     ) : (
                         cart.map((item, index) => (
-                            <div key={index} className={`flex flex-col gap-2 rounded-xl border p-3 transition-colors group ${item.existing ? 'bg-dark-950/60 border-emerald-900/20 opacity-70' : 'bg-emerald-950/40 border-emerald-800/20 hover:border-emerald-700/50'}`}>
+                            <div key={index} className={`flex flex-col gap-2 rounded-xl border p-3 transition-colors group ${item.existing ? 'bg-dark-900/40 border-dark-800 opacity-70' : 'bg-dark-900/80 border-dark-800 hover:border-emerald-500/30'}`}>
                                 <div className="flex justify-between items-start">
                                     <div className="flex-1 min-w-0">
                                         <h4 className="font-bold text-sm text-gray-200 uppercase tracking-tight truncate">
@@ -509,7 +509,7 @@ const POS = () => {
                                         </div>
                                     </div>
                                     {!item.existing && (
-                                        <div className="flex items-center gap-2 bg-dark-950 rounded-lg p-1 border border-emerald-800/30 ml-2">
+                                        <div className="flex items-center gap-2 bg-dark-950 rounded-lg p-1 border border-dark-800 ml-2">
                                             <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Minus size={12} /></button>
                                             <span className="text-xs font-black min-w-[20px] text-center">{item.quantity}</span>
                                             <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-1 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-all"><Plus size={12} /></button>
@@ -536,13 +536,13 @@ const POS = () => {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="bg-dark-900 border-t border-emerald-800/30 p-5 shadow-[0_-10px_40px_-5px_rgba(0,0,0,0.5)] z-20">
+                <div className="bg-dark-900 border-t border-dark-800 p-5 shadow-[0_-10px_40px_-5px_rgba(0,0,0,0.5)] z-20">
                     <div className="space-y-3 mb-5">
                         <div className="flex justify-between text-xs font-bold text-gray-400 uppercase tracking-wider">
                             <span>Sous-total</span>
                             <span>{subtotal.toFixed(2)} MAD</span>
                         </div>
-                        <div className="flex justify-between items-end border-t border-dashed border-emerald-800/50 pt-3">
+                        <div className="flex justify-between items-end border-t border-dashed border-dark-800 pt-3">
                             <span className="text-sm font-black text-white uppercase tracking-widest">Total</span>
                             <span className="text-3xl font-black text-accent-500 leading-none">{total.toFixed(0)} <span className="text-sm text-gray-500 font-bold">MAD</span></span>
                         </div>
@@ -552,7 +552,7 @@ const POS = () => {
                         <button
                             onClick={handleSendToKitchen}
                             disabled={cart.length === 0 || cart.every(i => i.existing)}
-                            className="flex flex-col items-center justify-center gap-1 rounded-xl py-3 bg-emerald-900/30 text-emerald-400 border border-emerald-800/50 hover:bg-emerald-800/50 hover:text-white hover:border-emerald-500/50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex flex-col items-center justify-center gap-1 rounded-xl py-3 bg-emerald-900/30 text-emerald-400 border border-dark-800 hover:bg-emerald-800/50 hover:text-white hover:border-emerald-500/50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <ChefHat size={20} />
                             <span className="text-[10px] font-black uppercase tracking-widest">Cuisine</span>

@@ -7,13 +7,13 @@ const TableSelectionModal = ({ isOpen, onClose, onSelect, occupiedTables = [], c
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-2xl bg-dark-900 rounded-3xl border border-emerald-900/50 shadow-2xl overflow-hidden animate-scale-in">
+            <div className="w-full max-w-2xl bg-dark-900 rounded-3xl border border-dark-800 shadow-2xl overflow-hidden animate-scale-in">
 
-                <div className="flex items-center justify-between p-6 border-b border-emerald-900/30 bg-emerald-950/20">
+                <div className="flex items-center justify-between p-6 border-b border-dark-800 bg-dark-900/50">
                     <h2 className="text-xl font-black text-white uppercase tracking-tight">Choisir une Table</h2>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                        className="p-2 text-gray-400 hover:text-white hover:border-dark-800 rounded-xl transition-all"
                     >
                         <X size={20} />
                     </button>
@@ -24,7 +24,7 @@ const TableSelectionModal = ({ isOpen, onClose, onSelect, occupiedTables = [], c
                         const isOccupied = occupiedTables.includes(num.toString());
                         const isSelected = currentTable === num.toString();
 
-                        let bgClass = "bg-emerald-600/20 border-emerald-500/30 text-emerald-500 hover:bg-emerald-600 hover:text-white"; // Default Free
+                        let bgClass = "bg-emerald-600/20 border-dark-800 text-emerald-500 hover:bg-emerald-600 hover:text-white"; // Default Free
                         if (isOccupied) bgClass = "bg-red-500/20 border-red-500/30 text-red-500 hover:bg-red-600 hover:text-white";
                         if (isSelected) bgClass = "bg-orange-500 text-white border-orange-500 shadow-lg shadow-orange-500/20";
 

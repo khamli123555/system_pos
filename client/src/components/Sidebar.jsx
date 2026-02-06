@@ -65,9 +65,9 @@ const Sidebar = () => {
     const filteredItems = menuItems.filter(item => item.roles.includes(user?.role));
 
     return (
-        <div className="h-screen w-64 bg-emerald-950 border-r border-emerald-900/50 flex flex-col font-sans">
+        <div className="h-screen w-64 bg-dark-950 border-r border-dark-800 flex flex-col font-sans">
             {/* Logo */}
-            <div className="h-20 flex items-center px-6 gap-3 border-b border-emerald-900/50 bg-emerald-900/20">
+            <div className="h-20 flex items-center px-6 gap-3 border-b border-dark-800 bg-dark-900/50">
                 <div className="bg-orange-500 p-2 rounded-lg">
                     <UtensilsCrossed className="text-white" size={24} />
                 </div>
@@ -76,7 +76,7 @@ const Sidebar = () => {
 
             {/* User Profile */}
             <div className="p-6">
-                <div className="bg-emerald-900/30 rounded-2xl p-4 border border-emerald-800/20 flex items-center gap-3">
+                <div className="bg-dark-900/50 rounded-2xl p-4 border border-dark-800 flex items-center gap-3">
                     <div className="bg-emerald-800 p-2 rounded-full text-emerald-400">
                         <UserCircle size={24} />
                     </div>
@@ -113,7 +113,7 @@ const Sidebar = () => {
             </nav>
 
             {/* Logout */}
-            <div className="p-4 border-t border-emerald-900/50 bg-emerald-900/10">
+            <div className="p-4 border-t border-dark-800 bg-emerald-900/10">
                 <button
                     onClick={logout}
                     className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm uppercase tracking-tight text-red-900 hover:text-red-400 hover:bg-red-950/20 transition-all"

@@ -27,13 +27,13 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-lg bg-dark-900 rounded-3xl border border-emerald-900/50 shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
+            <div className="w-full max-w-lg bg-dark-900 rounded-3xl border border-dark-800 shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
 
-                <div className="flex items-center justify-between p-6 border-b border-emerald-900/30 bg-emerald-950/20 flex-shrink-0">
+                <div className="flex items-center justify-between p-6 border-b border-dark-800 bg-dark-900/50 flex-shrink-0">
                     <h2 className="text-xl font-black text-white uppercase tracking-tight">{title}</h2>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                        className="p-2 text-gray-400 hover:text-white hover:border-dark-800 rounded-xl transition-all"
                     >
                         <X size={20} />
                     </button>
@@ -52,7 +52,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         name={field.name}
                                         value={formData[field.name] || ''}
                                         onChange={handleChange}
-                                        className="w-full bg-dark-950 border border-emerald-900/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                                        className="w-full bg-dark-950 border border-dark-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors"
                                         required={field.required}
                                     >
                                         <option value="">Sélectionner...</option>
@@ -63,7 +63,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                 ) : field.type === 'file' ? (
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-center w-full">
-                                            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-emerald-800/50 border-dashed rounded-xl cursor-pointer bg-dark-950 hover:bg-emerald-900/20 transition-colors">
+                                            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dark-800 border-dashed rounded-xl cursor-pointer bg-dark-950 hover:bg-emerald-900/20 transition-colors">
                                                 <div className="flex flex-col items-center justify-center pt-5 pb-6 text-gray-400">
                                                     <Upload size={24} className="mb-2" />
                                                     <p className="text-xs font-bold uppercase tracking-wider">
@@ -89,7 +89,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         name={field.name}
                                         value={formData[field.name] || ''}
                                         onChange={handleChange}
-                                        className="w-full bg-dark-950 border border-emerald-900/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors min-h-[100px]"
+                                        className="w-full bg-dark-950 border border-dark-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors min-h-[100px]"
                                         placeholder={field.placeholder}
                                         required={field.required}
                                     />
@@ -99,7 +99,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         name={field.name}
                                         value={formData[field.name] || ''}
                                         onChange={handleChange}
-                                        className="w-full bg-dark-950 border border-emerald-900/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                                        className="w-full bg-dark-950 border border-dark-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors"
                                         placeholder={field.placeholder}
                                         required={field.required}
                                         step={field.type === 'number' ? '0.01' : undefined}
@@ -112,7 +112,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="flex-1 py-3 px-4 rounded-xl border border-emerald-800/30 text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-900/20 hover:text-white transition-all"
+                                className="flex-1 py-3 px-4 rounded-xl border border-dark-800 text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-900/20 hover:text-white transition-all"
                             >
                                 Annuler
                             </button>
