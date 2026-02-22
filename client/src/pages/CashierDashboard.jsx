@@ -84,7 +84,7 @@ const CashierDashboard = () => {
             setOrders(res.data);
 
             // Notifications for new payment requests
-            const requestedOrders = res.data.filter(o => o.status === 'payment_requested');
+            const requestedOrders = res.data.filter(o => o.status === 'READY_FOR_PAYMENT');
             const notifiedKey = 'notified_payments';
             const notified = JSON.parse(sessionStorage.getItem(notifiedKey) || '[]');
 
@@ -145,7 +145,7 @@ const CashierDashboard = () => {
             });
 
             // Trigger receipt generation
-            setSelectedOrder({ ...order, status: 'paid' }); // Optimistic update for modal
+            setSelectedOrder({ ...order, status: 'PAID' }); // Optimistic update for modal
             setPaymentMethod(method);
             setAutoPrint(true);
             setShowOrderModal(false);
@@ -165,7 +165,7 @@ const CashierDashboard = () => {
             // Assuming you have an endpoint for refunds, or just an update status endpoint.
             // Using existing order status endpoint for simplicity 
             await axios.put(`http://localhost:5000/api/orders/${order.id}/status`, {
-                status: 'refunded'
+                status: 'REFUNDED'
             });
 
             // Should also create a negative payment or update payment status in a real system
@@ -183,9 +183,9 @@ const CashierDashboard = () => {
     // Derived Data
     const filteredOrders = orders.filter(order => {
         // Filter by tab
-        const isPending = ['pending', 'payment_requested', 'ready'].includes(order.status);
-        const isPaid = order.status === 'paid';
-        const isRefunded = order.status === 'refunded';
+        const isPending = ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'READY_FOR_PAYMENT'].includes(order.status);
+        const isPaid = order.status === 'PAID';
+        const isRefunded = order.status === 'REFUNDED';
 
         let matchesTab = false;
         if (activeTab === 'pending' && isPending) matchesTab = true;
@@ -200,7 +200,7 @@ const CashierDashboard = () => {
         return matchesTab && matchesSearch;
     });
 
-    const pendingCount = orders.filter(o => ['pending', 'payment_requested', 'ready'].includes(o.status)).length;
+    const pendingCount = orders.filter(o => ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'READY_FOR_PAYMENT'].includes(o.status)).length;
 
     // Time open
     const sessionDuration = session ? (() => {
@@ -384,11 +384,11 @@ const CashierDashboard = () => {
                                             setSelectedOrder(order);
                                             setShowOrderModal(true);
                                         }}
-                                        className={`bg-white dark:bg-dark-900 border rounded-2xl flex flex-col shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 ${order.status === 'payment_requested'
+                                        className={`bg-white dark:bg-dark-900 border rounded-2xl flex flex-col shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 ${order.status === 'READY_FOR_PAYMENT'
                                             ? 'border-red-500 shadow-red-500/10 hover:shadow-red-500/30'
-                                            : order.status === 'paid'
+                                            : order.status === 'PAID'
                                                 ? 'border-emerald-200 dark:border-emerald-900/50'
-                                                : order.status === 'refunded'
+                                                : order.status === 'REFUNDED'
                                                     ? 'border-red-200 dark:border-red-900/50 opacity-70'
                                                     : 'border-clair-border dark:border-dark-800'
                                             }`}
@@ -397,12 +397,12 @@ const CashierDashboard = () => {
                                             <div className="flex items-center gap-2">
                                                 <span className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tighter">#{order.id}</span>
                                             </div>
-                                            <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'payment_requested' ? 'bg-red-500 text-white animate-pulse shadow-md' :
-                                                order.status === 'paid' ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
-                                                    order.status === 'refunded' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
-                                                        'bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400'
+                                            <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse shadow-md' :
+                                                order.status === 'PAID' ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
+                                                    order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
+                                                        'bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400'
                                                 }`}>
-                                                {order.status === 'payment_requested' ? 'Urgent' : order.status}
+                                                {order.status === 'READY_FOR_PAYMENT' ? 'Urgent' : order.status}
                                             </div>
                                         </div>
 

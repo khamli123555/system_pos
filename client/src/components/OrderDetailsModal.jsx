@@ -26,8 +26,8 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onPay, onRefund, onPrint })
         onPay(order, paymentMethod, given);
     };
 
-    const isPaid = order.status === 'paid';
-    const isRefunded = order.status === 'refunded';
+    const isPaid = order.status === 'PAID';
+    const isRefunded = order.status === 'REFUNDED';
     const isPending = !isPaid && !isRefunded;
 
     return (
@@ -41,11 +41,12 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onPay, onRefund, onPrint })
                             <h2 className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-widest">Commande #{order.id}</h2>
                             <p className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-1 uppercase">Table {order.table_number || 'Emporter'}</p>
                         </div>
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${isPaid ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400' :
-                                isRefunded ? 'bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400' :
-                                    'bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400'
+                        <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse' :
+                            order.status === 'PAID' ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
+                                order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
+                                    'bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400'
                             }`}>
-                            {order.status === 'payment_requested' ? 'Paiement Demandé' : order.status}
+                            {order.status === 'READY_FOR_PAYMENT' ? 'Paiement Demandé' : order.status}
                         </span>
                     </div>
 

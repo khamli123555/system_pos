@@ -138,7 +138,7 @@ const POS = () => {
         const checkReadyOrders = async () => {
             try {
                 const res = await axios.get('http://localhost:5000/api/orders');
-                const readyOrders = res.data.filter(o => o.status === 'ready');
+                const readyOrders = res.data.filter(o => o.status === 'READY');
                 const notifiedKey = 'notified_orders';
                 const notified = JSON.parse(Number(sessionStorage.getItem(notifiedKey) || '[]'));
 
@@ -241,7 +241,7 @@ const POS = () => {
                 }
 
                 await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, {
-                    status: 'paid',
+                    status: 'PAID',
                     payment_method: paymentDetails.method
                 });
 
@@ -251,7 +251,7 @@ const POS = () => {
                     items: cart,
                     table_number: tableNumber,
                     order_type: tableNumber === 'Emporter' ? 'takeaway' : 'dine-in',
-                    status: 'paid', // Direct checkout
+                    status: 'PAID', // Direct checkout
                     payment_method: paymentDetails.method,
                     assignee_id: selectedWaiter || undefined
                 };
@@ -307,7 +307,7 @@ const POS = () => {
                     items: cart,
                     table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
                     order_type: orderType,
-                    status: 'pending',
+                    status: 'SENT_TO_KITCHEN',
                     assignee_id: selectedWaiter || undefined
                 });
                 // Set as active
@@ -341,9 +341,15 @@ const POS = () => {
         if (orderType === 'dine-in' && !tableNumber) return toast.error('Veuillez sélectionner une table');
 
         // Check ownership for waiters
-        if (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) {
-            setShowAdminAuth(true);
-            return;
+        if (activeOrderId && pendingActiveOrder && user?.role === 'waiter') {
+            if (pendingActiveOrder.user_id !== user.id) {
+                setShowAdminAuth(true);
+                return;
+            }
+            if (pendingActiveOrder.status !== 'SERVED') {
+                toast.error('Cannot request invoice before the order is served.');
+                return;
+            }
         }
 
         try {
@@ -354,7 +360,7 @@ const POS = () => {
                     await axios.post(`http://localhost:5000/api/orders/${activeOrderId}/items`, { items: newItems });
                 }
 
-                await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, { status: 'payment_requested' });
+                await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, { status: 'READY_FOR_PAYMENT' });
                 toast.success('Demande envoyée à la caisse !', { duration: 4000, icon: '💰' });
             } else {
                 // Create new order as payment requested
@@ -362,7 +368,7 @@ const POS = () => {
                     items: cart,
                     table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
                     order_type: orderType,
-                    status: 'payment_requested',
+                    status: 'READY_FOR_PAYMENT',
                     assignee_id: selectedWaiter || undefined
                 });
                 setActiveOrderId(res.data.id);

@@ -135,7 +135,7 @@ const Dashboard = () => {
             fields: [
                 { name: 'username', label: 'Nom d\'utilisateur', required: true },
                 { name: 'password', label: 'Mot de passe', type: 'password', required: !user },
-                { name: 'role', label: 'Rôle', type: 'select', options: [{ value: 'admin', label: 'Administrateur' }, { value: 'waiter', label: 'Serveur' }, { value: 'kitchen', label: 'Cuisine' }], required: true }
+                { name: 'role', label: 'Rôle', type: 'select', options: [{ value: 'admin', label: 'Administrateur' }, { value: 'waiter', label: 'Serveur' }, { value: 'kitchen', label: 'Cuisine' }, { value: 'cashier', label: 'Caissier' }], required: true }
             ],
             onSubmit: (data) => {
                 const url = user ? `http://localhost:5000/api/auth/users/${user.id}` : `http://localhost:5000/api/auth/register`;
@@ -147,7 +147,7 @@ const Dashboard = () => {
 
     // KPI Calculations
     const totalRevenue = orders
-        .filter(o => o.status === 'paid')
+        .filter(o => o.status === 'PAID' || o.status === 'paid' || o.status === 'completed')
         .reduce((sum, order) => {
             // Calculate order total from items if not stored directly
             const orderTotal = order.OrderItems.reduce((acc, item) => acc + (parseFloat(item.price_at_time) * item.quantity), 0);

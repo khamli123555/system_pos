@@ -8,6 +8,11 @@ exports.processPayment = async (req, res) => {
         const order = await Order.findByPk(order_id);
         if (!order) return res.status(404).json({ message: 'Order not found' });
 
+        // Enforce business logic for Cashier: Check if order is READY_FOR_PAYMENT
+        if (req.user && req.user.role === 'cashier' && order.status !== 'READY_FOR_PAYMENT') {
+            return res.status(403).json({ message: 'Order not ready for payment.' });
+        }
+
         // Require an open cashier session
         const session = await CashierSession.findOne({
             where: {
@@ -17,7 +22,7 @@ exports.processPayment = async (req, res) => {
         });
 
         if (!session) {
-            return res.status(403).json({ message: 'You must open a cash register session before processing payments.' });
+            return res.status(403).json({ message: 'Open a cashier session before processing payments.' });
         }
 
         const payment = await Payment.create({

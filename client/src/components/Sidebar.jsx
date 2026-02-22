@@ -36,7 +36,7 @@ const Sidebar = () => {
                     : `http://localhost:5000/api/orders?userId=${user.id}`;
 
                 const res = await axios.get(endpoint);
-                const ready = res.data.filter(o => o.status === 'ready').length;
+                const ready = res.data.filter(o => o.status === 'READY').length;
 
                 if (ready > readyOrdersCount) {
                     toast.success(`🍽️ ${ready - readyOrdersCount} nouvelle(s) commande(s) prête(s) !`, {

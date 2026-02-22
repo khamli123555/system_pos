@@ -50,12 +50,18 @@ exports.createOrder = async (req, res) => {
 
 
 
+        // Business Logic: The waiter can only click “Send to Kitchen” if the order contains at least one item.
+        // Also: items array validation
+        if (!items || items.length === 0) {
+            return res.status(400).json({ message: 'Cannot process order with no items.' });
+        }
+
         const order = await Order.create({
             user_id: userId,
             customer_name,
             table_number,
             total_amount: totalAmount,
-            status: req.body.status || 'pending', // Allow 'paid' for direct checkout
+            status: req.body.status || 'CREATED', // Allow explicit status or default to CREATED
             order_type: order_type || 'dine-in',
             payment_method, // Save payment method if provided
             notes
@@ -131,9 +137,28 @@ exports.updateOrderStatus = async (req, res) => {
         const order = await Order.findByPk(req.params.id);
         if (!order) return res.status(404).json({ message: 'Order not found' });
 
+        const role = req.user ? req.user.role : null;
+
         // Permission Check: Waiters can only pay/close their own orders
-        if (req.user && req.user.role === 'waiter' && order.user_id !== req.user.id) {
-            return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez encaisser que vos propres commandes.' });
+        if (role === 'waiter') {
+            if (order.user_id !== req.user.id) {
+                return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez modifier que vos propres commandes.' });
+            }
+            // "The waiter must NOT be allowed to request an invoice (Demander Facture) unless the order status is SERVED."
+            if (status === 'READY_FOR_PAYMENT' && order.status !== 'SERVED') {
+                return res.status(403).json({ message: 'Cannot request invoice before the order is served.' });
+            }
+        } else if (role === 'kitchen') {
+            // "The kitchen can only access orders with status SENT_TO_KITCHEN or PREPARING."
+            // "The kitchen can update status in this strict order: SENT_TO_KITCHEN → PREPARING → READY → SERVED."
+            const validKitchenFlow = {
+                'SENT_TO_KITCHEN': ['PREPARING'],
+                'PREPARING': ['READY'],
+                'READY': ['SERVED']
+            };
+            if (!validKitchenFlow[order.status] || !validKitchenFlow[order.status].includes(status)) {
+                return res.status(403).json({ message: `Kitchen invalid transition from ${order.status} to ${status}` });
+            }
         }
 
         const updates = { status };
@@ -156,7 +181,7 @@ exports.splitOrder = async (req, res) => {
         const newOrder = await Order.create({
             user_id: originalOrder.user_id,
             table_number: originalOrder.table_number,
-            status: 'open',
+            status: 'CREATED',
             order_type: originalOrder.order_type,
             total_amount: 0
         });
@@ -221,7 +246,7 @@ exports.getActiveOrderByTable = async (req, res) => {
         const order = await Order.findOne({
             where: {
                 table_number: tableNumber,
-                status: ['open', 'pending', 'preparing', 'ready', 'served']
+                status: ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED']
             },
             include: [{ model: OrderItem, include: [Product] }]
         });
@@ -239,6 +264,11 @@ exports.addItemsToOrder = async (req, res) => {
         const order = await Order.findByPk(id);
 
         if (!order) return res.status(404).json({ message: 'Order not found' });
+
+        // Business Logic: "The waiter can create an order, add items, and remove items only if the order status is CREATED."
+        if (req.user && req.user.role === 'waiter' && order.status !== 'CREATED') {
+            return res.status(403).json({ message: 'Cannot modify items once order is sent to kitchen.' });
+        }
 
         let addedAmount = 0;
         const kitchenTickets = {};
@@ -298,7 +328,7 @@ exports.getOccupiedTables = async (req, res) => {
     try {
         const orders = await Order.findAll({
             where: {
-                status: ['open', 'pending', 'preparing', 'ready', 'served'],
+                status: ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED'],
                 table_number: { [require('sequelize').Op.ne]: null }
             },
             attributes: ['table_number']

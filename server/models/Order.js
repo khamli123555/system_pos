@@ -9,7 +9,7 @@ const Order = sequelize.define('Order', {
     },
     status: {
         type: DataTypes.STRING,
-        defaultValue: 'open',
+        defaultValue: 'CREATED',
     },
     total_amount: {
         type: DataTypes.DECIMAL(10, 2),

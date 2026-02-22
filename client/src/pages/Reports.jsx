@@ -24,7 +24,7 @@ const Reports = () => {
 
     // Safe calculations with filtering
     const filteredOrders = Array.isArray(orders) ? orders.filter(o => {
-        if (o.status !== 'paid' && o.status !== 'completed') return false;
+        if (o.status !== 'PAID' && o.status !== 'completed' && o.status !== 'paid') return false;
 
         const orderDate = new Date(o.createdAt);
         const yyyy = orderDate.getFullYear();

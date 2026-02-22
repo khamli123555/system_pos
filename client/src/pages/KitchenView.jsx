@@ -21,7 +21,7 @@ const KitchenView = () => {
 
             const res = await axios.get(endpoint);
 
-            const activeOrders = res.data.filter(order => ['pending', 'preparing', 'ready'].includes(order.status));
+            const activeOrders = res.data.filter(order => ['SENT_TO_KITCHEN', 'PREPARING', 'READY'].includes(order.status));
             setOrders(activeOrders);
         } catch (err) {
             console.error("KDS Fetch Error:", err);
@@ -42,7 +42,7 @@ const KitchenView = () => {
     const updateStatus = async (orderId, newStatus) => {
         try {
             await axios.put(`http://localhost:5000/api/orders/${orderId}/status`, { status: newStatus });
-            toast.success(`Commande #${orderId} : ${newStatus === 'preparing' ? 'En préparation' : newStatus === 'ready' ? 'Prête !' : 'Servie !'}`);
+            toast.success(`Commande #${orderId} : ${newStatus === 'PREPARING' ? 'En préparation' : newStatus === 'READY' ? 'Prête !' : 'Servie !'}`);
             fetchOrders();
         } catch (err) {
             toast.error('Erreur mise à jour statut');
@@ -119,16 +119,16 @@ const KitchenView = () => {
                             const isLate = elapsed > 15; // 15 mins late
 
                             return (
-                                <div key={order.id} className={`flex flex-col rounded-3xl overflow-hidden shadow-lg transition-all border-2 ${order.status === 'preparing'
+                                <div key={order.id} className={`flex flex-col rounded-3xl overflow-hidden shadow-lg transition-all border-2 ${order.status === 'PREPARING'
                                     ? 'bg-orange-50 dark:bg-emerald-900/10 border-orange-400 dark:border-emerald-500/50 scale-[1.02]'
-                                    : order.status === 'ready'
+                                    : order.status === 'READY'
                                         ? 'bg-green-50 dark:bg-green-900/20 border-green-400 dark:border-green-500/80 scale-[1.03] shadow-green-200 dark:shadow-green-900/50'
                                         : 'bg-white dark:bg-dark-900 border-clair-border dark:border-dark-800 opacity-95 hover:opacity-100'
                                     }`}>
 
                                     {/* Card Header */}
-                                    <div className={`p-5 flex justify-between items-start transition-colors ${order.status === 'preparing' ? 'bg-orange-100/50 dark:bg-emerald-900/20'
-                                        : order.status === 'ready' ? 'bg-green-100/50 dark:bg-green-500/20' : 'bg-clair-card dark:bg-white/5'
+                                    <div className={`p-5 flex justify-between items-start transition-colors ${order.status === 'PREPARING' ? 'bg-orange-100/50 dark:bg-emerald-900/20'
+                                        : order.status === 'READY' ? 'bg-green-100/50 dark:bg-green-500/20' : 'bg-clair-card dark:bg-white/5'
                                         }`}>
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
@@ -173,20 +173,20 @@ const KitchenView = () => {
 
                                     {/* Action Buttons */}
                                     <div className="p-4 grid grid-cols-2 gap-3 border-t border-clair-border dark:border-dark-800 bg-clair-card dark:bg-black/20 transition-colors">
-                                        {order.status === 'pending' ? (
+                                        {order.status === 'SENT_TO_KITCHEN' ? (
                                             isReadOnly ? (
                                                 <div className="col-span-2 flex items-center justify-center gap-2 text-xs font-bold text-gray-400 bg-white dark:bg-white/5 rounded-xl border border-clair-border dark:border-dark-800 py-3.5">
                                                     <Clock size={16} /> En Attente
                                                 </div>
                                             ) : (
                                                 <button
-                                                    onClick={() => updateStatus(order.id, 'preparing')}
+                                                    onClick={() => updateStatus(order.id, 'PREPARING')}
                                                     className="col-span-2 w-full bg-emerald-500 dark:bg-emerald-600 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors shadow-lg shadow-emerald-500/20 dark:shadow-emerald-900/20 flex items-center justify-center gap-2"
                                                 >
                                                     <Flame size={16} /> Démarrer
                                                 </button>
                                             )
-                                        ) : order.status === 'preparing' ? (
+                                        ) : order.status === 'PREPARING' ? (
                                             <>
                                                 <div className="flex items-center justify-center gap-2 text-xs font-bold text-orange-600 dark:text-emerald-500 bg-orange-50 dark:bg-emerald-500/10 rounded-xl border border-orange-200 dark:border-emerald-500/20 py-3.5">
                                                     <Flame size={14} className="animate-pulse" />
@@ -198,14 +198,14 @@ const KitchenView = () => {
                                                     </div>
                                                 ) : (
                                                     <button
-                                                        onClick={() => updateStatus(order.id, 'ready')}
+                                                        onClick={() => updateStatus(order.id, 'READY')}
                                                         className="w-full bg-orange-500 dark:bg-accent-600 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-orange-600 dark:hover:bg-accent-500 transition-colors shadow-lg shadow-orange-500/20 dark:shadow-accent-900/20 flex items-center justify-center gap-2"
                                                     >
                                                         <Check size={16} /> Prêt
                                                     </button>
                                                 )}
                                             </>
-                                        ) : order.status === 'ready' ? (
+                                        ) : order.status === 'READY' ? (
                                             <>
                                                 <div className="col-span-2 flex items-center justify-between gap-3 bg-green-50 dark:bg-green-500/20 border border-green-200 dark:border-green-500/30 rounded-xl p-3">
                                                     <div className="flex items-center gap-2 text-green-600 dark:text-green-400 font-bold uppercase text-xs animate-pulse">
@@ -213,7 +213,7 @@ const KitchenView = () => {
                                                     </div>
                                                     {isReadOnly && (
                                                         <button
-                                                            onClick={() => updateStatus(order.id, 'served')}
+                                                            onClick={() => updateStatus(order.id, 'SERVED')}
                                                             className="bg-green-500 dark:bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-green-600 dark:hover:bg-green-500 shadow-lg shadow-green-500/20 dark:shadow-green-900/20"
                                                         >
                                                             Servir
