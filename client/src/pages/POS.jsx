@@ -372,15 +372,17 @@ const POS = () => {
                     assignee_id: selectedWaiter || undefined
                 });
                 setActiveOrderId(res.data.id);
+                setPendingActiveOrder(res.data); // Set local pending active order to reflect ownership and status
                 toast.success('Demande envoyée à la caisse !', { duration: 4000, icon: '💰' });
             }
 
-            // Cleanup for next order
-            setCart([]);
-            setTableNumber('');
-            setOrderType('dine-in');
-            setActiveOrderId(null);
-            setPendingActiveOrder(null);
+            // Mark all items as existing now
+            setCart(cart.map(i => ({ ...i, existing: true })));
+
+            // Update local state to reflect the new status instead of clearing the screen
+            if (pendingActiveOrder) {
+                setPendingActiveOrder({ ...pendingActiveOrder, status: 'READY_FOR_PAYMENT' });
+            }
         } catch (err) {
             console.error(err);
             toast.error(err.response?.data?.message || 'Erreur lors de la demande de paiement');
@@ -397,6 +399,12 @@ const POS = () => {
         // Permission Check for Free Table
         if (user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) {
             toast.error("Vous ne pouvez pas libérer une table qui ne vous appartient pas.");
+            return;
+        }
+
+        // Prevent freeing table if payment is in progress or completed
+        if (['READY_FOR_PAYMENT', 'PAID'].includes(pendingActiveOrder.status)) {
+            toast.error("Le paiement est en cours à la caisse. Vous ne pouvez pas libérer cette table manuellement.");
             return;
         }
 
@@ -447,13 +455,13 @@ const POS = () => {
                         {/* Order Type Toggle */}
                         <div className="flex bg-emerald-50 dark:bg-emerald-950 rounded-xl p-1 border border-emerald-100 dark:border-dark-800 transition-colors">
                             <button
-                                onClick={() => { setOrderType('dine-in'); setTableNumber(''); setCart([]); setActiveOrderId(null); setPendingActiveOrder(null); }}
+                                onClick={() => { setOrderType('dine-in'); setTableNumber(''); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'dine-in' ? 'bg-emerald-500 dark:bg-emerald-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
                             >
                                 <Utensils size={14} /> Sur Place
                             </button>
                             <button
-                                onClick={() => { setOrderType('takeaway'); setTableNumber('Emporter'); setCart([]); setActiveOrderId(null); setPendingActiveOrder(null); }}
+                                onClick={() => { setOrderType('takeaway'); setTableNumber('Emporter'); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
                                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'takeaway' ? 'bg-orange-500 dark:bg-accent-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
                             >
                                 <ShoppingBag size={14} /> Emporter
@@ -648,16 +656,20 @@ const POS = () => {
 
                         <button
                             onClick={hasPermission(PERMISSIONS.PROCESS_PAYMENTS) ? initiateCheckout : handlePaymentRequest}
-                            disabled={cart.length === 0 || (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)}
+                            disabled={cart.length === 0 || (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) || (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))}
                             className={`flex items-center justify-center gap-3 rounded-xl py-3 font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none ${(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
                                 ? 'bg-gray-300 text-gray-500 dark:bg-gray-600 dark:text-gray-300 cursor-not-allowed'
-                                : 'bg-orange-500 dark:bg-accent-600 text-white shadow-lg shadow-orange-500/40 dark:shadow-accent-900/40 hover:bg-orange-600 dark:hover:bg-accent-500'
+                                : (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))
+                                    ? 'bg-red-500 text-white shadow-lg cursor-not-allowed animate-pulse'
+                                    : 'bg-orange-500 dark:bg-accent-600 text-white shadow-lg shadow-orange-500/40 dark:shadow-accent-900/40 hover:bg-orange-600 dark:hover:bg-accent-500'
                                 }`}
                         >
-                            <span className="text-[10px] md:text-xs">
+                            <span className="text-[10px] md:text-xs text-center flex-1">
                                 {(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
                                     ? 'Lecture Seule'
-                                    : (hasPermission(PERMISSIONS.PROCESS_PAYMENTS) ? 'Payer' : 'Demander Facture')}
+                                    : (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))
+                                        ? 'Paiement en attente'
+                                        : (hasPermission(PERMISSIONS.PROCESS_PAYMENTS) ? 'Payer' : 'Demander Facture')}
                             </span>
                             <div className="bg-white/20 p-1.5 rounded-lg hidden sm:block">
                                 <Printer size={16} />
@@ -698,7 +710,7 @@ const POS = () => {
                 onClose={() => setShowTableSelector(false)}
                 onSelect={(num) => {
                     if (tableNumber !== num) {
-                        setCart([]);
+                        setCart(cart.filter(i => !i.existing)); // Keep new, un-sent items
                         setActiveOrderId(null);
                         setPendingActiveOrder(null);
                     }

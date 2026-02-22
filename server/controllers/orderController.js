@@ -246,7 +246,7 @@ exports.getActiveOrderByTable = async (req, res) => {
         const order = await Order.findOne({
             where: {
                 table_number: tableNumber,
-                status: ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED']
+                status: ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'READY_FOR_PAYMENT']
             },
             include: [{ model: OrderItem, include: [Product] }]
         });
@@ -328,7 +328,7 @@ exports.getOccupiedTables = async (req, res) => {
     try {
         const orders = await Order.findAll({
             where: {
-                status: ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED'],
+                status: ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'READY_FOR_PAYMENT'],
                 table_number: { [require('sequelize').Op.ne]: null }
             },
             attributes: ['table_number']
@@ -349,8 +349,13 @@ exports.cancelOrder = async (req, res) => {
         if (!order) return res.status(404).json({ message: 'Order not found' });
 
         // Permission Check: Waiters can only cancel their own orders
-        if (req.user && req.user.role === 'waiter' && order.user_id !== req.user.id) {
-            return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez annuler que vos propres commandes.' });
+        if (req.user && req.user.role === 'waiter') {
+            if (order.user_id !== req.user.id) {
+                return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez annuler que vos propres commandes.' });
+            }
+            if (['READY_FOR_PAYMENT', 'PAID'].includes(order.status)) {
+                return res.status(403).json({ message: "Impossible d'annuler ou libérer une table dont le paiement est en cours ou terminé." });
+            }
         }
 
         await order.update({ status: 'cancelled' });
