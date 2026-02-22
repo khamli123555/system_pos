@@ -41,7 +41,7 @@ exports.processPayment = async (req, res) => {
         await session.save();
 
         // Update order status
-        await order.update({ status: 'paid' });
+        await order.update({ status: 'PAID' });
 
         res.status(201).json(payment);
     } catch (error) {

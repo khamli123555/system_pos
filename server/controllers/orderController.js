@@ -265,9 +265,9 @@ exports.addItemsToOrder = async (req, res) => {
 
         if (!order) return res.status(404).json({ message: 'Order not found' });
 
-        // Business Logic: "The waiter can create an order, add items, and remove items only if the order status is CREATED."
-        if (req.user && req.user.role === 'waiter' && order.status !== 'CREATED') {
-            return res.status(403).json({ message: 'Cannot modify items once order is sent to kitchen.' });
+        // Business Logic: The waiter can add items at any time until payment is requested.
+        if (req.user && req.user.role === 'waiter' && ['READY_FOR_PAYMENT', 'PAID', 'cancelled'].includes(order.status)) {
+            return res.status(403).json({ message: 'Vous ne pouvez pas modifier une commande en cours de paiement ou clôturée.' });
         }
 
         let addedAmount = 0;

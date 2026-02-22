@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
     LayoutDashboard, DollarSign, Clock, CreditCard, Power,
     Search, Table as TableIcon, CheckCircle2, RotateCcw,
-    Banknote, RefreshCw, Receipt
+    Banknote, RefreshCw, Receipt, Calendar, X
 } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
 import OrderDetailsModal from '../components/OrderDetailsModal';
@@ -26,6 +26,7 @@ const CashierDashboard = () => {
     // === UI State ===
     const [activeTab, setActiveTab] = useState('pending'); // 'pending', 'paid', 'refunded'
     const [searchQuery, setSearchQuery] = useState('');
+    const [filterDate, setFilterDate] = useState('');
     const [showOrderModal, setShowOrderModal] = useState(false);
 
     const fetchSession = async () => {
@@ -184,7 +185,7 @@ const CashierDashboard = () => {
     const filteredOrders = orders.filter(order => {
         // Filter by tab
         const isPending = ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'READY_FOR_PAYMENT'].includes(order.status);
-        const isPaid = order.status === 'PAID';
+        const isPaid = order.status === 'PAID' || order.status === 'paid';
         const isRefunded = order.status === 'REFUNDED';
 
         let matchesTab = false;
@@ -197,7 +198,14 @@ const CashierDashboard = () => {
             order.id.toString().includes(searchQuery) ||
             (order.table_number && order.table_number.toString().includes(searchQuery.toLowerCase()));
 
-        return matchesTab && matchesSearch;
+        // Filter by date
+        let matchesDate = true;
+        if (filterDate) {
+            const orderDate = new Date(order.createdAt).toISOString().split('T')[0];
+            matchesDate = orderDate === filterDate;
+        }
+
+        return matchesTab && matchesSearch && matchesDate;
     });
 
     const pendingCount = orders.filter(o => ['CREATED', 'SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'READY_FOR_PAYMENT'].includes(o.status)).length;
@@ -352,15 +360,34 @@ const CashierDashboard = () => {
                             </button>
                         </div>
 
-                        <div className="relative mb-3 w-full sm:w-auto">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                            <input
-                                type="text"
-                                placeholder="Recherche (ID, Table)..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full sm:w-64 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors dark:text-white"
-                            />
+                        <div className="flex flex-col sm:flex-row gap-3 mb-3 w-full sm:w-auto items-center">
+                            <div className="relative w-full sm:w-auto group">
+                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={16} />
+                                <input
+                                    type="date"
+                                    value={filterDate}
+                                    onChange={(e) => setFilterDate(e.target.value)}
+                                    className="w-full sm:w-44 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-8 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors text-gray-700 dark:text-gray-300 font-bold cursor-pointer"
+                                />
+                                {filterDate && (
+                                    <button
+                                        onClick={() => setFilterDate('')}
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 bg-gray-50 dark:bg-dark-950 pl-1"
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                )}
+                            </div>
+                            <div className="relative w-full sm:w-auto">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                                <input
+                                    type="text"
+                                    placeholder="Recherche (ID, Table)..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full sm:w-64 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors dark:text-white"
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -386,7 +413,7 @@ const CashierDashboard = () => {
                                         }}
                                         className={`bg-white dark:bg-dark-900 border rounded-2xl flex flex-col shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 ${order.status === 'READY_FOR_PAYMENT'
                                             ? 'border-red-500 shadow-red-500/10 hover:shadow-red-500/30'
-                                            : order.status === 'PAID'
+                                            : (order.status === 'PAID' || order.status === 'paid')
                                                 ? 'border-emerald-200 dark:border-emerald-900/50'
                                                 : order.status === 'REFUNDED'
                                                     ? 'border-red-200 dark:border-red-900/50 opacity-70'
@@ -398,7 +425,7 @@ const CashierDashboard = () => {
                                                 <span className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tighter">#{order.id}</span>
                                             </div>
                                             <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse shadow-md' :
-                                                order.status === 'PAID' ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
+                                                (order.status === 'PAID' || order.status === 'paid') ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
                                                     order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
                                                         'bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400'
                                                 }`}>
