@@ -145,12 +145,31 @@ const POS = () => {
                 readyOrders.forEach(order => {
                     if (!notified.includes(order.id)) {
                         try {
-                            const audio = new AudioContext(); // Simple beep
-                            const osc = audio.createOscillator();
-                            osc.connect(audio.destination);
-                            osc.frequency.value = 800;
-                            osc.start();
-                            osc.stop(audio.currentTime + 0.2);
+                            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.type = 'sine';
+                            osc.frequency.value = 850;
+                            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+
+                            // Play a double beep
+                            osc.start(ctx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.15);
+                            osc.stop(ctx.currentTime + 0.15);
+
+                            const osc2 = ctx.createOscillator();
+                            const gain2 = ctx.createGain();
+                            osc2.connect(gain2);
+                            gain2.connect(ctx.destination);
+                            osc2.type = 'sine';
+                            osc2.frequency.value = 850;
+                            gain2.gain.setValueAtTime(0.2, ctx.currentTime + 0.25);
+
+                            osc2.start(ctx.currentTime + 0.25);
+                            gain2.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.4);
+                            osc2.stop(ctx.currentTime + 0.4);
                         } catch (e) { }
 
                         toast.success(`Commande #${order.id} (Table ${order.table_number}) est PRÊTE !`, {
@@ -352,6 +371,13 @@ const POS = () => {
             }
         }
 
+        // Auto-send to kitchen if completely new order instead of skipping straight to invoice
+        if (!activeOrderId) {
+            toast.info("Envoi automatique de la commande en cuisine...");
+            await handleSendToKitchen();
+            return;
+        }
+
         try {
             if (activeOrderId) {
                 // Add new items if any
@@ -361,18 +387,6 @@ const POS = () => {
                 }
 
                 await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, { status: 'READY_FOR_PAYMENT' });
-                toast.success('Demande envoyée à la caisse !', { duration: 4000, icon: '💰' });
-            } else {
-                // Create new order as payment requested
-                const res = await axios.post('http://localhost:5000/api/orders', {
-                    items: cart,
-                    table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
-                    order_type: orderType,
-                    status: 'READY_FOR_PAYMENT',
-                    assignee_id: selectedWaiter || undefined
-                });
-                setActiveOrderId(res.data.id);
-                setPendingActiveOrder(res.data); // Set local pending active order to reflect ownership and status
                 toast.success('Demande envoyée à la caisse !', { duration: 4000, icon: '💰' });
             }
 

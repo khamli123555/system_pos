@@ -39,9 +39,41 @@ const Sidebar = () => {
                 const ready = res.data.filter(o => o.status === 'READY').length;
 
                 if (ready > readyOrdersCount) {
+                    try {
+                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.type = 'sine';
+                        osc.frequency.value = 800;
+                        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+
+                        // Play a double beep
+                        osc.start(ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.1);
+                        osc.stop(ctx.currentTime + 0.1);
+
+                        const osc2 = ctx.createOscillator();
+                        const gain2 = ctx.createGain();
+                        osc2.connect(gain2);
+                        gain2.connect(ctx.destination);
+                        osc2.type = 'sine';
+                        osc2.frequency.value = 800;
+                        gain2.gain.setValueAtTime(0.1, ctx.currentTime + 0.2);
+
+                        osc2.start(ctx.currentTime + 0.2);
+                        gain2.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.3);
+                        osc2.stop(ctx.currentTime + 0.3);
+
+                    } catch (e) {
+                        console.error('Audio play failed', e);
+                    }
+
                     toast.success(`🍽️ ${ready - readyOrdersCount} nouvelle(s) commande(s) prête(s) !`, {
-                        duration: 4000,
-                        icon: '🔔'
+                        duration: 5000,
+                        icon: '🔔',
+                        style: { background: '#059669', color: '#fff', fontWeight: 'bold' }
                     });
                 }
                 setReadyOrdersCount(ready);
