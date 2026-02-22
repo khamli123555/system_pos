@@ -6,6 +6,7 @@ const { verifyToken, isAdmin } = require('../middleware/authMiddleware');
 router.post('/register', verifyToken, isAdmin, authController.register); // Only admin can register new users? Or maybe public first time? Let's protect it
 router.post('/login', authController.login);
 router.post('/verify-admin', authController.verifyAdmin);
+router.get('/waiters', verifyToken, authController.getWaiters);
 
 // User Management Routes (Admin Only)
 router.get('/users', verifyToken, isAdmin, authController.getAllUsers);

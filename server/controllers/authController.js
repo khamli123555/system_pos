@@ -63,6 +63,18 @@ exports.getAllUsers = async (req, res) => {
     }
 };
 
+exports.getWaiters = async (req, res) => {
+    try {
+        const waiters = await User.findAll({
+            where: { role: 'waiter' },
+            attributes: ['id', 'username']
+        });
+        res.json(waiters);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
 exports.updateUser = async (req, res) => {
     try {
         const { id } = req.params;

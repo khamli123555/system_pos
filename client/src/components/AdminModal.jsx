@@ -26,14 +26,14 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-            <div className="w-full max-w-lg bg-dark-900 rounded-3xl border border-dark-800 shadow-2xl flex flex-col max-h-[90vh] animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-fade-in transition-colors duration-300">
+            <div className="w-full max-w-lg bg-white dark:bg-dark-900 rounded-3xl border border-clair-border dark:border-dark-800 shadow-2xl flex flex-col max-h-[90vh] animate-scale-in transition-colors">
 
-                <div className="flex items-center justify-between p-6 border-b border-dark-800 bg-dark-900/50 flex-shrink-0">
-                    <h2 className="text-xl font-black text-white uppercase tracking-tight">{title}</h2>
+                <div className="flex items-center justify-between p-6 border-b border-clair-border dark:border-dark-800 bg-clair-card dark:bg-dark-900/50 flex-shrink-0 transition-colors">
+                    <h2 className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tight">{title}</h2>
                     <button
                         onClick={onClose}
-                        className="p-2 text-gray-400 hover:text-white hover:border-dark-800 rounded-xl transition-all"
+                        className="p-2 text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all"
                     >
                         <X size={20} />
                     </button>
@@ -43,7 +43,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {fields.map((field) => (
                             <div key={field.name} className="space-y-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block ml-1">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block ml-1">
                                     {field.label}
                                 </label>
 
@@ -52,7 +52,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         name={field.name}
                                         value={formData[field.name] || ''}
                                         onChange={handleChange}
-                                        className="w-full bg-dark-950 border border-dark-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                                        className="w-full bg-white dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-xl px-4 py-3 text-clair-dark dark:text-white focus:outline-none focus:border-emerald-500 transition-colors"
                                         required={field.required}
                                     >
                                         <option value="">Sélectionner...</option>
@@ -63,8 +63,8 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                 ) : field.type === 'file' ? (
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-center w-full">
-                                            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dark-800 border-dashed rounded-xl cursor-pointer bg-dark-950 hover:bg-emerald-900/20 transition-colors">
-                                                <div className="flex flex-col items-center justify-center pt-5 pb-6 text-gray-400">
+                                            <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-clair-border dark:border-dark-800 border-dashed rounded-xl cursor-pointer bg-white dark:bg-dark-950 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
+                                                <div className="flex flex-col items-center justify-center pt-5 pb-6 text-gray-500 dark:text-gray-400">
                                                     <Upload size={24} className="mb-2" />
                                                     <p className="text-xs font-bold uppercase tracking-wider">
                                                         {formData[field.name]?.name || "Choisir une image"}
@@ -81,7 +81,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         </div>
                                         {/* Preview for existing URL or new File */}
                                         {(typeof formData[field.name] === 'string' && formData[field.name]) && (
-                                            <div className="text-xs text-center text-gray-500 truncate">Actuelle: {formData[field.name]}</div>
+                                            <div className="text-xs text-center text-gray-400 dark:text-gray-500 truncate">Actuelle: {formData[field.name]}</div>
                                         )}
                                     </div>
                                 ) : field.type === 'textarea' ? (
@@ -89,7 +89,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         name={field.name}
                                         value={formData[field.name] || ''}
                                         onChange={handleChange}
-                                        className="w-full bg-dark-950 border border-dark-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors min-h-[100px]"
+                                        className="w-full bg-white dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-xl px-4 py-3 text-clair-dark dark:text-white focus:outline-none focus:border-emerald-500 transition-colors min-h-[100px]"
                                         placeholder={field.placeholder}
                                         required={field.required}
                                     />
@@ -99,7 +99,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                                         name={field.name}
                                         value={formData[field.name] || ''}
                                         onChange={handleChange}
-                                        className="w-full bg-dark-950 border border-dark-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                                        className="w-full bg-white dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-xl px-4 py-3 text-clair-dark dark:text-white focus:outline-none focus:border-emerald-500 transition-colors"
                                         placeholder={field.placeholder}
                                         required={field.required}
                                         step={field.type === 'number' ? '0.01' : undefined}
@@ -112,7 +112,7 @@ const AdminModal = ({ isOpen, onClose, title, onSubmit, initialData = {}, fields
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="flex-1 py-3 px-4 rounded-xl border border-dark-800 text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-900/20 hover:text-white transition-all"
+                                className="flex-1 py-3 px-4 rounded-xl border border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-900/20 dark:hover:text-white transition-all bg-white dark:bg-transparent"
                             >
                                 Annuler
                             </button>

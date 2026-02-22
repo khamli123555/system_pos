@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { LayoutDashboard, Users, CreditCard, ChevronRight, Search, Clock, Table as TableIcon, Filter, GitMerge, Scissors, Edit3 } from 'lucide-react';
+import {
+    LayoutDashboard, DollarSign, Clock, CreditCard, Power,
+    Search, Table as TableIcon, CheckCircle2, RotateCcw,
+    Banknote, RefreshCw, Receipt
+} from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
+import OrderDetailsModal from '../components/OrderDetailsModal';
+import toast from 'react-hot-toast';
 
 const CashierDashboard = () => {
     const [orders, setOrders] = useState([]);
@@ -11,34 +17,102 @@ const CashierDashboard = () => {
     const [autoPrint, setAutoPrint] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cash');
 
-    const handleDirectCheckout = async (order, method = 'cash') => {
+    // === Session State ===
+    const [session, setSession] = useState(null);
+    const [loadingSession, setLoadingSession] = useState(true);
+    const [startingCash, setStartingCash] = useState('');
+    const [closingCash, setClosingCash] = useState('');
+
+    // === UI State ===
+    const [activeTab, setActiveTab] = useState('pending'); // 'pending', 'paid', 'refunded'
+    const [searchQuery, setSearchQuery] = useState('');
+    const [showOrderModal, setShowOrderModal] = useState(false);
+
+    const fetchSession = async () => {
         try {
-            // Update order status to 'paid' and set payment method
-            await axios.put(`http://localhost:5000/api/orders/${order.id}/status`, {
-                status: 'paid',
-                payment_method: method
-            });
-
-            // Trigger receipt generation with auto-print
-            setSelectedOrder(order);
-            setPaymentMethod(method);
-            setAutoPrint(true);
-            setShowReceipt(true);
-
-            // Re-fetch to update the dashboard (table is now closed/paid)
-            fetchOrders();
+            const res = await axios.get('http://localhost:5000/api/cashier-sessions/current');
+            setSession(res.data.session);
         } catch (err) {
-            console.error(err);
-            alert('Erreur lors du checkout direct');
+            setSession(null);
+        } finally {
+            setLoadingSession(false);
+        }
+    };
+
+    const handleOpenSession = async (e) => {
+        e.preventDefault();
+        try {
+            const res = await axios.post('http://localhost:5000/api/cashier-sessions/open', {
+                startingCash: parseFloat(startingCash) || 0
+            });
+            setSession(res.data.session);
+            fetchOrders();
+            toast.success('Session ouverte avec succès');
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Erreur ouverture de caisse');
+        }
+    };
+
+    const handleCloseSession = async () => {
+        if (!window.confirm('Voulez-vous vraiment fermer la caisse ?')) return;
+
+        const expected = parseFloat(session.startingCash) + parseFloat(session.cashSales);
+        const actual = prompt(`Entrez le montant final en caisse (Attendu: ${expected.toFixed(2)} MAD):`, expected);
+        if (actual === null) return;
+
+        try {
+            await axios.post('http://localhost:5000/api/cashier-sessions/close', {
+                actualClosingCash: parseFloat(actual) || 0
+            });
+            setSession(null);
+            setOrders([]);
+            setClosingCash('');
+            toast.success('Session de caisse fermée');
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Erreur fermeture de caisse');
         }
     };
 
     const fetchOrders = async () => {
+        if (!session) {
+            setLoading(false);
+            return;
+        }
         try {
+            // In a real app, you might only fetch today's orders
             const res = await axios.get('http://localhost:5000/api/orders');
-            // Show all non-cancelled, non-completed (unless very recent)
-            const activeOrders = res.data.filter(order => !['cancelled', 'completed', 'paid'].includes(order.status));
-            setOrders(activeOrders);
+            setOrders(res.data);
+
+            // Notifications for new payment requests
+            const requestedOrders = res.data.filter(o => o.status === 'payment_requested');
+            const notifiedKey = 'notified_payments';
+            const notified = JSON.parse(sessionStorage.getItem(notifiedKey) || '[]');
+
+            let shouldPlaySound = false;
+            requestedOrders.forEach(order => {
+                if (!notified.includes(order.id)) {
+                    toast(`💳 Demande de paiement: Table ${order.table_number || 'Emporter'}`, {
+                        icon: '🔔',
+                        duration: 5000,
+                        style: { background: '#ef4444', color: '#fff', fontWeight: 'bold' }
+                    });
+                    notified.push(order.id);
+                    shouldPlaySound = true;
+                }
+            });
+            sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
+
+            if (shouldPlaySound) {
+                try {
+                    const audio = new window.AudioContext();
+                    const osc = audio.createOscillator();
+                    osc.connect(audio.destination);
+                    osc.frequency.setValueAtTime(400, audio.currentTime); // Cashier alert pitch
+                    osc.start();
+                    osc.stop(audio.currentTime + 0.3);
+                } catch (e) { }
+            }
+
         } catch (err) {
             console.error("Cashier Fetch Error:", err);
         } finally {
@@ -47,189 +121,356 @@ const CashierDashboard = () => {
     };
 
     useEffect(() => {
-        fetchOrders();
-        const interval = setInterval(fetchOrders, 10000); // Refresh every 10s
-        return () => clearInterval(interval);
+        fetchSession();
     }, []);
 
-    const handleProcessPayment = async (orderId) => {
-        try {
-            await axios.put(`http://localhost:5000/api/orders/${orderId}/status`, { status: 'completed' });
+    useEffect(() => {
+        if (session) {
             fetchOrders();
-            alert('Paiement validé ! Table fermée.');
+            const interval = setInterval(() => {
+                fetchOrders();
+                fetchSession(); // Keep totals fresh
+            }, 10000);
+            return () => clearInterval(interval);
+        }
+    }, [session]);
+
+    // Actions
+    const handlePayOrder = async (order, method, amountGiven) => {
+        try {
+            await axios.post(`http://localhost:5000/api/payments`, {
+                order_id: order.id,
+                method: method,
+                amount: order.total_amount
+            });
+
+            // Trigger receipt generation
+            setSelectedOrder({ ...order, status: 'paid' }); // Optimistic update for modal
+            setPaymentMethod(method);
+            setAutoPrint(true);
+            setShowOrderModal(false);
+            setShowReceipt(true);
+
+            toast.success('Paiement validé avec succès');
+
+            fetchOrders();
+            fetchSession();
         } catch (err) {
-            alert('Erreur lors du paiement');
+            toast.error(err.response?.data?.message || 'Erreur lors du paiement');
         }
     };
 
-    const handleSplit = async (orderId, itemIds) => {
+    const handleRefundOrder = async (order) => {
         try {
-            await axios.post('http://localhost:5000/api/orders/split', { orderId, itemIds });
+            // Assuming you have an endpoint for refunds, or just an update status endpoint.
+            // Using existing order status endpoint for simplicity 
+            await axios.put(`http://localhost:5000/api/orders/${order.id}/status`, {
+                status: 'refunded'
+            });
+
+            // Should also create a negative payment or update payment status in a real system
+            // We'll trust the update for now conceptually
+            toast.success('Commande remboursée');
+            setShowOrderModal(false);
+
             fetchOrders();
-            alert('Commande divisée avec succès !');
+            fetchSession();
         } catch (err) {
-            alert('Erreur lors du split');
+            toast.error('Erreur lors du remboursement');
         }
     };
 
-    const handleMerge = async (sourceOrderId, targetOrderId) => {
-        try {
-            await axios.post('http://localhost:5000/api/orders/merge', { sourceOrderId, targetOrderId });
-            fetchOrders();
-            alert('Commandes fusionnées !');
-        } catch (err) {
-            alert('Erreur lors de la fusion');
-        }
-    };
+    // Derived Data
+    const filteredOrders = orders.filter(order => {
+        // Filter by tab
+        const isPending = ['pending', 'payment_requested', 'ready'].includes(order.status);
+        const isPaid = order.status === 'paid';
+        const isRefunded = order.status === 'refunded';
 
-    const handleShowReceipt = (order) => {
-        setSelectedOrder(order);
-        setShowReceipt(true);
-    };
+        let matchesTab = false;
+        if (activeTab === 'pending' && isPending) matchesTab = true;
+        if (activeTab === 'paid' && isPaid) matchesTab = true;
+        if (activeTab === 'refunded' && isRefunded) matchesTab = true;
+
+        // Filter by search
+        const matchesSearch =
+            order.id.toString().includes(searchQuery) ||
+            (order.table_number && order.table_number.toString().includes(searchQuery.toLowerCase()));
+
+        return matchesTab && matchesSearch;
+    });
+
+    const pendingCount = orders.filter(o => ['pending', 'payment_requested', 'ready'].includes(o.status)).length;
+
+    // Time open
+    const sessionDuration = session ? (() => {
+        const diffMs = new Date() - new Date(session.startTime);
+        const diffHrs = Math.floor(diffMs / 3600000);
+        const diffMins = Math.floor((diffMs % 3600000) / 60000);
+        return `${diffHrs}h ${diffMins}m`;
+    })() : '0h 0m';
+
+    // Render functions
+    const renderStatCard = (title, value, icon, isAccent = false) => (
+        <div className={`flex flex-col p-3 md:p-4 rounded-xl border transition-colors ${isAccent
+            ? 'bg-orange-50 dark:bg-emerald-900/30 border-orange-200 dark:border-emerald-800'
+            : 'bg-white dark:bg-dark-900/50 border-clair-border dark:border-dark-800'
+            }`}>
+            <div className="flex items-center gap-2 mb-1">
+                {icon}
+                <span className="text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">{title}</span>
+            </div>
+            <span className={`text-lg md:text-xl font-black ${isAccent ? 'text-orange-600 dark:text-emerald-400' : 'text-clair-dark dark:text-white'}`}>
+                {value}
+            </span>
+        </div>
+    );
 
     return (
-        <div className="min-h-screen bg-dark-950 text-gray-100 p-6 font-sans">
-            <div className="flex items-center justify-between mb-8 bg-emerald-900/30 p-4 rounded-2xl border border-dark-800 backdrop-blur-md">
-                <div className="flex items-center gap-4">
-                    <div className="bg-orange-500 p-3 rounded-xl shadow-lg shadow-orange-500/20">
-                        <LayoutDashboard className="text-white" />
-                    </div>
-                    <div>
-                        <h1 className="text-2xl font-black uppercase tracking-widest text-orange-400">Cashier Overwatch</h1>
-                        <p className="text-xs text-emerald-500 font-bold uppercase tracking-tighter">Gestion des Tables Ouvertes</p>
-                    </div>
-                </div>
+        <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 font-sans transition-colors duration-300 flex flex-col">
 
-                <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2 bg-dark-900/50 px-4 py-2 rounded-xl border border-dark-800">
-                        <Filter size={14} className="text-emerald-500" />
-                        <span className="text-xs font-bold uppercase">Tous les types</span>
-                    </div>
-                    <button
-                        onClick={fetchOrders}
-                        className="bg-emerald-800 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all"
-                    >
-                        Actualiser
-                    </button>
-                </div>
-            </div>
+            {/* Top Navigation & Financial Bar */}
+            <div className="bg-white dark:bg-dark-900 border-b border-clair-border dark:border-dark-800 shadow-sm z-10">
+                <div className="px-6 py-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
 
-            {loading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-pulse">
-                    {[1, 2, 3, 4].map(i => <div key={i} className="h-48 bg-emerald-900/20 rounded-2xl" />)}
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {orders.length === 0 ? (
-                        <div className="col-span-full h-96 flex flex-col items-center justify-center text-emerald-800 gap-4 uppercase font-black tracking-widest">
-                            <TableIcon size={80} className="opacity-20" />
-                            <p className="opacity-40">Toutes les tables sont libres</p>
+                    <div className="flex items-center gap-4">
+                        <div className="bg-orange-500 dark:bg-emerald-600 p-3 rounded-xl shadow-lg shadow-orange-500/20 dark:shadow-emerald-900/30">
+                            <DollarSign className="text-white" size={24} />
                         </div>
-                    ) : (
-                        orders.map(order => (
-                            <div key={order.id} className="bg-emerald-900/20 border border-dark-800 rounded-2xl flex flex-col shadow-xl transition-all hover:bg-emerald-900/30 hover:border-orange-500/30 group">
-                                <div className="p-4 flex justify-between items-start border-b border-dark-800">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-lg font-black text-white italic">#{order.id}</span>
-                                            <span className={`text-[9px] px-2 py-0.5 rounded-full font-black uppercase ${order.status === 'pending' ? 'bg-orange-500/20 text-orange-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
-                                                {order.status}
-                                            </span>
-                                        </div>
-                                        <h3 className="text-sm font-black text-orange-400 uppercase tracking-tighter mt-1">Table {order.table_number}</h3>
-                                    </div>
-                                    <div className="flex flex-col items-end text-[10px] font-bold text-emerald-600">
-                                        <div className="flex items-center gap-1">
-                                            <Clock size={12} />
-                                            <span>{new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                        </div>
-                                        <span className="mt-1 uppercase">{order.order_type}</span>
-                                    </div>
-                                </div>
+                        <div>
+                            <h1 className="text-xl font-black uppercase tracking-widest text-orange-600 dark:text-emerald-400">Cashier Terminal</h1>
+                            <div className="flex items-center gap-2 mt-1">
+                                <span className={`w-2 h-2 rounded-full ${session ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`}></span>
+                                <p className="text-[10px] font-bold uppercase tracking-tighter text-gray-500">
+                                    {session ? 'Session Ouverte' : 'Hors Ligne'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
 
-                                <div className="p-4 flex-1">
-                                    <div className="space-y-1 mb-4">
-                                        {order.OrderItems.slice(0, 3).map((item, idx) => (
-                                            <div key={idx} className="flex justify-between text-[11px] text-gray-400 font-medium">
-                                                <span>{item.quantity}x {item.Product?.name || 'Item'}</span>
-                                                <span className="text-gray-300">{(item.price_at_time * item.quantity).toFixed(0)} MAD</span>
-                                            </div>
-                                        ))}
-                                        {order.OrderItems.length > 3 && (
-                                            <p className="text-[9px] text-emerald-600 italic font-bold">+{order.OrderItems.length - 3} autres articles...</p>
-                                        )}
-                                    </div>
+                    {session && (
+                        <div className="flex-1 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
+                            <div className="flex gap-4 lg:justify-end min-w-max">
+                                {renderStatCard('Durée', sessionDuration, <Clock size={12} className="text-blue-500" />)}
+                                {renderStatCard('Fond Caisse', `${parseFloat(session.startingCash || 0).toFixed(2)} MAD`, <Banknote size={12} className="text-gray-400" />)}
+                                {renderStatCard('Espèces', `${parseFloat(session.cashSales || 0).toFixed(2)} MAD`, <Banknote size={12} className="text-emerald-500" />)}
+                                {renderStatCard('Carte', `${parseFloat(session.cardSales || 0).toFixed(2)} MAD`, <CreditCard size={12} className="text-indigo-500" />)}
+                                {renderStatCard('Remboursements', `${parseFloat(session.refundedAmount || 0).toFixed(2)} MAD`, <RotateCcw size={12} className="text-red-500" />)}
+                                {renderStatCard('Recette Totale', `${parseFloat(session.totalSales || 0).toFixed(2)} MAD`, <DollarSign size={14} className="text-orange-500" />, true)}
 
-                                    <div className="flex justify-between items-end border-t border-dark-800 pt-4 mt-auto">
-                                        <div className="flex flex-col">
-                                            <span className="text-[10px] uppercase font-bold text-emerald-600">Total à payer</span>
-                                            <span className="text-xl font-black text-white italic">{parseFloat(order.total_amount).toFixed(0)} <span className="text-xs">MAD</span></span>
-                                        </div>
-                                        <button
-                                            onClick={() => handleShowReceipt(order)}
-                                            className="p-2 rounded-xl bg-emerald-800/50 text-emerald-400 hover:bg-emerald-800 hover:text-white transition-all"
-                                        >
-                                            < ChevronRight size={20} />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="p-3 bg-emerald-950/40 grid grid-cols-2 gap-2 rounded-b-2xl">
+                                <div className="flex items-center gap-2 ml-4">
                                     <button
-                                        onClick={() => window.location.href = `/pos?edit=${order.id}`}
-                                        className="flex items-center justify-center gap-1.5 bg-emerald-800/40 hover:bg-emerald-800 text-emerald-200 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                                        onClick={() => { fetchOrders(); fetchSession(); }}
+                                        className="p-3 bg-gray-100 hover:bg-gray-200 dark:bg-dark-800 dark:hover:bg-dark-700 text-gray-600 dark:text-gray-300 rounded-xl transition-colors"
                                     >
-                                        <Edit3 size={12} /> Modifier
+                                        <RefreshCw size={18} />
                                     </button>
                                     <button
-                                        onClick={() => handleShowReceipt(order)}
-                                        className="bg-emerald-800/40 hover:bg-emerald-800 text-emerald-200 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
+                                        onClick={handleCloseSession}
+                                        className="flex items-center gap-2 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-xs font-black uppercase transition-all"
                                     >
-                                        Facture
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            const qty = prompt("Quantité à splitter ? (ex: 1)");
-                                            if (qty && order.OrderItems.length > 0) {
-                                                handleSplit(order.id, [{ id: order.OrderItems[0].id, quantity: parseInt(qty) }]);
-                                            }
-                                        }}
-                                        className="flex items-center justify-center gap-1.5 bg-emerald-800/40 hover:bg-emerald-800 text-emerald-200 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
-                                    >
-                                        <Scissors size={12} /> Split
-                                    </button>
-                                    <button
-                                        onClick={() => handleDirectCheckout(order, 'cash')}
-                                        className="flex items-center justify-center gap-1.5 bg-orange-600 hover:bg-orange-700 text-white py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-orange-600/20 col-span-1"
-                                    >
-                                        <CreditCard size={12} /> Facture & Payer
+                                        <Power size={16} /> Fermer
                                     </button>
                                 </div>
                             </div>
-                        ))
+                        </div>
                     )}
+                </div>
+            </div>
+
+            {loadingSession ? (
+                <div className="flex-1 flex justify-center items-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 dark:border-emerald-500"></div>
+                </div>
+            ) : !session ? (
+                // === OPEN SESSION SCREEN ===
+                <div className="flex-1 flex items-center justify-center p-6">
+                    <div className="max-w-md w-full bg-white dark:bg-dark-900 rounded-3xl p-8 border border-clair-border dark:border-dark-800 shadow-2xl transition-colors">
+                        <div className="flex justify-center mb-6">
+                            <div className="bg-emerald-100 dark:bg-emerald-900/50 p-5 rounded-full text-emerald-600 dark:text-emerald-400">
+                                <DollarSign size={40} />
+                            </div>
+                        </div>
+                        <h2 className="text-center text-2xl font-black text-clair-dark dark:text-white uppercase tracking-tight mb-2">Ouvrir la Caisse</h2>
+                        <p className="text-center text-gray-500 dark:text-gray-400 text-sm mb-8">
+                            Veuillez ouvrir votre session de caisse pour commencer à encaisser les commandes.
+                        </p>
+
+                        <form onSubmit={handleOpenSession} className="space-y-6">
+                            <div>
+                                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2 transition-colors">Fonds de Caisse de Départ (MAD)</label>
+                                <div className="relative">
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">MAD</span>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        required
+                                        value={startingCash}
+                                        onChange={(e) => setStartingCash(e.target.value)}
+                                        className="w-full bg-gray-50 dark:bg-dark-950 border border-gray-200 dark:border-dark-800 rounded-xl pl-14 pr-4 py-4 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition-all font-black text-lg text-gray-800 dark:text-white"
+                                        placeholder="0.00"
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="submit"
+                                className="w-full bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white py-4 rounded-xl font-black uppercase tracking-widest shadow-lg shadow-emerald-500/30 transition-all transform active:scale-95 flex items-center justify-center gap-2"
+                            >
+                                <Power size={18} /> Ouvrir la Session
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            ) : (
+                // === MAIN DASHBOARD ===
+                <div className="flex-1 flex flex-col overflow-hidden">
+                    {/* Header/Tabs */}
+                    <div className="bg-white dark:bg-dark-900 border-b border-clair-border dark:border-dark-800 px-6 pt-4 flex flex-col sm:flex-row justify-between items-end gap-4 shadow-sm z-0">
+                        <div className="flex space-x-6">
+                            <button
+                                onClick={() => setActiveTab('pending')}
+                                className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'pending' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                            >
+                                En Attente
+                                {pendingCount > 0 && <span className="ml-2 bg-red-500 text-white text-[9px] px-2 py-0.5 rounded-full">{pendingCount}</span>}
+                                {activeTab === 'pending' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('paid')}
+                                className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'paid' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                            >
+                                Payées
+                                {activeTab === 'paid' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('refunded')}
+                                className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'refunded' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                            >
+                                Remboursées
+                                {activeTab === 'refunded' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
+                            </button>
+                        </div>
+
+                        <div className="relative mb-3 w-full sm:w-auto">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                            <input
+                                type="text"
+                                placeholder="Recherche (ID, Table)..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full sm:w-64 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors dark:text-white"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Content Area */}
+                    <div className="flex-1 overflow-y-auto p-6 bg-gray-50/50 dark:bg-dark-950">
+                        {loading && orders.length === 0 ? (
+                            <div className="flex justify-center items-center h-64">
+                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 dark:border-emerald-500"></div>
+                            </div>
+                        ) : filteredOrders.length === 0 ? (
+                            <div className="h-64 flex flex-col items-center justify-center text-gray-300 dark:text-gray-600 gap-4 uppercase font-black tracking-widest">
+                                <Receipt size={64} className="opacity-50" />
+                                <p>Aucune Commande</p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                {filteredOrders.map(order => (
+                                    <div
+                                        key={order.id}
+                                        onClick={() => {
+                                            setSelectedOrder(order);
+                                            setShowOrderModal(true);
+                                        }}
+                                        className={`bg-white dark:bg-dark-900 border rounded-2xl flex flex-col shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 ${order.status === 'payment_requested'
+                                            ? 'border-red-500 shadow-red-500/10 hover:shadow-red-500/30'
+                                            : order.status === 'paid'
+                                                ? 'border-emerald-200 dark:border-emerald-900/50'
+                                                : order.status === 'refunded'
+                                                    ? 'border-red-200 dark:border-red-900/50 opacity-70'
+                                                    : 'border-clair-border dark:border-dark-800'
+                                            }`}
+                                    >
+                                        <div className="p-4 flex items-center justify-between border-b border-gray-100 dark:border-dark-800 bg-gray-50/50 dark:bg-dark-950/30 rounded-t-2xl">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tighter">#{order.id}</span>
+                                            </div>
+                                            <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'payment_requested' ? 'bg-red-500 text-white animate-pulse shadow-md' :
+                                                order.status === 'paid' ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
+                                                    order.status === 'refunded' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
+                                                        'bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400'
+                                                }`}>
+                                                {order.status === 'payment_requested' ? 'Urgent' : order.status}
+                                            </div>
+                                        </div>
+
+                                        <div className="p-4 flex-1 flex flex-col justify-between">
+                                            <div className="flex justify-between items-start mb-4">
+                                                <div>
+                                                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Table / Type</p>
+                                                    <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mt-1 uppercase tracking-wider">{order.table_number || 'Emporter'}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Heure</p>
+                                                    <p className="text-xs font-bold text-gray-600 dark:text-gray-400 mt-1 flex items-center gap-1 justify-end">
+                                                        <Clock size={10} />
+                                                        {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="border-t border-dashed border-gray-200 dark:border-dark-800 pt-4 flex justify-between items-end">
+                                                <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">
+                                                    {order.OrderItems?.length || 0} Articles
+                                                </div>
+                                                <div className="text-2xl font-black text-orange-600 dark:text-emerald-500">
+                                                    {parseFloat(order.total_amount).toFixed(2)} <span className="text-[10px] text-gray-400">MAD</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
 
-            {/* Receipt Modal Integration */}
+            {/* Modals */}
+            <OrderDetailsModal
+                isOpen={showOrderModal}
+                onClose={() => setShowOrderModal(false)}
+                order={selectedOrder}
+                onPay={handlePayOrder}
+                onRefund={handleRefundOrder}
+                onPrint={(o) => {
+                    setSelectedOrder(o);
+                    setShowReceipt(true);
+                    setAutoPrint(true);
+                }}
+            />
+
             {selectedOrder && (
                 <ReceiptModal
                     isOpen={showReceipt}
                     onClose={() => {
                         setShowReceipt(false);
                         setAutoPrint(false);
-                        setSelectedOrder(null);
+                        // don't clear selectedOrder here if we want to stay open, but usually close receipt clears it
                     }}
-                    cart={selectedOrder.OrderItems.map(item => ({
+                    cart={selectedOrder.OrderItems?.map(item => ({
                         name: item.Product?.name || 'Item',
                         price: item.price_at_time,
                         quantity: item.quantity
-                    }))}
+                    })) || []}
                     tableNumber={selectedOrder.table_number}
                     autoPrint={autoPrint}
                     paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
                 />
             )}
+
         </div>
     );
 };

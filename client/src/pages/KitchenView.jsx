@@ -61,30 +61,30 @@ const KitchenView = () => {
     };
 
     return (
-        <div className="min-h-screen bg-dark-950 text-gray-100 p-6 font-sans overflow-hidden">
+        <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-6 font-sans overflow-hidden transition-colors duration-300">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8 bg-dark-900 px-6 py-4 rounded-3xl border border-dark-800 shadow-xl">
+            <div className="flex items-center justify-between mb-8 bg-white dark:bg-dark-900 px-6 py-4 rounded-3xl border border-clair-border dark:border-dark-800 shadow-xl transition-colors">
                 <div className="flex items-center gap-4">
-                    <div className="bg-dark-900/50 p-3 rounded-2xl border border-dark-800">
+                    <div className="bg-clair-card dark:bg-dark-900/50 p-3 rounded-2xl border border-clair-border dark:border-dark-800 transition-colors">
                         {getStationIcon()}
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black uppercase tracking-tight text-white">Kitchen Display System</h1>
-                        <p className="text-xs text-emerald-500 font-bold uppercase tracking-widest flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h1 className="text-2xl font-black uppercase tracking-tight text-clair-dark dark:text-white text-orange-600 dark:text-white">Kitchen Display System</h1>
+                        <p className="text-xs text-orange-600 dark:text-emerald-500 font-bold uppercase tracking-widest flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-orange-500 dark:bg-emerald-500 animate-pulse"></span>
                             Station: {station}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex bg-dark-950 p-1.5 rounded-2xl border border-dark-800">
+                <div className="flex bg-clair-cream dark:bg-dark-950 p-1.5 rounded-2xl border border-clair-border dark:border-dark-800 transition-colors">
                     {['Kitchen', 'Grill'].map((s) => (
                         <button
                             key={s}
                             onClick={() => setStation(s)}
                             className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${station === s
-                                ? s === 'Grill' ? 'bg-orange-600 text-white shadow-lg shadow-orange-900/20' : 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/20'
-                                : 'text-gray-500 hover:text-white hover:bg-white/5'
+                                ? s === 'Grill' ? 'bg-orange-500 dark:bg-orange-600 text-white shadow-lg shadow-orange-500/20' : 'bg-orange-500 dark:bg-emerald-600 text-white shadow-lg shadow-orange-500/20 dark:shadow-emerald-900/20'
+                                : 'text-gray-500 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                                 }`}
                         >
                             {s}
@@ -95,16 +95,16 @@ const KitchenView = () => {
 
             {loading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-pulse">
-                    {[1, 2, 3, 4].map(i => <div key={i} className="h-80 bg-emerald-900/10 rounded-3xl" />)}
+                    {[1, 2, 3, 4].map(i => <div key={i} className="h-80 bg-white dark:bg-emerald-900/10 rounded-3xl border border-clair-border dark:border-transparent" />)}
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-20">
                     {orders.length === 0 ? (
-                        <div className="col-span-full h-[60vh] flex flex-col items-center justify-center text-emerald-800/30 gap-6">
-                            <div className="p-8 rounded-full bg-emerald-900/5 border-2 border-dark-800">
-                                <CheckCircle size={80} />
+                        <div className="col-span-full h-[60vh] flex flex-col items-center justify-center text-orange-200 dark:text-emerald-800/30 gap-6">
+                            <div className="p-8 rounded-full bg-white dark:bg-emerald-900/5 border-2 border-clair-border dark:border-dark-800 shadow-sm">
+                                <CheckCircle size={80} className="text-orange-400 dark:text-emerald-800/50" />
                             </div>
-                            <p className="text-xl font-black uppercase tracking-widest">Tout est calme</p>
+                            <p className="text-xl font-black uppercase tracking-widest text-orange-400 dark:text-emerald-800/50">Tout est calme</p>
                         </div>
                     ) : (
                         orders.map(order => {
@@ -119,32 +119,32 @@ const KitchenView = () => {
                             const isLate = elapsed > 15; // 15 mins late
 
                             return (
-                                <div key={order.id} className={`flex flex-col rounded-3xl overflow-hidden shadow-2xl transition-all border-2 ${order.status === 'preparing'
-                                    ? 'bg-emerald-900/10 border-emerald-500/50 scale-[1.02]'
+                                <div key={order.id} className={`flex flex-col rounded-3xl overflow-hidden shadow-lg transition-all border-2 ${order.status === 'preparing'
+                                    ? 'bg-orange-50 dark:bg-emerald-900/10 border-orange-400 dark:border-emerald-500/50 scale-[1.02]'
                                     : order.status === 'ready'
-                                        ? 'bg-green-900/20 border-green-500/80 scale-[1.03] shadow-green-900/50'
-                                        : 'bg-dark-900 border-dark-800 opacity-90 hover:opacity-100'
+                                        ? 'bg-green-50 dark:bg-green-900/20 border-green-400 dark:border-green-500/80 scale-[1.03] shadow-green-200 dark:shadow-green-900/50'
+                                        : 'bg-white dark:bg-dark-900 border-clair-border dark:border-dark-800 opacity-95 hover:opacity-100'
                                     }`}>
 
                                     {/* Card Header */}
-                                    <div className={`p-5 flex justify-between items-start ${order.status === 'preparing' ? 'bg-emerald-900/20'
-                                        : order.status === 'ready' ? 'bg-green-500/20' : 'bg-white/5'
+                                    <div className={`p-5 flex justify-between items-start transition-colors ${order.status === 'preparing' ? 'bg-orange-100/50 dark:bg-emerald-900/20'
+                                        : order.status === 'ready' ? 'bg-green-100/50 dark:bg-green-500/20' : 'bg-clair-card dark:bg-white/5'
                                         }`}>
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
-                                                <span className="text-2xl font-black text-white">#{order.id}</span>
+                                                <span className="text-2xl font-black text-clair-dark dark:text-white">#{order.id}</span>
                                                 {order.order_type === 'takeaway' && (
-                                                    <span className="bg-accent-500/20 text-accent-500 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                                                    <span className="bg-orange-100 dark:bg-accent-500/20 text-orange-600 dark:text-accent-500 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
                                                         Emporter
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
                                                 {order.table_number === 'Emporter' ? 'Client' : `Table ${order.table_number}`}
                                             </p>
                                         </div>
 
-                                        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${isLate ? 'bg-red-500/10 border-red-500/30 text-red-500' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
+                                        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${isLate ? 'bg-red-100 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-500' : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-500'
                                             }`}>
                                             <Timer size={14} />
                                             <span className="text-sm font-black">{elapsed}m</span>
@@ -155,13 +155,13 @@ const KitchenView = () => {
                                     <div className="flex-1 p-5 space-y-4">
                                         {stationItems.map((item, idx) => (
                                             <div key={idx} className="flex gap-4 items-start">
-                                                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-dark-900 border border-dark-800 flex items-center justify-center font-black text-white text-sm">
+                                                <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-clair-cream dark:bg-dark-900 border border-clair-border dark:border-dark-800 flex items-center justify-center font-black text-clair-dark dark:text-white text-sm">
                                                     {item.quantity}
                                                 </div>
                                                 <div className="flex-1 pt-0.5">
-                                                    <p className="font-bold text-sm text-gray-200 uppercase tracking-tight leading-tight">{item.Product?.name}</p>
+                                                    <p className="font-bold text-sm text-clair-dark dark:text-gray-200 uppercase tracking-tight leading-tight">{item.Product?.name}</p>
                                                     {item.notes && (
-                                                        <div className="mt-1.5 flex items-start gap-1.5 text-accent-400 bg-accent-500/5 p-2 rounded-lg border border-accent-500/10">
+                                                        <div className="mt-1.5 flex items-start gap-1.5 text-orange-700 dark:text-accent-400 bg-orange-50 dark:bg-accent-500/5 p-2 rounded-lg border border-orange-200 dark:border-accent-500/10">
                                                             <AlertCircle size={12} className="mt-0.5 flex-shrink-0" />
                                                             <p className="text-xs italic font-semibold leading-snug">{item.notes}</p>
                                                         </div>
@@ -172,34 +172,34 @@ const KitchenView = () => {
                                     </div>
 
                                     {/* Action Buttons */}
-                                    <div className="p-4 grid grid-cols-2 gap-3 border-t border-dark-800 bg-black/20">
+                                    <div className="p-4 grid grid-cols-2 gap-3 border-t border-clair-border dark:border-dark-800 bg-clair-card dark:bg-black/20 transition-colors">
                                         {order.status === 'pending' ? (
                                             isReadOnly ? (
-                                                <div className="col-span-2 flex items-center justify-center gap-2 text-xs font-bold text-gray-400 bg-white/5 rounded-xl border border-dark-800 py-3.5">
+                                                <div className="col-span-2 flex items-center justify-center gap-2 text-xs font-bold text-gray-400 bg-white dark:bg-white/5 rounded-xl border border-clair-border dark:border-dark-800 py-3.5">
                                                     <Clock size={16} /> En Attente
                                                 </div>
                                             ) : (
                                                 <button
                                                     onClick={() => updateStatus(order.id, 'preparing')}
-                                                    className="col-span-2 w-full bg-emerald-600 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-500 transition-colors shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2"
+                                                    className="col-span-2 w-full bg-emerald-500 dark:bg-emerald-600 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors shadow-lg shadow-emerald-500/20 dark:shadow-emerald-900/20 flex items-center justify-center gap-2"
                                                 >
                                                     <Flame size={16} /> Démarrer
                                                 </button>
                                             )
                                         ) : order.status === 'preparing' ? (
                                             <>
-                                                <div className="flex items-center justify-center gap-2 text-xs font-bold text-emerald-500 bg-emerald-500/10 rounded-xl border border-emerald-500/20 py-3.5">
+                                                <div className="flex items-center justify-center gap-2 text-xs font-bold text-orange-600 dark:text-emerald-500 bg-orange-50 dark:bg-emerald-500/10 rounded-xl border border-orange-200 dark:border-emerald-500/20 py-3.5">
                                                     <Flame size={14} className="animate-pulse" />
                                                     En Cours
                                                 </div>
                                                 {isReadOnly ? (
-                                                    <div className="flex items-center justify-center gap-2 text-xs font-bold text-gray-500 bg-white/5 rounded-xl border border-dark-800 py-3.5">
+                                                    <div className="flex items-center justify-center gap-2 text-xs font-bold text-gray-500 bg-white dark:bg-white/5 rounded-xl border border-clair-border dark:border-dark-800 py-3.5">
                                                         <Eye size={16} /> Voir
                                                     </div>
                                                 ) : (
                                                     <button
                                                         onClick={() => updateStatus(order.id, 'ready')}
-                                                        className="w-full bg-accent-600 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-accent-500 transition-colors shadow-lg shadow-accent-900/20 flex items-center justify-center gap-2"
+                                                        className="w-full bg-orange-500 dark:bg-accent-600 text-white py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-orange-600 dark:hover:bg-accent-500 transition-colors shadow-lg shadow-orange-500/20 dark:shadow-accent-900/20 flex items-center justify-center gap-2"
                                                     >
                                                         <Check size={16} /> Prêt
                                                     </button>
@@ -207,14 +207,14 @@ const KitchenView = () => {
                                             </>
                                         ) : order.status === 'ready' ? (
                                             <>
-                                                <div className="col-span-2 flex items-center justify-between gap-3 bg-green-500/20 border border-green-500/30 rounded-xl p-3">
-                                                    <div className="flex items-center gap-2 text-green-400 font-bold uppercase text-xs animate-pulse">
+                                                <div className="col-span-2 flex items-center justify-between gap-3 bg-green-50 dark:bg-green-500/20 border border-green-200 dark:border-green-500/30 rounded-xl p-3">
+                                                    <div className="flex items-center gap-2 text-green-600 dark:text-green-400 font-bold uppercase text-xs animate-pulse">
                                                         <CheckCircle size={18} /> Prête à servir
                                                     </div>
                                                     {isReadOnly && (
                                                         <button
                                                             onClick={() => updateStatus(order.id, 'served')}
-                                                            className="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-green-500 shadow-lg shadow-green-900/20"
+                                                            className="bg-green-500 dark:bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider hover:bg-green-600 dark:hover:bg-green-500 shadow-lg shadow-green-500/20 dark:shadow-green-900/20"
                                                         >
                                                             Servir
                                                         </button>

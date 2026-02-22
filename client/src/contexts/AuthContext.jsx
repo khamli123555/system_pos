@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { ROLE_PERMISSIONS } from '../config/roles';
 
 export const AuthContext = createContext();
 
@@ -60,8 +61,19 @@ export const AuthProvider = ({ children }) => {
         delete axios.defaults.headers.common['Authorization'];
     };
 
+    const hasPermission = (permission) => {
+        if (!user || !user.role) return false;
+
+        // Normalize role case
+        const normalizedRole = user.role.toLowerCase();
+
+        // Check imported config
+        const permissions = ROLE_PERMISSIONS[normalizedRole] || [];
+        return permissions.includes(permission);
+    };
+
     return (
-        <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+        <AuthContext.Provider value={{ user, token, login, logout, loading, hasPermission }}>
             {children}
         </AuthContext.Provider>
     );

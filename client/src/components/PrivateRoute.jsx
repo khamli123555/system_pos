@@ -2,8 +2,8 @@ import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContext';
 
-const PrivateRoute = ({ children, role }) => {
-    const { user, loading } = useContext(AuthContext);
+const PrivateRoute = ({ children, role, requiredPermission }) => {
+    const { user, loading, hasPermission } = useContext(AuthContext);
 
     if (loading) return <div>Loading...</div>;
 
@@ -11,11 +11,19 @@ const PrivateRoute = ({ children, role }) => {
         return <Navigate to="/login" />;
     }
 
+    if (requiredPermission) {
+        if (!hasPermission(requiredPermission)) {
+            return <Navigate to="/" />;
+        }
+    }
+
     if (role) {
+        const normalizedUserRole = user.role.toLowerCase();
         if (Array.isArray(role)) {
-            if (!role.includes(user.role)) return <Navigate to="/" />;
+            const normalizedRoles = role.map(r => r.toLowerCase());
+            if (!normalizedRoles.includes(normalizedUserRole)) return <Navigate to="/" />;
         } else {
-            if (user.role !== role) return <Navigate to="/" />;
+            if (normalizedUserRole !== role.toLowerCase()) return <Navigate to="/" />;
         }
     }
 

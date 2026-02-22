@@ -13,9 +13,11 @@ import {
     UserCircle
 } from 'lucide-react';
 import { AuthContext } from '../contexts/AuthContext';
+import { ThemeToggle } from './ThemeToggle';
+import { PERMISSIONS } from '../config/roles';
 
 const Sidebar = () => {
-    const { user, logout } = useContext(AuthContext);
+    const { user, logout, hasPermission } = useContext(AuthContext);
     const location = useLocation();
 
     if (location.pathname === '/login') return null;
@@ -24,20 +26,19 @@ const Sidebar = () => {
 
     /* Polling for ready orders notification */
     useEffect(() => {
-        if (!user || (user.role !== 'waiter' && user.role !== 'admin')) return;
+        if (!user || (!hasPermission(PERMISSIONS.CREATE_ORDERS))) return;
 
         const checkReadyOrders = async () => {
             try {
                 // Filter notifications by user ID if waiter
-                const endpoint = user.role === 'waiter'
-                    ? `http://localhost:5000/api/orders?userId=${user.id}`
-                    : 'http://localhost:5000/api/orders';
+                const endpoint = hasPermission(PERMISSIONS.MANAGE_SETTINGS)
+                    ? 'http://localhost:5000/api/orders'
+                    : `http://localhost:5000/api/orders?userId=${user.id}`;
 
                 const res = await axios.get(endpoint);
                 const ready = res.data.filter(o => o.status === 'ready').length;
 
                 if (ready > readyOrdersCount) {
-                    // Toast notification only if count increased
                     toast.success(`🍽️ ${ready - readyOrdersCount} nouvelle(s) commande(s) prête(s) !`, {
                         duration: 4000,
                         icon: '🔔'
@@ -52,37 +53,37 @@ const Sidebar = () => {
         checkReadyOrders(); // Initial check
         const interval = setInterval(checkReadyOrders, 10000); // Check every 10s
         return () => clearInterval(interval);
-    }, [user, readyOrdersCount]);
+    }, [user, readyOrdersCount, hasPermission]);
 
     const menuItems = [
-        { name: 'POS (Vente)', path: '/pos', icon: <ShoppingBag size={20} />, roles: ['admin', 'waiter'] },
-        { name: 'Cuisine (KDS)', path: '/kitchen', icon: <ChefHat size={20} />, roles: ['admin', 'kitchen', 'waiter'] },
-        { name: 'Caisse (Overwatch)', path: '/cashier', icon: <LayoutDashboard size={20} />, roles: ['admin'] },
-        { name: 'Rapports', path: '/reports', icon: <BarChart3 size={20} />, roles: ['admin'] },
-        { name: 'Gestion', path: '/dashboard', icon: <Settings size={20} />, roles: ['admin'] },
+        { name: 'POS (Vente)', path: '/pos', icon: <ShoppingBag size={20} />, permission: PERMISSIONS.CREATE_ORDERS },
+        { name: 'Cuisine (KDS)', path: '/kitchen', icon: <ChefHat size={20} />, permission: PERMISSIONS.VIEW_KITCHEN_ORDERS },
+        { name: 'Caisse (Overwatch)', path: '/cashier', icon: <LayoutDashboard size={20} />, permission: PERMISSIONS.MANAGE_OWN_SESSION },
+        { name: 'Rapports', path: '/reports', icon: <BarChart3 size={20} />, permission: PERMISSIONS.VIEW_GLOBAL_REPORTS },
+        { name: 'Gestion', path: '/dashboard', icon: <Settings size={20} />, permission: PERMISSIONS.MANAGE_SETTINGS },
     ];
 
-    const filteredItems = menuItems.filter(item => item.roles.includes(user?.role));
+    const filteredItems = menuItems.filter(item => hasPermission(item.permission));
 
     return (
-        <div className="h-screen w-64 bg-dark-950 border-r border-dark-800 flex flex-col font-sans">
+        <div className="h-screen w-64 bg-clair-cream dark:bg-dark-950 border-r border-clair-border dark:border-dark-800 flex flex-col font-sans transition-colors duration-300">
             {/* Logo */}
-            <div className="h-20 flex items-center px-6 gap-3 border-b border-dark-800 bg-dark-900/50">
+            <div className="h-20 flex items-center px-6 gap-3 border-b border-clair-border dark:border-dark-800 bg-clair-card dark:bg-dark-900/50 transition-colors duration-300">
                 <div className="bg-orange-500 p-2 rounded-lg">
                     <UtensilsCrossed className="text-white" size={24} />
                 </div>
-                <span className="text-xl font-black uppercase tracking-widest text-orange-400">Restro</span>
+                <span className="text-xl font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">Restro</span>
             </div>
 
             {/* User Profile */}
             <div className="p-6">
-                <div className="bg-dark-900/50 rounded-2xl p-4 border border-dark-800 flex items-center gap-3">
-                    <div className="bg-emerald-800 p-2 rounded-full text-emerald-400">
+                <div className="bg-clair-card dark:bg-dark-900/50 rounded-2xl p-4 border border-clair-border dark:border-dark-800 flex items-center gap-3 transition-colors duration-300">
+                    <div className="bg-emerald-100 dark:bg-emerald-800 p-2 rounded-full text-emerald-600 dark:text-emerald-400">
                         <UserCircle size={24} />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-xs font-black text-white uppercase truncate">{user?.username || 'Utilisateur'}</p>
-                        <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-tighter">{user?.role}</p>
+                        <p className="text-xs font-black text-clair-dark dark:text-white uppercase truncate">{user?.username || 'Utilisateur'}</p>
+                        <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-tighter">{user?.role}</p>
                     </div>
                 </div>
             </div>
@@ -96,8 +97,8 @@ const Sidebar = () => {
                         className={({ isActive }) => `
                             flex items-center gap-3 px-4 py-3.5 rounded-xl font-bold text-sm uppercase tracking-tight transition-all relative
                             ${isActive
-                                ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/20'
-                                : 'text-emerald-400 hover:bg-emerald-900/50 hover:text-emerald-200'}
+                                ? 'bg-orange-500 dark:bg-orange-600 text-white shadow-lg shadow-orange-500/20'
+                                : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 hover:text-emerald-800 dark:hover:text-emerald-200'}
                         `}
                     >
                         {item.icon}
@@ -112,11 +113,14 @@ const Sidebar = () => {
                 ))}
             </nav>
 
-            {/* Logout */}
-            <div className="p-4 border-t border-dark-800 bg-emerald-900/10">
+            {/* Footer Actions */}
+            <div className="p-4 border-t border-clair-border dark:border-dark-800 bg-clair-card dark:bg-emerald-900/10 flex flex-col gap-3 transition-colors duration-300">
+                <div className="flex justify-center mb-2">
+                    <ThemeToggle />
+                </div>
                 <button
                     onClick={logout}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm uppercase tracking-tight text-red-900 hover:text-red-400 hover:bg-red-950/20 transition-all"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm uppercase tracking-tight text-red-600 dark:text-red-900 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all"
                 >
                     <LogOut size={20} />
                     <span>Déconnexion</span>

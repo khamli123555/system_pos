@@ -7,10 +7,9 @@ import POS from './pages/POS';
 import KitchenView from './pages/KitchenView';
 import CashierDashboard from './pages/CashierDashboard';
 import PrivateRoute from './components/PrivateRoute';
-
 import Sidebar from './components/Sidebar';
-
 import { Toaster } from 'react-hot-toast';
+import { PERMISSIONS } from './config/roles';
 
 function App() {
   return (
@@ -27,31 +26,37 @@ function App() {
           <div className="flex-1 h-screen overflow-y-auto">
             <Routes>
               <Route path="/login" element={<Login />} />
+
               <Route path="/dashboard" element={
-                <PrivateRoute role="admin">
+                <PrivateRoute requiredPermission={PERMISSIONS.MANAGE_SETTINGS}>
                   <Dashboard />
                 </PrivateRoute>
               } />
+
               <Route path="/reports" element={
-                <PrivateRoute role="admin">
+                <PrivateRoute requiredPermission={PERMISSIONS.VIEW_GLOBAL_REPORTS}>
                   <Reports />
                 </PrivateRoute>
               } />
+
               <Route path="/pos" element={
-                <PrivateRoute role={['admin', 'waiter']}>
+                <PrivateRoute requiredPermission={PERMISSIONS.CREATE_ORDERS}>
                   <POS />
                 </PrivateRoute>
               } />
+
               <Route path="/kitchen" element={
-                <PrivateRoute role={['kitchen', 'admin', 'waiter']}>
+                <PrivateRoute requiredPermission={PERMISSIONS.VIEW_KITCHEN_ORDERS}>
                   <KitchenView />
                 </PrivateRoute>
               } />
+
               <Route path="/cashier" element={
-                <PrivateRoute role="admin">
+                <PrivateRoute requiredPermission={PERMISSIONS.MANAGE_OWN_SESSION}>
                   <CashierDashboard />
                 </PrivateRoute>
               } />
+
               <Route path="/" element={<Navigate to="/pos" />} />
             </Routes>
           </div>

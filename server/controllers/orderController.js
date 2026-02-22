@@ -3,8 +3,12 @@ const { Order, OrderItem, Product, Payment, Category } = require('../models');
 exports.createOrder = async (req, res) => {
     try {
         // items: [{ product_id, quantity, notes }]
-        const { items, customer_name, table_number, order_type, notes, payment_method } = req.body;
-        const userId = req.user ? req.user.id : null;
+        const { items, customer_name, table_number, order_type, notes, payment_method, assignee_id } = req.body;
+
+        let userId = req.user ? req.user.id : null;
+        if (assignee_id && req.user && (req.user.role === 'cashier' || req.user.role === 'admin')) {
+            userId = assignee_id;
+        }
 
         let totalAmount = 0;
         const orderItemsData = [];

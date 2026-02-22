@@ -3,7 +3,7 @@
 
 @layer base {
     body {
-        @apply bg-dark-950 text-text-main font-sans antialiased overflow-hidden selection:bg-accent-500/30 selection:text-accent-500;
+        @apply bg-clair-cream text-clair-dark dark:bg-dark-950 dark:text-text-main font-sans antialiased overflow-hidden selection:bg-clair-orange/30 selection:text-clair-orange dark:selection:bg-accent-500/30 dark:selection:text-accent-500 transition-colors duration-300;
     }
 }
 

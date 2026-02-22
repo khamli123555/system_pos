@@ -22,11 +22,13 @@ const authRoutes = require('./routes/authRoutes');
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const cashierSessionRoutes = require('./routes/cashierSessionRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/cashier-sessions', cashierSessionRoutes);
 
 app.get('/', (req, res) => {
     res.json({ message: 'Welcome to Restaurant POS API' });

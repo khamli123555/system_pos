@@ -39,9 +39,9 @@ const AdminAuthorizationModal = ({ isOpen, onClose, onSuccess }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all scale-100">
-                <div className="bg-red-600 p-4 flex justify-between items-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200 transition-colors">
+            <div className="w-full max-w-md bg-white dark:bg-dark-900 rounded-2xl shadow-2xl overflow-hidden transform transition-all scale-100 border border-clair-border dark:border-dark-800">
+                <div className="bg-red-600 p-4 flex justify-between items-center transition-colors">
                     <div className="flex items-center gap-2 text-white">
                         <Lock size={20} />
                         <h2 className="font-bold text-lg uppercase tracking-wide">Autorisation Requise</h2>
@@ -52,12 +52,12 @@ const AdminAuthorizationModal = ({ isOpen, onClose, onSuccess }) => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="p-6">
-                    <p className="text-gray-600 mb-6 text-sm text-center">
+                    <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm text-center transition-colors">
                         Cette action nécessite l'approbation d'un administrateur. Veuillez saisir vos identifiants.
                     </p>
 
                     {error && (
-                        <div className="mb-4 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl flex items-center gap-2 text-sm">
+                        <div className="mb-4 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl flex items-center gap-2 text-sm transition-colors">
                             <AlertCircle size={16} />
                             {error}
                         </div>
@@ -65,23 +65,23 @@ const AdminAuthorizationModal = ({ isOpen, onClose, onSuccess }) => {
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Nom d'utilisateur Admin</label>
+                            <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1 transition-colors">Nom d'utilisateur Admin</label>
                             <input
                                 type="text"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all font-bold text-gray-800"
+                                className="w-full bg-gray-50 dark:bg-dark-950 border border-gray-200 dark:border-dark-800 rounded-xl px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30 transition-all font-bold text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-600"
                                 placeholder="Admin"
                                 required
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Mot de passe</label>
+                            <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1 transition-colors">Mot de passe</label>
                             <input
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 transition-all font-bold text-gray-800"
+                                className="w-full bg-gray-50 dark:bg-dark-950 border border-gray-200 dark:border-dark-800 rounded-xl px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 dark:focus:ring-red-900/30 transition-all font-bold text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-600"
                                 placeholder="••••••••"
                                 required
                             />
@@ -92,7 +92,7 @@ const AdminAuthorizationModal = ({ isOpen, onClose, onSuccess }) => {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 transition-colors"
+                            className="flex-1 py-3 rounded-xl font-bold text-gray-500 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-dark-800 dark:hover:text-white transition-colors"
                         >
                             Annuler
                         </button>

@@ -4,12 +4,20 @@ export default {
         "./index.html",
         "./src/**/*.{js,jsx,ts,tsx}",
     ],
+    darkMode: 'class',
     theme: {
         extend: {
             fontFamily: {
                 sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
             },
             colors: {
+                clair: {
+                    dark: '#2E2626',
+                    orange: '#ED7C02',
+                    cream: '#FFF1D6',
+                    border: '#ebd9c3', // For lines, borders
+                    card: '#fff7eb', // slightly off-cream for components
+                },
                 primary: {
                     DEFAULT: '#10B981', // User Primary
                     50: '#ecfdf5',
