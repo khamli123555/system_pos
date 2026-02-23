@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import { Plus, Edit, Trash2, Settings, Users, Package, Grid, AlertCircle, ChefHat, TrendingUp, DollarSign, ShoppingBag } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import toast from 'react-hot-toast';
@@ -26,10 +26,10 @@ const Dashboard = () => {
     const fetchData = async () => {
         try {
             const [catRes, prodRes, orderRes, userRes] = await Promise.all([
-                axios.get('http://localhost:5000/api/menu/categories'),
-                axios.get('http://localhost:5000/api/menu/products'),
-                axios.get('http://localhost:5000/api/orders'),
-                axios.get('http://localhost:5000/api/auth/users', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+                API.get('/api/menu/categories'),
+                API.get('/api/menu/products'),
+                API.get('/api/orders'),
+                API.get('/api/auth/users', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
             ]);
             setCategories(catRes.data);
             setProducts(prodRes.data);
@@ -46,7 +46,7 @@ const Dashboard = () => {
     const deleteProduct = async (id) => {
         if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
             try {
-                await axios.delete(`http://localhost:5000/api/menu/products/${id}`);
+                await API.delete(`/api/menu/products/${id}`);
                 toast.success("Produit supprimé");
                 fetchData();
             } catch (err) {
@@ -58,7 +58,7 @@ const Dashboard = () => {
     const deleteUser = async (id) => {
         if (confirm('Supprimer cet utilisateur ?')) {
             try {
-                await axios.delete(`http://localhost:5000/api/auth/users/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+                await API.delete(`/api/auth/users/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
                 toast.success("Utilisateur supprimé");
                 fetchData();
             } catch (err) {
@@ -85,8 +85,8 @@ const Dashboard = () => {
                 headers['Content-Type'] = 'multipart/form-data';
             }
 
-            if (method === 'post') await axios.post(url, payload, { headers });
-            else await axios.put(url, payload, { headers });
+            if (method === 'post') await API.post(url, payload, { headers });
+            else await API.put(url, payload, { headers });
 
             toast.success("Enregistré avec succès !");
             setModalOpen(false);
@@ -109,7 +109,7 @@ const Dashboard = () => {
                 { name: 'image_url', label: 'Image URL (Lien)', placeholder: 'https://exemple.com/image.jpg' },
                 { name: 'image', label: 'OU Upload Image (Fichier Local)', type: 'file' }
             ],
-            onSubmit: (data) => handleSave(`http://localhost:5000/api/menu/products${product ? `/${product.id}` : ''}`, product ? 'put' : 'post', data)
+            onSubmit: (data) => handleSave(`/api/menu/products${product ? `/${product.id}` : ''}`, product ? 'put' : 'post', data)
         });
         setModalOpen(true);
     };
@@ -123,7 +123,7 @@ const Dashboard = () => {
                 { name: 'icon', label: 'Icône (Lucide Name)' },
                 { name: 'printer_location', label: 'Imprimante', type: 'select', options: [{ value: 'Kitchen', label: 'Cuisine (Standard)' }, { value: 'Grill', label: 'Grill' }] }
             ],
-            onSubmit: (data) => handleSave(`http://localhost:5000/api/menu/categories${category ? `/${category.id}` : ''}`, category ? 'put' : 'post', data)
+            onSubmit: (data) => handleSave(`/api/menu/categories${category ? `/${category.id}` : ''}`, category ? 'put' : 'post', data)
         });
         setModalOpen(true);
     };
@@ -138,7 +138,7 @@ const Dashboard = () => {
                 { name: 'role', label: 'Rôle', type: 'select', options: [{ value: 'admin', label: 'Administrateur' }, { value: 'waiter', label: 'Serveur' }, { value: 'kitchen', label: 'Cuisine' }, { value: 'cashier', label: 'Caissier' }], required: true }
             ],
             onSubmit: (data) => {
-                const url = user ? `http://localhost:5000/api/auth/users/${user.id}` : `http://localhost:5000/api/auth/register`;
+                const url = user ? `/api/auth/users/${user.id}` : `/api/auth/register`;
                 handleSave(url, user ? 'put' : 'post', data);
             }
         });

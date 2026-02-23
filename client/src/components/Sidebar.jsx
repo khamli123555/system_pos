@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import API from '../config/api';
 import toast from 'react-hot-toast';
 import {
     ShoppingBag,
@@ -32,10 +32,10 @@ const Sidebar = () => {
             try {
                 // Filter notifications by user ID if waiter
                 const endpoint = hasPermission(PERMISSIONS.MANAGE_SETTINGS)
-                    ? 'http://localhost:5000/api/orders'
-                    : `http://localhost:5000/api/orders?userId=${user.id}`;
+                    ? '/api/orders'
+                    : `/api/orders?userId=${user.id}`;
 
-                const res = await axios.get(endpoint);
+                const res = await API.get(endpoint);
                 const ready = res.data.filter(o => o.status === 'READY').length;
 
                 if (ready > readyOrdersCount) {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import { ShoppingCart, LayoutGrid, Utensils, Send, Printer, Search, Trash2, Plus, Minus, ChefHat, ShoppingBag } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
 import PaymentModal from '../components/PaymentModal';
@@ -29,7 +29,7 @@ const POS = () => {
         const fetchWaiters = async () => {
             if (user?.role === 'admin' || user?.role === 'cashier') {
                 try {
-                    const res = await axios.get('http://localhost:5000/api/auth/waiters', {
+                    const res = await API.get('/api/auth/waiters', {
                         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
                     });
                     setWaiters(res.data);
@@ -60,8 +60,8 @@ const POS = () => {
         const fetchMenu = async () => {
             try {
                 const [catRes, prodRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/menu/categories'),
-                    axios.get('http://localhost:5000/api/menu/products')
+                    API.get('/api/menu/categories'),
+                    API.get('/api/menu/products')
                 ]);
                 setCategories(catRes.data);
                 setProducts(prodRes.data);
@@ -76,7 +76,7 @@ const POS = () => {
     // Fetch Occupied Tables when modal opens
     useEffect(() => {
         if (showTableSelector) {
-            axios.get('http://localhost:5000/api/orders/tables/occupied')
+            API.get('/api/orders/tables/occupied')
                 .then(res => setOccupiedTables(res.data.map(String))) // Ensure strings
                 .catch(err => console.error(err));
         }
@@ -93,7 +93,7 @@ const POS = () => {
 
     const checkActiveOrder = async (tableNum) => {
         try {
-            const res = await axios.get(`http://localhost:5000/api/orders/table/${tableNum}/active`);
+            const res = await API.get(`/api/orders/table/${tableNum}/active`);
             // Found active order
             setPendingActiveOrder(res.data);
             setShowActiveOrderModal(true);
@@ -138,7 +138,7 @@ const POS = () => {
     useEffect(() => {
         const checkReadyOrders = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/orders');
+                const res = await API.get('/api/orders');
                 const readyOrders = res.data.filter(o => o.status === 'READY');
                 const notifiedKey = 'notified_orders';
                 const notified = JSON.parse(Number(sessionStorage.getItem(notifiedKey) || '[]'));
@@ -257,10 +257,10 @@ const POS = () => {
                 // Update existing order
                 const newItems = cart.filter(item => !item.existing);
                 if (newItems.length > 0) {
-                    await axios.post(`http://localhost:5000/api/orders/${activeOrderId}/items`, { items: newItems });
+                    await API.post(`/api/orders/${activeOrderId}/items`, { items: newItems });
                 }
 
-                await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, {
+                await API.put(`/api/orders/${activeOrderId}/status`, {
                     status: 'PAID',
                     payment_method: paymentDetails.method
                 });
@@ -275,7 +275,7 @@ const POS = () => {
                     payment_method: paymentDetails.method,
                     assignee_id: selectedWaiter || undefined
                 };
-                await axios.post('http://localhost:5000/api/orders', checkoutData);
+                await API.post('/api/orders', checkoutData);
             }
 
             setPaymentMethod(paymentDetails.method || 'cash');
@@ -317,13 +317,13 @@ const POS = () => {
         try {
             if (activeOrderId) {
                 // Add to existing
-                await axios.post(`http://localhost:5000/api/orders/${activeOrderId}/items`, {
+                await API.post(`/api/orders/${activeOrderId}/items`, {
                     items: newItems
                 });
                 toast.success('Commande mise à jour !', { duration: 3000, icon: '🔄' });
             } else {
                 // Create new
-                const res = await axios.post('http://localhost:5000/api/orders', {
+                const res = await API.post('/api/orders', {
                     items: cart,
                     table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
                     order_type: orderType,
@@ -384,10 +384,10 @@ const POS = () => {
                 // Add new items if any
                 const newItems = cart.filter(item => !item.existing);
                 if (newItems.length > 0) {
-                    await axios.post(`http://localhost:5000/api/orders/${activeOrderId}/items`, { items: newItems });
+                    await API.post(`/api/orders/${activeOrderId}/items`, { items: newItems });
                 }
 
-                await axios.put(`http://localhost:5000/api/orders/${activeOrderId}/status`, { status: 'READY_FOR_PAYMENT' });
+                await API.put(`/api/orders/${activeOrderId}/status`, { status: 'READY_FOR_PAYMENT' });
                 toast.success('Demande envoyée à la caisse !', { duration: 4000, icon: '💰' });
             }
 
@@ -426,7 +426,7 @@ const POS = () => {
         if (!window.confirm("Êtes-vous sûr de vouloir libérer cette table ? La commande sera annulée.")) return;
 
         try {
-            await axios.put(`http://localhost:5000/api/orders/${pendingActiveOrder.id}/cancel`);
+            await API.put(`/api/orders/${pendingActiveOrder.id}/cancel`);
             toast.success(`Table ${tableNumber} libérée (Commande annulée)`);
 
             setOccupiedTables(prev => prev.filter(t => t !== tableNumber));

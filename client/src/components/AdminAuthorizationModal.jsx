@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import { X, Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -17,7 +17,7 @@ const AdminAuthorizationModal = ({ isOpen, onClose, onSuccess }) => {
         setError('');
 
         try {
-            const res = await axios.post('http://localhost:5000/api/auth/verify-admin', {
+            const res = await API.post('/api/auth/verify-admin', {
                 username,
                 password
             });

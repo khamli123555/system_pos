@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import { BarChart, DollarSign, Calendar, TrendingUp, ArrowUpRight, ArrowDownRight, Download, ShoppingBag, Package, Receipt } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -15,7 +15,7 @@ const Reports = () => {
 
     const fetchOrders = async () => { // Renamed from fetchPayments
         try {
-            const res = await axios.get('http://localhost:5000/api/orders');
+            const res = await API.get('/api/orders');
             setOrders(Array.isArray(res.data) ? res.data : []); // Store all orders safely
         } catch (err) {
             console.error(err);

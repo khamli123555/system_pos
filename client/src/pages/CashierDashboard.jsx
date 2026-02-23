@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import {
     LayoutDashboard, DollarSign, Clock, CreditCard, Power,
     Search, Table as TableIcon, CheckCircle2, RotateCcw,
@@ -31,7 +31,7 @@ const CashierDashboard = () => {
 
     const fetchSession = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/cashier-sessions/current');
+            const res = await API.get('/api/cashier-sessions/current');
             setSession(res.data.session);
         } catch (err) {
             setSession(null);
@@ -43,7 +43,7 @@ const CashierDashboard = () => {
     const handleOpenSession = async (e) => {
         e.preventDefault();
         try {
-            const res = await axios.post('http://localhost:5000/api/cashier-sessions/open', {
+            const res = await API.post('/api/cashier-sessions/open', {
                 startingCash: parseFloat(startingCash) || 0
             });
             setSession(res.data.session);
@@ -62,7 +62,7 @@ const CashierDashboard = () => {
         if (actual === null) return;
 
         try {
-            await axios.post('http://localhost:5000/api/cashier-sessions/close', {
+            await API.post('/api/cashier-sessions/close', {
                 actualClosingCash: parseFloat(actual) || 0
             });
             setSession(null);
@@ -81,7 +81,7 @@ const CashierDashboard = () => {
         }
         try {
             // In a real app, you might only fetch today's orders
-            const res = await axios.get('http://localhost:5000/api/orders');
+            const res = await API.get('/api/orders');
             setOrders(res.data);
 
             // Notifications for new payment requests
@@ -139,7 +139,7 @@ const CashierDashboard = () => {
     // Actions
     const handlePayOrder = async (order, method, amountGiven) => {
         try {
-            await axios.post(`http://localhost:5000/api/payments`, {
+            await API.post(`/api/payments`, {
                 order_id: order.id,
                 method: method,
                 amount: order.total_amount
@@ -165,7 +165,7 @@ const CashierDashboard = () => {
         try {
             // Assuming you have an endpoint for refunds, or just an update status endpoint.
             // Using existing order status endpoint for simplicity 
-            await axios.put(`http://localhost:5000/api/orders/${order.id}/status`, {
+            await API.put(`/api/orders/${order.id}/status`, {
                 status: 'REFUNDED'
             });
 

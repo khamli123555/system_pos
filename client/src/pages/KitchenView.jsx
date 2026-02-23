@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import { ChefHat, Clock, CheckCircle, AlertCircle, Flame, Timer, Check, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../contexts/AuthContext';
@@ -16,10 +16,10 @@ const KitchenView = () => {
         try {
             // If user is a waiter, filter by their ID so they only see their orders
             const endpoint = user?.role === 'waiter'
-                ? `http://localhost:5000/api/orders?userId=${user.id}`
-                : 'http://localhost:5000/api/orders';
+                ? `/api/orders?userId=${user.id}`
+                : '/api/orders';
 
-            const res = await axios.get(endpoint);
+            const res = await API.get(endpoint);
 
             const activeOrders = res.data.filter(order => ['SENT_TO_KITCHEN', 'PREPARING', 'READY'].includes(order.status));
             setOrders(activeOrders);
@@ -41,7 +41,7 @@ const KitchenView = () => {
 
     const updateStatus = async (orderId, newStatus) => {
         try {
-            await axios.put(`http://localhost:5000/api/orders/${orderId}/status`, { status: newStatus });
+            await API.put(`/api/orders/${orderId}/status`, { status: newStatus });
             toast.success(`Commande #${orderId} : ${newStatus === 'PREPARING' ? 'En préparation' : newStatus === 'READY' ? 'Prête !' : 'Servie !'}`);
             fetchOrders();
         } catch (err) {

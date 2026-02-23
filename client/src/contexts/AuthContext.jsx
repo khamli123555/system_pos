@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../config/api';
 import { ROLE_PERMISSIONS } from '../config/roles';
 
 export const AuthContext = createContext();
@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }) => {
 
     // Configure axios defaults
     if (token) {
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        API.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     }
 
     useEffect(() => {
@@ -38,14 +38,14 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (username, password) => {
         try {
-            const res = await axios.post('http://localhost:5000/api/auth/login', { username, password });
+            const res = await API.post('/api/auth/login', { username, password });
             const { token, user } = res.data;
 
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify(user));
             setToken(token);
             setUser(user);
-            axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+            API.defaults.headers.common['Authorization'] = `Bearer ${token}`;
             return user;
         } catch (error) {
             console.error("Login failed", error);
@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('user');
         setToken(null);
         setUser(null);
-        delete axios.defaults.headers.common['Authorization'];
+        delete API.defaults.headers.common['Authorization'];
     };
 
     const hasPermission = (permission) => {
