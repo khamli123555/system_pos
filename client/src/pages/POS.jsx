@@ -47,6 +47,7 @@ const POS = () => {
     const [pendingActiveOrder, setPendingActiveOrder] = useState(null);
     const [showTableSelector, setShowTableSelector] = useState(false);
     const [occupiedTables, setOccupiedTables] = useState([]);
+    const [showCartMobile, setShowCartMobile] = useState(false);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [autoPrint, setAutoPrint] = useState(false);
@@ -442,22 +443,22 @@ const POS = () => {
     return (
         <div className="flex h-screen overflow-hidden bg-dark-950 font-sans text-gray-100">
             {/* Left Sidebar: Categories & Products */}
-            <div className="flex w-3/4 flex-col border-r border-clair-border dark:border-dark-800 transition-colors duration-300">
+            <div className="flex w-full lg:w-3/4 flex-col border-r border-clair-border dark:border-dark-800 transition-colors duration-300">
                 {/* Header Section */}
-                <div className="flex h-20 items-center justify-between bg-clair-card/90 dark:bg-dark-900/80 backdrop-blur-md px-6 shadow-lg border-b border-clair-border dark:border-dark-800 z-10 transition-colors duration-300">
+                <div className="flex h-auto lg:h-20 flex-wrap lg:flex-nowrap items-center justify-between bg-clair-card/90 dark:bg-dark-900/80 backdrop-blur-md px-4 lg:px-6 py-2 lg:py-0 shadow-lg border-b border-clair-border dark:border-dark-800 z-10 transition-colors duration-300 gap-2">
                     <div className="flex items-center gap-3">
                         <h1 className="text-xl font-black uppercase tracking-widest text-orange-500 dark:text-accent-500">
-                            POS <span className="text-emerald-600 dark:text-emerald-500">System</span>
+                            POS <span className="hidden md:inline text-emerald-600 dark:text-emerald-500">System</span>
                         </h1>
                     </div>
 
-                    <div className="flex flex-1 max-w-lg mx-8 gap-4">
+                    <div className="hidden md:flex flex-1 max-w-lg mx-8 gap-4">
                         <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-500" size={18} />
                             <input
                                 type="text"
-                                placeholder="Rechercher (Code, Nom)..."
-                                className="w-full bg-white dark:bg-dark-900/50 border border-clair-border dark:border-dark-800 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 dark:focus:ring-accent-500/50 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-clair-dark dark:text-white font-bold transition-all"
+                                placeholder="Rechercher (Code)..."
+                                className="w-full bg-white dark:bg-dark-900/50 border border-clair-border dark:border-dark-800 rounded-xl py-2 pl-10 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/50 dark:focus:ring-accent-500/50 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-clair-dark dark:text-white font-bold transition-all"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -467,18 +468,18 @@ const POS = () => {
                     {/* Order Settings */}
                     <div className="flex items-center gap-3">
                         {/* Order Type Toggle */}
-                        <div className="flex bg-emerald-50 dark:bg-emerald-950 rounded-xl p-1 border border-emerald-100 dark:border-dark-800 transition-colors">
+                        <div className="flex bg-emerald-50 dark:bg-emerald-950 rounded-xl p-1 border border-emerald-100 dark:border-dark-800 transition-colors overflow-hidden">
                             <button
                                 onClick={() => { setOrderType('dine-in'); setTableNumber(''); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'dine-in' ? 'bg-emerald-500 dark:bg-emerald-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
+                                className={`flex items-center justify-center gap-1 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-[10px] md:text-xs font-bold uppercase transition-all ${orderType === 'dine-in' ? 'bg-emerald-500 dark:bg-emerald-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
                             >
-                                <Utensils size={14} /> Sur Place
+                                <Utensils size={14} /> <span className="hidden sm:inline">Sur Place</span>
                             </button>
                             <button
                                 onClick={() => { setOrderType('takeaway'); setTableNumber('Emporter'); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase transition-all ${orderType === 'takeaway' ? 'bg-orange-500 dark:bg-accent-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
+                                className={`flex items-center justify-center gap-1 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-[10px] md:text-xs font-bold uppercase transition-all ${orderType === 'takeaway' ? 'bg-orange-500 dark:bg-accent-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
                             >
-                                <ShoppingBag size={14} /> Emporter
+                                <ShoppingBag size={14} /> <span className="hidden sm:inline">Emporter</span>
                             </button>
                         </div>
 
@@ -515,64 +516,80 @@ const POS = () => {
                 </div>
 
                 {/* Categories Bar */}
-                <div className="flex min-h-[76px] items-center space-x-3 bg-clair-card dark:bg-dark-900 px-6 py-3 overflow-x-auto no-scrollbar border-b border-clair-border dark:border-dark-800 transition-colors duration-300">
-                    <button
-                        onClick={() => setSelectedCategory(null)}
-                        className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${!selectedCategory ? 'bg-orange-500 dark:bg-accent-600 border-orange-400 dark:border-accent-500 text-white shadow-lg shadow-orange-500/20' : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-dark-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'}`}
-                    >
-                        <LayoutGrid size={16} />
-                        <span className="text-[10px] uppercase tracking-wider">Tout</span>
-                    </button>
-                    {categories.map(cat => (
-                        <button
-                            key={cat.id}
-                            onClick={() => setSelectedCategory(cat.id)}
-                            className={`flex whitespace-nowrap items-center space-x-2 rounded-lg px-4 py-2 font-bold transition-all transform active:scale-95 border ${selectedCategory === cat.id ? 'bg-orange-500 dark:bg-accent-600 border-orange-400 dark:border-accent-500 text-white shadow-lg shadow-orange-500/20' : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-100 dark:border-dark-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'}`}
-                        >
-                            <span className="text-[10px] uppercase tracking-wider">{cat.name}</span>
-                        </button>
-                    ))}
-                </div>
-
-                {/* Product Grid */}
-                <div className="flex-1 overflow-y-auto p-6 no-scrollbar bg-clair-cream dark:bg-dark-950 transition-colors duration-300">
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5">
-                        {filteredProducts.map(product => (
-                            <div
-                                key={product.id}
-                                onClick={() => addToCart(product)}
-                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-emerald-900/10 border border-clair-border dark:border-dark-800 p-3 transition-all hover:bg-orange-50 dark:hover:bg-emerald-800/20 hover:border-orange-300 dark:hover:border-accent-500/50 active:scale-95 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 dark:hover:shadow-accent-900/10"
+                <div className="flex-1 overflow-hidden flex flex-col bg-clair-cream dark:bg-dark-950 transition-colors duration-300">
+                    <div className="p-4 md:p-6 pb-2 border-b border-clair-border dark:border-dark-800 bg-gray-50/50 dark:bg-dark-900/30 overflow-x-auto no-scrollbar transition-colors">
+                        <div className="flex gap-2 pb-2 min-w-max">
+                            <button
+                                onClick={() => setSelectedCategory(null)}
+                                className={`px-4 py-2 rounded-xl text-xs font-black transition-all transform active:scale-95 flex items-center gap-2 uppercase tracking-widest ${selectedCategory === null
+                                    ? 'bg-orange-500 dark:bg-emerald-600 text-white shadow-lg shadow-orange-500/30 dark:shadow-emerald-900/30'
+                                    : 'bg-white dark:bg-dark-800 text-gray-500 dark:text-gray-400 hover:bg-orange-50 dark:hover:bg-dark-700 hover:text-orange-600 border border-clair-border dark:border-dark-700'
+                                    }`}
                             >
-                                <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-clair-card dark:bg-dark-900/50 relative">
-                                    {product.image_url ? (
-                                        <img
-                                            src={product.image_url}
-                                            alt={product.name}
-                                            loading="lazy"
-                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <Utensils className="text-emerald-200 dark:text-emerald-800" size={32} />
+                                <LayoutGrid size={16} /> Tout
+                            </button>
+                            {categories.map(cat => (
+                                <button
+                                    key={cat.id}
+                                    onClick={() => setSelectedCategory(cat.id)}
+                                    className={`px-4 py-2 rounded-xl text-xs font-black transition-all transform active:scale-95 uppercase tracking-widest whitespace-nowrap ${selectedCategory === cat.id
+                                        ? 'bg-orange-500 dark:bg-emerald-600 text-white shadow-lg shadow-orange-500/30 dark:shadow-emerald-900/30'
+                                        : 'bg-white dark:bg-dark-800 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-dark-700 border border-emerald-100 dark:border-dark-700'
+                                        }`}
+                                >
+                                    {cat.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-4 md:p-6 no-scrollbar relative w-full">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5">
+                            {filteredProducts.map(product => (
+                                <div
+                                    key={product.id}
+                                    onClick={() => addToCart(product)}
+                                    className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-emerald-900/10 border border-clair-border dark:border-dark-800 p-3 transition-all hover:bg-orange-50 dark:hover:bg-emerald-800/20 hover:border-orange-300 dark:hover:border-accent-500/50 active:scale-95 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 dark:hover:shadow-accent-900/10"
+                                >
+                                    <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-clair-card dark:bg-dark-900/50 relative">
+                                        {product.image_url ? (
+                                            <img
+                                                src={product.image_url}
+                                                alt={product.name}
+                                                loading="lazy"
+                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center">
+                                                <Utensils className="text-emerald-200 dark:text-emerald-800" size={32} />
+                                            </div>
+                                        )}
+                                        <div className="absolute top-2 right-2 bg-white/90 dark:bg-dark-950/80 backdrop-blur-sm px-2 py-1 rounded-lg border border-clair-border dark:border-dark-800 shadow-sm">
+                                            <span className="text-xs font-black text-orange-600 dark:text-accent-400">{parseFloat(product.price).toFixed(0)}</span>
                                         </div>
-                                    )}
-                                    <div className="absolute top-2 right-2 bg-white/90 dark:bg-dark-950/80 backdrop-blur-sm px-2 py-1 rounded-lg border border-clair-border dark:border-dark-800 shadow-sm">
-                                        <span className="text-xs font-black text-orange-600 dark:text-accent-400">{parseFloat(product.price).toFixed(0)}</span>
+                                    </div>
+                                    <div className="mt-auto px-1">
+                                        <h3 className="text-sm font-bold text-clair-dark dark:text-gray-200 line-clamp-1 group-hover:text-orange-600 dark:group-hover:text-white uppercase tracking-tight mb-1 transition-colors">{product.name}</h3>
                                     </div>
                                 </div>
-                                <div className="mt-auto px-1">
-                                    <h3 className="text-sm font-bold text-clair-dark dark:text-gray-200 line-clamp-1 group-hover:text-orange-600 dark:group-hover:text-white uppercase tracking-tight mb-1 transition-colors">{product.name}</h3>
-                                </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>
 
+            {/* Cart Backdrop for Mobile */}
+            {showCartMobile && (
+                <div
+                    className="fixed inset-0 bg-black/60 z-30 lg:hidden backdrop-blur-sm"
+                    onClick={() => setShowCartMobile(false)}
+                />
+            )}
+
             {/* Right Sidebar: Cart */}
-            <div className="flex w-1/4 flex-col bg-clair-card dark:bg-dark-900 border-l border-clair-border dark:border-emerald-900 shadow-2xl z-20 transition-colors duration-300">
-                <div className="flex h-20 items-center justify-between border-b border-clair-border dark:border-dark-800 px-6 bg-emerald-50 dark:bg-emerald-950/20 transition-colors">
-                    <div className="flex items-center gap-3">
+            <div className={`fixed lg:static top-0 right-0 h-full w-[85%] sm:w-96 lg:w-1/4 flex flex-col bg-clair-card dark:bg-dark-900 border-l border-clair-border dark:border-emerald-900 shadow-2xl z-40 transition-transform duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+                <div className="flex h-20 items-center justify-between border-b border-clair-border dark:border-dark-800 px-4 lg:px-6 bg-emerald-50 dark:bg-emerald-950/20 transition-colors shrink-0">
+                    <div className="flex items-center gap-2 lg:gap-3">
                         <div className="bg-emerald-100 dark:bg-emerald-500/10 p-2 rounded-lg text-emerald-600 dark:text-emerald-500">
                             <ShoppingCart size={20} />
                         </div>
@@ -654,7 +671,7 @@ const POS = () => {
                         </div>
                         <div className="flex justify-between items-end border-t border-dashed border-clair-border dark:border-dark-800 pt-3">
                             <span className="text-sm font-black text-clair-dark dark:text-white uppercase tracking-widest">Total</span>
-                            <span className="text-3xl font-black text-orange-600 dark:text-accent-500 leading-none">{total.toFixed(0)} <span className="text-sm text-gray-500 dark:text-gray-400 font-bold">MAD</span></span>
+                            <span className="text-2xl md:text-3xl font-black text-orange-600 dark:text-accent-500 leading-none">{total.toFixed(0)} <span className="text-xs md:text-sm text-gray-500 dark:text-gray-400 font-bold">MAD</span></span>
                         </div>
                     </div>
 
@@ -771,6 +788,21 @@ const POS = () => {
                 cancelText="Annuler"
                 isDanger={true}
             />
+
+            {/* Mobile Cart Toggle Button */}
+            <button
+                onClick={() => setShowCartMobile(!showCartMobile)}
+                className="lg:hidden fixed bottom-6 right-6 z-40 bg-orange-500 dark:bg-emerald-600 text-white p-4 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-transform active:scale-90"
+            >
+                <div className="relative">
+                    <ShoppingCart size={24} />
+                    {cart.length > 0 && (
+                        <span className="absolute -top-3 -right-3 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border-2 border-orange-500 dark:border-emerald-600">
+                            {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                        </span>
+                    )}
+                </div>
+            </button>
         </div>
     );
 };
