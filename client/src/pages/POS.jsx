@@ -637,9 +637,9 @@ const POS = () => {
                                     </div>
                                     {!item.existing && (
                                         <div className="flex items-center gap-2 bg-clair-cream dark:bg-dark-950 rounded-lg p-1 border border-clair-border dark:border-dark-800 ml-2">
-                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-1 text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded transition-all"><Minus size={12} /></button>
-                                            <span className="text-xs font-black min-w-[20px] text-center text-clair-dark dark:text-white">{item.quantity}</span>
-                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-1 text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded transition-all"><Plus size={12} /></button>
+                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-2 md:p-1 text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded transition-all"><Minus size={16} /></button>
+                                            <span className="text-sm font-black min-w-[20px] text-center text-clair-dark dark:text-white">{item.quantity}</span>
+                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-2 md:p-1 text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded transition-all"><Plus size={16} /></button>
                                         </div>
                                     )}
                                     {item.existing && (
@@ -792,7 +792,7 @@ const POS = () => {
             {/* Mobile Cart Toggle Button */}
             <button
                 onClick={() => setShowCartMobile(!showCartMobile)}
-                className="lg:hidden fixed bottom-6 right-6 z-50 bg-orange-500 dark:bg-emerald-600 text-white p-4 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-transform active:scale-90"
+                className="lg:hidden fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50 bg-orange-500 dark:bg-emerald-600 text-white p-4 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-transform active:scale-90"
             >
                 <div className="relative">
                     <ShoppingCart size={24} />
