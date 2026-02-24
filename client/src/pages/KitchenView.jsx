@@ -63,8 +63,8 @@ const KitchenView = () => {
     return (
         <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-6 font-sans overflow-hidden transition-colors duration-300">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8 bg-white dark:bg-dark-900 px-6 py-4 rounded-3xl border border-clair-border dark:border-dark-800 shadow-xl transition-colors">
-                <div className="flex items-center gap-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 bg-white dark:bg-dark-900 px-4 md:px-6 py-4 rounded-3xl border border-clair-border dark:border-dark-800 shadow-xl transition-colors gap-4">
+                <div className="flex items-center gap-3 md:gap-4 w-full md:w-auto">
                     <div className="bg-clair-card dark:bg-dark-900/50 p-3 rounded-2xl border border-clair-border dark:border-dark-800 transition-colors">
                         {getStationIcon()}
                     </div>
@@ -77,12 +77,12 @@ const KitchenView = () => {
                     </div>
                 </div>
 
-                <div className="flex bg-clair-cream dark:bg-dark-950 p-1.5 rounded-2xl border border-clair-border dark:border-dark-800 transition-colors">
+                <div className="flex w-full md:w-auto bg-clair-cream dark:bg-dark-950 p-1.5 rounded-2xl border border-clair-border dark:border-dark-800 transition-colors">
                     {['Kitchen', 'Grill'].map((s) => (
                         <button
                             key={s}
                             onClick={() => setStation(s)}
-                            className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${station === s
+                            className={`flex-1 md:flex-none px-4 md:px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${station === s
                                 ? s === 'Grill' ? 'bg-orange-500 dark:bg-orange-600 text-white shadow-lg shadow-orange-500/20' : 'bg-orange-500 dark:bg-emerald-600 text-white shadow-lg shadow-orange-500/20 dark:shadow-emerald-900/20'
                                 : 'text-gray-500 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                                 }`}

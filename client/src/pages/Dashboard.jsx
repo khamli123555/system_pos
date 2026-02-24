@@ -176,18 +176,18 @@ const Dashboard = () => {
     return (
         <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-8 font-sans overflow-x-hidden transition-colors duration-300">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
-                <div>
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between mb-8">
+                <div className="mb-4 lg:mb-0">
                     <h1 className="text-3xl font-black uppercase tracking-tight text-clair-dark dark:text-white mb-1">Dashboard</h1>
                     <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Bon retour, Admin 👋</p>
                 </div>
 
-                <div className="flex bg-white dark:bg-dark-900 border border-clair-border dark:border-dark-800 p-1 rounded-xl shadow-sm dark:shadow-none transition-colors">
+                <div className="flex bg-white dark:bg-dark-900 border border-clair-border dark:border-dark-800 p-1 rounded-xl shadow-sm dark:shadow-none transition-colors w-full lg:w-auto overflow-x-auto no-scrollbar">
                     {['products', 'categories', 'users'].map((tab) => (
                         <button
                             key={tab}
                             onClick={() => setActiveTab(tab)}
-                            className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${activeTab === tab
+                            className={`flex-1 min-w-max px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${activeTab === tab
                                 ? 'bg-emerald-500 dark:bg-emerald-600 text-white shadow-md dark:shadow-lg'
                                 : 'text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
                                 }`}
@@ -283,32 +283,34 @@ const Dashboard = () => {
                     </div>
 
                     <div className="bg-white dark:bg-dark-900 border border-clair-border dark:border-dark-800 rounded-3xl overflow-hidden shadow-sm dark:shadow-none transition-colors">
-                        <table className="w-full text-left">
-                            <thead>
-                                <tr className="bg-clair-card dark:bg-white/5 text-gray-600 dark:text-gray-400 text-xs font-bold uppercase tracking-wider transition-colors">
-                                    <th className="px-6 py-4">Nom</th>
-                                    <th className="px-6 py-4">Printer</th>
-                                    <th className="px-6 py-4 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-clair-border dark:divide-white/5 transition-colors">
-                                {categories.map(cat => (
-                                    <tr key={cat.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                                        <td className="px-6 py-4 font-bold text-clair-dark dark:text-gray-200">{cat.name}</td>
-                                        <td className="px-6 py-4">
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase inline-flex items-center gap-1.5 ${cat.printer_location === 'Grill' ? 'bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'}`}>
-                                                <ChefHat size={12} /> {cat.printer_location || 'Standard'}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <div className="flex justify-end gap-2 text-gray-500 dark:text-gray-400">
-                                                <button onClick={() => openCategoryModal(cat)} className="hover:text-clair-dark dark:hover:text-white transition-colors"><Edit size={16} /></button>
-                                            </div>
-                                        </td>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left min-w-[500px]">
+                                <thead>
+                                    <tr className="bg-clair-card dark:bg-white/5 text-gray-600 dark:text-gray-400 text-xs font-bold uppercase tracking-wider transition-colors">
+                                        <th className="px-6 py-4">Nom</th>
+                                        <th className="px-6 py-4">Printer</th>
+                                        <th className="px-6 py-4 text-right">Actions</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-clair-border dark:divide-white/5 transition-colors">
+                                    {categories.map(cat => (
+                                        <tr key={cat.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                                            <td className="px-6 py-4 font-bold text-clair-dark dark:text-gray-200">{cat.name}</td>
+                                            <td className="px-6 py-4">
+                                                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase inline-flex items-center gap-1.5 ${cat.printer_location === 'Grill' ? 'bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'}`}>
+                                                    <ChefHat size={12} /> {cat.printer_location || 'Standard'}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end gap-2 text-gray-500 dark:text-gray-400">
+                                                    <button onClick={() => openCategoryModal(cat)} className="hover:text-clair-dark dark:hover:text-white transition-colors"><Edit size={16} /></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             )}
@@ -323,37 +325,39 @@ const Dashboard = () => {
                     </div>
 
                     <div className="bg-white dark:bg-dark-900 border border-clair-border dark:border-dark-800 rounded-3xl overflow-hidden shadow-sm dark:shadow-none transition-colors">
-                        <table className="w-full text-left">
-                            <thead>
-                                <tr className="bg-clair-card dark:bg-white/5 text-gray-600 dark:text-gray-400 text-xs font-bold uppercase tracking-wider transition-colors">
-                                    <th className="px-6 py-4">Nom d'utilisateur</th>
-                                    <th className="px-6 py-4">Rôle</th>
-                                    <th className="px-6 py-4">Date de Création</th>
-                                    <th className="px-6 py-4 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-clair-border dark:divide-white/5 transition-colors">
-                                {users.map(user => (
-                                    <tr key={user.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                                        <td className="px-6 py-4 font-bold text-clair-dark dark:text-gray-200">{user.username}</td>
-                                        <td className="px-6 py-4">
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase inline-flex items-center gap-1.5 ${user.role === 'admin' ? 'bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400' : 'bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400'}`}>
-                                                <Users size={12} /> {user.role}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
-                                            {new Date(user.createdAt).toLocaleDateString()}
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <div className="flex justify-end gap-2 text-gray-500 dark:text-gray-400">
-                                                <button onClick={() => openUserModal(user)} className="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg hover:text-clair-dark dark:hover:text-white transition-colors"><Edit size={16} /></button>
-                                                <button onClick={() => deleteUser(user.id)} className="p-2 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg hover:text-red-600 dark:hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
-                                            </div>
-                                        </td>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left min-w-[600px]">
+                                <thead>
+                                    <tr className="bg-clair-card dark:bg-white/5 text-gray-600 dark:text-gray-400 text-xs font-bold uppercase tracking-wider transition-colors">
+                                        <th className="px-6 py-4">Nom d'utilisateur</th>
+                                        <th className="px-6 py-4">Rôle</th>
+                                        <th className="px-6 py-4">Date de Création</th>
+                                        <th className="px-6 py-4 text-right">Actions</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-clair-border dark:divide-white/5 transition-colors">
+                                    {users.map(user => (
+                                        <tr key={user.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                                            <td className="px-6 py-4 font-bold text-clair-dark dark:text-gray-200">{user.username}</td>
+                                            <td className="px-6 py-4">
+                                                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase inline-flex items-center gap-1.5 ${user.role === 'admin' ? 'bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400' : 'bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400'}`}>
+                                                    <Users size={12} /> {user.role}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
+                                                {new Date(user.createdAt).toLocaleDateString()}
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end gap-2 text-gray-500 dark:text-gray-400">
+                                                    <button onClick={() => openUserModal(user)} className="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg hover:text-clair-dark dark:hover:text-white transition-colors"><Edit size={16} /></button>
+                                                    <button onClick={() => deleteUser(user.id)} className="p-2 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg hover:text-red-600 dark:hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             )}

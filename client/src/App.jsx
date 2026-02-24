@@ -23,7 +23,7 @@ function App() {
             },
           }} />
           <Sidebar />
-          <div className="flex-1 h-screen overflow-y-auto">
+          <div className="flex-1 h-screen overflow-y-auto w-full pb-20 lg:pb-0">
             <Routes>
               <Route path="/login" element={<Login />} />
 

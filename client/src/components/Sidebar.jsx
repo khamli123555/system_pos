@@ -10,7 +10,9 @@ import {
     Settings,
     LogOut,
     UtensilsCrossed,
-    UserCircle
+    UserCircle,
+    Menu,
+    X
 } from 'lucide-react';
 import { AuthContext } from '../contexts/AuthContext';
 import { ThemeToggle } from './ThemeToggle';
@@ -23,6 +25,7 @@ const Sidebar = () => {
     if (location.pathname === '/login') return null;
 
     const [readyOrdersCount, setReadyOrdersCount] = useState(0);
+    const [isOpen, setIsOpen] = useState(false);
 
     /* Polling for ready orders notification */
     useEffect(() => {
@@ -98,69 +101,87 @@ const Sidebar = () => {
     const filteredItems = menuItems.filter(item => hasPermission(item.permission));
 
     return (
-        <div className="h-screen w-20 lg:w-64 shrink-0 bg-clair-cream dark:bg-dark-950 border-r border-clair-border dark:border-dark-800 flex flex-col font-sans transition-all duration-300 z-50">
-            {/* Logo */}
-            <div className="h-20 flex items-center justify-center lg:justify-start lg:px-6 gap-3 border-b border-clair-border dark:border-dark-800 bg-clair-card dark:bg-dark-900/50 transition-colors duration-300">
-                <div className="bg-orange-500 p-2 rounded-lg">
-                    <UtensilsCrossed className="text-white" size={24} />
-                </div>
-                <span className="hidden lg:inline text-xl font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">Restro</span>
-            </div>
+        <>
+            {/* Mobile Toggle Button */}
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="lg:hidden fixed bottom-6 left-6 z-50 bg-emerald-600 dark:bg-emerald-700 text-white p-4 rounded-full shadow-[0_4px_20px_rgba(5,150,105,0.4)] transition-transform active:scale-90"
+            >
+                {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
 
-            {/* User Profile */}
-            <div className="p-2 lg:p-6 mb-2">
-                <div className="bg-clair-card dark:bg-dark-900/50 rounded-2xl p-2 lg:p-4 border border-clair-border dark:border-dark-800 flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-3 transition-colors duration-300">
-                    <div className="bg-emerald-100 dark:bg-emerald-800 p-2 rounded-full text-emerald-600 dark:text-emerald-400">
-                        <UserCircle size={24} />
+            {/* Backdrop for Mobile */}
+            {isOpen && (
+                <div
+                    className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm"
+                    onClick={() => setIsOpen(false)}
+                />
+            )}
+
+            <div className={`fixed lg:static inset-y-0 left-0 h-screen w-64 shrink-0 bg-clair-cream dark:bg-dark-950 border-r border-clair-border dark:border-dark-800 flex flex-col font-sans transition-transform duration-300 z-50 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+                {/* Logo */}
+                <div className="h-20 flex items-center justify-center lg:justify-start lg:px-6 gap-3 border-b border-clair-border dark:border-dark-800 bg-clair-card dark:bg-dark-900/50 transition-colors duration-300">
+                    <div className="bg-orange-500 p-2 rounded-lg">
+                        <UtensilsCrossed className="text-white" size={24} />
                     </div>
-                    <div className="hidden lg:block min-w-0">
-                        <p className="text-xs font-black text-clair-dark dark:text-white uppercase truncate">{user?.username || 'Utilisateur'}</p>
-                        <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-tighter">{user?.role}</p>
+                    <span className="inline text-xl font-black uppercase tracking-widest text-orange-600 dark:text-orange-400">Restro</span>
+                </div>
+
+                {/* User Profile */}
+                <div className="p-2 lg:p-6 mb-2">
+                    <div className="bg-clair-card dark:bg-dark-900/50 rounded-2xl p-2 lg:p-4 border border-clair-border dark:border-dark-800 flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-3 transition-colors duration-300">
+                        <div className="bg-emerald-100 dark:bg-emerald-800 p-2 rounded-full text-emerald-600 dark:text-emerald-400">
+                            <UserCircle size={24} />
+                        </div>
+                        <div className="block min-w-0">
+                            <p className="text-xs font-black text-clair-dark dark:text-white uppercase truncate">{user?.username || 'Utilisateur'}</p>
+                            <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-tighter">{user?.role}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Navigation */}
-            <nav className="flex-1 px-2 lg:px-4 space-y-2 overflow-y-auto no-scrollbar">
-                {filteredItems.map((item) => (
-                    <NavLink
-                        key={item.path}
-                        to={item.path}
-                        className={({ isActive }) => `
+                {/* Navigation */}
+                <nav className="flex-1 px-2 lg:px-4 space-y-2 overflow-y-auto no-scrollbar">
+                    {filteredItems.map((item) => (
+                        <NavLink
+                            key={item.path}
+                            to={item.path}
+                            className={({ isActive }) => `
                             flex items-center justify-center lg:justify-start gap-3 px-2 lg:px-4 py-3.5 rounded-xl font-bold text-sm uppercase tracking-tight transition-all relative
                             ${isActive
-                                ? 'bg-orange-500 dark:bg-orange-600 text-white shadow-lg shadow-orange-500/20'
-                                : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 hover:text-emerald-800 dark:hover:text-emerald-200'}
+                                    ? 'bg-orange-500 dark:bg-orange-600 text-white shadow-lg shadow-orange-500/20'
+                                    : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 hover:text-emerald-800 dark:hover:text-emerald-200'}
                         `}
-                        title={item.name}
-                    >
-                        {item.icon}
-                        <span className="hidden lg:inline">{item.name}</span>
-                        {/* Notification Badge for Kitchen */}
-                        {item.path === '/kitchen' && readyOrdersCount > 0 && (
-                            <span className="absolute right-1 top-1 lg:right-3 lg:top-1/2 lg:-translate-y-1/2 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full animate-pulse shadow-md">
-                                {readyOrdersCount}
-                            </span>
-                        )}
-                    </NavLink>
-                ))}
-            </nav>
+                            title={item.name}
+                        >
+                            {item.icon}
+                            <span className="inline">{item.name}</span>
+                            {/* Notification Badge for Kitchen */}
+                            {item.path === '/kitchen' && readyOrdersCount > 0 && (
+                                <span className="absolute right-1 top-1 lg:right-3 lg:top-1/2 lg:-translate-y-1/2 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full animate-pulse shadow-md">
+                                    {readyOrdersCount}
+                                </span>
+                            )}
+                        </NavLink>
+                    ))}
+                </nav>
 
-            {/* Footer Actions */}
-            <div className="p-2 lg:p-4 border-t border-clair-border dark:border-dark-800 bg-clair-card dark:bg-emerald-900/10 flex flex-col gap-3 transition-colors duration-300">
-                <div className="flex justify-center mb-2">
-                    <ThemeToggle />
+                {/* Footer Actions */}
+                <div className="p-2 lg:p-4 border-t border-clair-border dark:border-dark-800 bg-clair-card dark:bg-emerald-900/10 flex flex-col gap-3 transition-colors duration-300">
+                    <div className="flex justify-center mb-2">
+                        <ThemeToggle />
+                    </div>
+                    <button
+                        onClick={logout}
+                        title="Déconnexion"
+                        className="w-full flex items-center justify-center lg:justify-start gap-3 px-2 lg:px-4 py-3 rounded-xl font-bold text-sm uppercase tracking-tight text-red-600 dark:text-red-900 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all"
+                    >
+                        <LogOut size={20} />
+                        <span className="inline">Déconnexion</span>
+                    </button>
                 </div>
-                <button
-                    onClick={logout}
-                    title="Déconnexion"
-                    className="w-full flex items-center justify-center lg:justify-start gap-3 px-2 lg:px-4 py-3 rounded-xl font-bold text-sm uppercase tracking-tight text-red-600 dark:text-red-900 hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-all"
-                >
-                    <LogOut size={20} />
-                    <span className="hidden lg:inline">Déconnexion</span>
-                </button>
             </div>
-        </div>
+        </>
     );
 };
 

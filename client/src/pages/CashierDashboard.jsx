@@ -257,16 +257,16 @@ const CashierDashboard = () => {
                     </div>
 
                     {session && (
-                        <div className="flex-1 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
-                            <div className="flex gap-4 lg:justify-end min-w-max">
+                        <div className="w-full lg:flex-1 mt-4 lg:mt-0 pb-2 lg:pb-0">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:flex gap-2 lg:gap-4 lg:justify-end w-full">
                                 {renderStatCard('Durée', sessionDuration, <Clock size={12} className="text-blue-500" />)}
                                 {renderStatCard('Fond Caisse', `${parseFloat(session.startingCash || 0).toFixed(2)} MAD`, <Banknote size={12} className="text-gray-400" />)}
                                 {renderStatCard('Espèces', `${parseFloat(session.cashSales || 0).toFixed(2)} MAD`, <Banknote size={12} className="text-emerald-500" />)}
                                 {renderStatCard('Carte', `${parseFloat(session.cardSales || 0).toFixed(2)} MAD`, <CreditCard size={12} className="text-indigo-500" />)}
-                                {renderStatCard('Remboursements', `${parseFloat(session.refundedAmount || 0).toFixed(2)} MAD`, <RotateCcw size={12} className="text-red-500" />)}
-                                {renderStatCard('Recette Totale', `${parseFloat(session.totalSales || 0).toFixed(2)} MAD`, <DollarSign size={14} className="text-orange-500" />, true)}
+                                {renderStatCard('Rembours.', `${parseFloat(session.refundedAmount || 0).toFixed(2)} MAD`, <RotateCcw size={12} className="text-red-500" />)}
+                                {renderStatCard('Recette Tot.', `${parseFloat(session.totalSales || 0).toFixed(2)} MAD`, <DollarSign size={14} className="text-orange-500" />, true)}
 
-                                <div className="flex items-center gap-2 ml-4">
+                                <div className="col-span-2 md:col-span-3 lg:col-span-1 flex items-center justify-end gap-2 mt-4 lg:ml-4 lg:mt-0">
                                     <button
                                         onClick={() => { fetchOrders(); fetchSession(); }}
                                         className="p-3 bg-gray-100 hover:bg-gray-200 dark:bg-dark-800 dark:hover:bg-dark-700 text-gray-600 dark:text-gray-300 rounded-xl transition-colors"
@@ -286,184 +286,186 @@ const CashierDashboard = () => {
                 </div>
             </div>
 
-            {loadingSession ? (
-                <div className="flex-1 flex justify-center items-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 dark:border-emerald-500"></div>
-                </div>
-            ) : !session ? (
-                // === OPEN SESSION SCREEN ===
-                <div className="flex-1 flex items-center justify-center p-6">
-                    <div className="max-w-md w-full bg-white dark:bg-dark-900 rounded-3xl p-8 border border-clair-border dark:border-dark-800 shadow-2xl transition-colors">
-                        <div className="flex justify-center mb-6">
-                            <div className="bg-emerald-100 dark:bg-emerald-900/50 p-5 rounded-full text-emerald-600 dark:text-emerald-400">
-                                <DollarSign size={40} />
+            {
+                loadingSession ? (
+                    <div className="flex-1 flex justify-center items-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 dark:border-emerald-500"></div>
+                    </div>
+                ) : !session ? (
+                    // === OPEN SESSION SCREEN ===
+                    <div className="flex-1 flex items-center justify-center p-6">
+                        <div className="max-w-md w-full bg-white dark:bg-dark-900 rounded-3xl p-8 border border-clair-border dark:border-dark-800 shadow-2xl transition-colors">
+                            <div className="flex justify-center mb-6">
+                                <div className="bg-emerald-100 dark:bg-emerald-900/50 p-5 rounded-full text-emerald-600 dark:text-emerald-400">
+                                    <DollarSign size={40} />
+                                </div>
                             </div>
-                        </div>
-                        <h2 className="text-center text-2xl font-black text-clair-dark dark:text-white uppercase tracking-tight mb-2">Ouvrir la Caisse</h2>
-                        <p className="text-center text-gray-500 dark:text-gray-400 text-sm mb-8">
-                            Veuillez ouvrir votre session de caisse pour commencer à encaisser les commandes.
-                        </p>
+                            <h2 className="text-center text-2xl font-black text-clair-dark dark:text-white uppercase tracking-tight mb-2">Ouvrir la Caisse</h2>
+                            <p className="text-center text-gray-500 dark:text-gray-400 text-sm mb-8">
+                                Veuillez ouvrir votre session de caisse pour commencer à encaisser les commandes.
+                            </p>
 
-                        <form onSubmit={handleOpenSession} className="space-y-6">
-                            <div>
-                                <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2 transition-colors">Fonds de Caisse de Départ (MAD)</label>
-                                <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">MAD</span>
+                            <form onSubmit={handleOpenSession} className="space-y-6">
+                                <div>
+                                    <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2 transition-colors">Fonds de Caisse de Départ (MAD)</label>
+                                    <div className="relative">
+                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">MAD</span>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                            value={startingCash}
+                                            onChange={(e) => setStartingCash(e.target.value)}
+                                            className="w-full bg-gray-50 dark:bg-dark-950 border border-gray-200 dark:border-dark-800 rounded-xl pl-14 pr-4 py-4 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition-all font-black text-lg text-gray-800 dark:text-white"
+                                            placeholder="0.00"
+                                        />
+                                    </div>
+                                </div>
+                                <button
+                                    type="submit"
+                                    className="w-full bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white py-4 rounded-xl font-black uppercase tracking-widest shadow-lg shadow-emerald-500/30 transition-all transform active:scale-95 flex items-center justify-center gap-2"
+                                >
+                                    <Power size={18} /> Ouvrir la Session
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                ) : (
+                    // === MAIN DASHBOARD ===
+                    <div className="flex-1 flex flex-col overflow-hidden">
+                        {/* Header/Tabs */}
+                        <div className="bg-white dark:bg-dark-900 border-b border-clair-border dark:border-dark-800 px-6 pt-4 flex flex-col sm:flex-row justify-between items-end gap-4 shadow-sm z-0">
+                            <div className="flex space-x-6">
+                                <button
+                                    onClick={() => setActiveTab('pending')}
+                                    className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'pending' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                                >
+                                    En Attente
+                                    {pendingCount > 0 && <span className="ml-2 bg-red-500 text-white text-[9px] px-2 py-0.5 rounded-full">{pendingCount}</span>}
+                                    {activeTab === 'pending' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('paid')}
+                                    className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'paid' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                                >
+                                    Payées
+                                    {activeTab === 'paid' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('refunded')}
+                                    className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'refunded' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                                >
+                                    Remboursées
+                                    {activeTab === 'refunded' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
+                                </button>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row gap-3 mb-3 w-full sm:w-auto items-center">
+                                <div className="relative w-full sm:w-auto group">
+                                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={16} />
                                     <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        required
-                                        value={startingCash}
-                                        onChange={(e) => setStartingCash(e.target.value)}
-                                        className="w-full bg-gray-50 dark:bg-dark-950 border border-gray-200 dark:border-dark-800 rounded-xl pl-14 pr-4 py-4 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 transition-all font-black text-lg text-gray-800 dark:text-white"
-                                        placeholder="0.00"
+                                        type="date"
+                                        value={filterDate}
+                                        onChange={(e) => setFilterDate(e.target.value)}
+                                        className="w-full sm:w-44 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-8 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors text-gray-700 dark:text-gray-300 font-bold cursor-pointer"
+                                    />
+                                    {filterDate && (
+                                        <button
+                                            onClick={() => setFilterDate('')}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 bg-gray-50 dark:bg-dark-950 pl-1"
+                                        >
+                                            <X size={14} />
+                                        </button>
+                                    )}
+                                </div>
+                                <div className="relative w-full sm:w-auto">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                                    <input
+                                        type="text"
+                                        placeholder="Recherche (ID, Table)..."
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        className="w-full sm:w-64 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors dark:text-white"
                                     />
                                 </div>
                             </div>
-                            <button
-                                type="submit"
-                                className="w-full bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white py-4 rounded-xl font-black uppercase tracking-widest shadow-lg shadow-emerald-500/30 transition-all transform active:scale-95 flex items-center justify-center gap-2"
-                            >
-                                <Power size={18} /> Ouvrir la Session
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            ) : (
-                // === MAIN DASHBOARD ===
-                <div className="flex-1 flex flex-col overflow-hidden">
-                    {/* Header/Tabs */}
-                    <div className="bg-white dark:bg-dark-900 border-b border-clair-border dark:border-dark-800 px-6 pt-4 flex flex-col sm:flex-row justify-between items-end gap-4 shadow-sm z-0">
-                        <div className="flex space-x-6">
-                            <button
-                                onClick={() => setActiveTab('pending')}
-                                className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'pending' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
-                            >
-                                En Attente
-                                {pendingCount > 0 && <span className="ml-2 bg-red-500 text-white text-[9px] px-2 py-0.5 rounded-full">{pendingCount}</span>}
-                                {activeTab === 'pending' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('paid')}
-                                className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'paid' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
-                            >
-                                Payées
-                                {activeTab === 'paid' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('refunded')}
-                                className={`pb-3 text-xs md:text-sm font-black uppercase tracking-widest transition-colors relative ${activeTab === 'refunded' ? 'text-orange-600 dark:text-emerald-400' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
-                            >
-                                Remboursées
-                                {activeTab === 'refunded' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-600 dark:bg-emerald-400 rounded-t-full"></div>}
-                            </button>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-3 mb-3 w-full sm:w-auto items-center">
-                            <div className="relative w-full sm:w-auto group">
-                                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" size={16} />
-                                <input
-                                    type="date"
-                                    value={filterDate}
-                                    onChange={(e) => setFilterDate(e.target.value)}
-                                    className="w-full sm:w-44 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-8 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors text-gray-700 dark:text-gray-300 font-bold cursor-pointer"
-                                />
-                                {filterDate && (
-                                    <button
-                                        onClick={() => setFilterDate('')}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 bg-gray-50 dark:bg-dark-950 pl-1"
-                                    >
-                                        <X size={14} />
-                                    </button>
-                                )}
-                            </div>
-                            <div className="relative w-full sm:w-auto">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                                <input
-                                    type="text"
-                                    placeholder="Recherche (ID, Table)..."
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full sm:w-64 bg-gray-50 dark:bg-dark-950 border border-clair-border dark:border-dark-800 rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-orange-500 dark:focus:border-emerald-500 transition-colors dark:text-white"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Content Area */}
-                    <div className="flex-1 overflow-y-auto p-6 bg-gray-50/50 dark:bg-dark-950">
-                        {loading && orders.length === 0 ? (
-                            <div className="flex justify-center items-center h-64">
-                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 dark:border-emerald-500"></div>
-                            </div>
-                        ) : filteredOrders.length === 0 ? (
-                            <div className="h-64 flex flex-col items-center justify-center text-gray-300 dark:text-gray-600 gap-4 uppercase font-black tracking-widest">
-                                <Receipt size={64} className="opacity-50" />
-                                <p>Aucune Commande</p>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                                {filteredOrders.map(order => (
-                                    <div
-                                        key={order.id}
-                                        onClick={() => {
-                                            setSelectedOrder(order);
-                                            setShowOrderModal(true);
-                                        }}
-                                        className={`bg-white dark:bg-dark-900 border rounded-2xl flex flex-col shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 ${order.status === 'READY_FOR_PAYMENT'
-                                            ? 'border-red-500 shadow-red-500/10 hover:shadow-red-500/30'
-                                            : (order.status === 'PAID' || order.status === 'paid')
-                                                ? 'border-emerald-200 dark:border-emerald-900/50'
-                                                : order.status === 'REFUNDED'
-                                                    ? 'border-red-200 dark:border-red-900/50 opacity-70'
-                                                    : 'border-clair-border dark:border-dark-800'
-                                            }`}
-                                    >
-                                        <div className="p-4 flex items-center justify-between border-b border-gray-100 dark:border-dark-800 bg-gray-50/50 dark:bg-dark-950/30 rounded-t-2xl">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tighter">#{order.id}</span>
-                                            </div>
-                                            <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse shadow-md' :
-                                                (order.status === 'PAID' || order.status === 'paid') ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
-                                                    order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
-                                                        'bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400'
-                                                }`}>
-                                                {order.status === 'READY_FOR_PAYMENT' ? 'Urgent' : order.status}
-                                            </div>
-                                        </div>
-
-                                        <div className="p-4 flex-1 flex flex-col justify-between">
-                                            <div className="flex justify-between items-start mb-4">
-                                                <div>
-                                                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Table / Type</p>
-                                                    <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mt-1 uppercase tracking-wider">{order.table_number || 'Emporter'}</p>
+                        {/* Content Area */}
+                        <div className="flex-1 overflow-y-auto p-6 bg-gray-50/50 dark:bg-dark-950">
+                            {loading && orders.length === 0 ? (
+                                <div className="flex justify-center items-center h-64">
+                                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 dark:border-emerald-500"></div>
+                                </div>
+                            ) : filteredOrders.length === 0 ? (
+                                <div className="h-64 flex flex-col items-center justify-center text-gray-300 dark:text-gray-600 gap-4 uppercase font-black tracking-widest">
+                                    <Receipt size={64} className="opacity-50" />
+                                    <p>Aucune Commande</p>
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                    {filteredOrders.map(order => (
+                                        <div
+                                            key={order.id}
+                                            onClick={() => {
+                                                setSelectedOrder(order);
+                                                setShowOrderModal(true);
+                                            }}
+                                            className={`bg-white dark:bg-dark-900 border rounded-2xl flex flex-col shadow-sm hover:shadow-lg transition-all cursor-pointer group hover:-translate-y-1 ${order.status === 'READY_FOR_PAYMENT'
+                                                ? 'border-red-500 shadow-red-500/10 hover:shadow-red-500/30'
+                                                : (order.status === 'PAID' || order.status === 'paid')
+                                                    ? 'border-emerald-200 dark:border-emerald-900/50'
+                                                    : order.status === 'REFUNDED'
+                                                        ? 'border-red-200 dark:border-red-900/50 opacity-70'
+                                                        : 'border-clair-border dark:border-dark-800'
+                                                }`}
+                                        >
+                                            <div className="p-4 flex items-center justify-between border-b border-gray-100 dark:border-dark-800 bg-gray-50/50 dark:bg-dark-950/30 rounded-t-2xl">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tighter">#{order.id}</span>
                                                 </div>
-                                                <div className="text-right">
-                                                    <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Heure</p>
-                                                    <p className="text-xs font-bold text-gray-600 dark:text-gray-400 mt-1 flex items-center gap-1 justify-end">
-                                                        <Clock size={10} />
-                                                        {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                    </p>
+                                                <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse shadow-md' :
+                                                    (order.status === 'PAID' || order.status === 'paid') ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
+                                                        order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
+                                                            'bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400'
+                                                    }`}>
+                                                    {order.status === 'READY_FOR_PAYMENT' ? 'Urgent' : order.status}
                                                 </div>
                                             </div>
 
-                                            <div className="border-t border-dashed border-gray-200 dark:border-dark-800 pt-4 flex justify-between items-end">
-                                                <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">
-                                                    {order.OrderItems?.length || 0} Articles
+                                            <div className="p-4 flex-1 flex flex-col justify-between">
+                                                <div className="flex justify-between items-start mb-4">
+                                                    <div>
+                                                        <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Table / Type</p>
+                                                        <p className="text-sm font-bold text-gray-800 dark:text-gray-200 mt-1 uppercase tracking-wider">{order.table_number || 'Emporter'}</p>
+                                                    </div>
+                                                    <div className="text-right">
+                                                        <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Heure</p>
+                                                        <p className="text-xs font-bold text-gray-600 dark:text-gray-400 mt-1 flex items-center gap-1 justify-end">
+                                                            <Clock size={10} />
+                                                            {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                                <div className="text-2xl font-black text-orange-600 dark:text-emerald-500">
-                                                    {parseFloat(order.total_amount).toFixed(2)} <span className="text-[10px] text-gray-400">MAD</span>
+
+                                                <div className="border-t border-dashed border-gray-200 dark:border-dark-800 pt-4 flex justify-between items-end">
+                                                    <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">
+                                                        {order.OrderItems?.length || 0} Articles
+                                                    </div>
+                                                    <div className="text-2xl font-black text-orange-600 dark:text-emerald-500">
+                                                        {parseFloat(order.total_amount).toFixed(2)} <span className="text-[10px] text-gray-400">MAD</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
-                </div>
-            )}
+                )
+            }
 
             {/* Modals */}
             <OrderDetailsModal
@@ -479,26 +481,28 @@ const CashierDashboard = () => {
                 }}
             />
 
-            {selectedOrder && (
-                <ReceiptModal
-                    isOpen={showReceipt}
-                    onClose={() => {
-                        setShowReceipt(false);
-                        setAutoPrint(false);
-                        // don't clear selectedOrder here if we want to stay open, but usually close receipt clears it
-                    }}
-                    cart={selectedOrder.OrderItems?.map(item => ({
-                        name: item.Product?.name || 'Item',
-                        price: item.price_at_time,
-                        quantity: item.quantity
-                    })) || []}
-                    tableNumber={selectedOrder.table_number}
-                    autoPrint={autoPrint}
-                    paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
-                />
-            )}
+            {
+                selectedOrder && (
+                    <ReceiptModal
+                        isOpen={showReceipt}
+                        onClose={() => {
+                            setShowReceipt(false);
+                            setAutoPrint(false);
+                            // don't clear selectedOrder here if we want to stay open, but usually close receipt clears it
+                        }}
+                        cart={selectedOrder.OrderItems?.map(item => ({
+                            name: item.Product?.name || 'Item',
+                            price: item.price_at_time,
+                            quantity: item.quantity
+                        })) || []}
+                        tableNumber={selectedOrder.table_number}
+                        autoPrint={autoPrint}
+                        paymentMethod={paymentMethod === 'cash' ? 'Espèces' : 'Carte'}
+                    />
+                )
+            }
 
-        </div>
+        </div >
     );
 };
 

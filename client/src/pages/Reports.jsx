@@ -100,42 +100,42 @@ const Reports = () => {
 
     return (
         <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-8 font-sans transition-colors duration-300">
-            <div className="flex items-center justify-between mb-10 bg-white dark:bg-dark-900/30 p-5 rounded-2xl border border-clair-border dark:border-dark-800 backdrop-blur-md shadow-sm dark:shadow-2xl transition-colors">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 bg-white dark:bg-dark-900/30 p-5 rounded-2xl border border-clair-border dark:border-dark-800 backdrop-blur-md shadow-sm dark:shadow-2xl transition-colors">
                 <div className="flex items-center gap-4">
                     <div className="bg-orange-100 dark:bg-emerald-800 p-3 rounded-xl uppercase">
                         <BarChart className="text-orange-500 dark:text-orange-400" />
                     </div>
                     <div>
                         <h1 className="text-2xl font-black uppercase tracking-widest text-orange-600 dark:text-emerald-400">Rapports de Vente</h1>
-                        <p className="text-xs text-orange-400 dark:text-emerald-500 font-bold uppercase tracking-tighter italic">Analyse des revenus journaliers</p>
+                        <p className="text-xs text-orange-400 dark:text-emerald-500 font-bold uppercase tracking-tighter italic">Analyse journalière</p>
                     </div>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-4 md:mt-0">
                     <button
                         onClick={exportToPDF}
-                        className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold transition-all shadow-md active:scale-95"
+                        className="flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white px-4 py-3 sm:py-2 rounded-xl font-bold transition-all shadow-md active:scale-95"
                     >
-                        <Download size={18} /> Exporter PDF
+                        <Download size={18} /> <span className="sm:hidden">PDF</span><span className="hidden sm:inline">Exporter PDF</span>
                     </button>
-                    <div className="flex items-center gap-3 bg-clair-card dark:bg-emerald-900/60 p-2 rounded-xl border border-clair-border dark:border-dark-800 transition-colors">
-                        <div className="flex items-center gap-2 bg-white dark:bg-dark-900/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-clair-card dark:bg-emerald-900/60 p-2 rounded-xl border border-clair-border dark:border-dark-800 transition-colors w-full sm:w-auto">
+                        <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-dark-900/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors flex-1">
                             <span className="text-[10px] font-bold text-orange-500 dark:text-emerald-500 uppercase">Du</span>
                             <input
                                 type="date"
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
-                                className="bg-transparent text-xs font-bold uppercase text-clair-dark dark:text-white outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
+                                className="bg-transparent text-xs font-bold uppercase text-clair-dark dark:text-white outline-none cursor-pointer w-full text-right sm:text-left [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
                             />
                         </div>
-                        <span className="text-orange-500 dark:text-emerald-500 font-bold">-</span>
-                        <div className="flex items-center gap-2 bg-white dark:bg-emerald-950/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors">
+                        <span className="hidden sm:inline text-orange-500 dark:text-emerald-500 font-bold">-</span>
+                        <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-emerald-950/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors flex-1">
                             <span className="text-[10px] font-bold text-orange-500 dark:text-emerald-500 uppercase">Au</span>
                             <input
                                 type="date"
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
-                                className="bg-transparent text-xs font-bold uppercase text-clair-dark dark:text-white outline-none cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
+                                className="bg-transparent text-xs font-bold uppercase text-clair-dark dark:text-white outline-none cursor-pointer w-full text-right sm:text-left [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
                             />
                         </div>
                     </div>
@@ -184,7 +184,7 @@ const Reports = () => {
                     <h2 className="text-lg font-black uppercase tracking-widest text-clair-dark dark:text-white">Transactions Récentes</h2>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="w-full text-left min-w-[700px]">
                         <thead>
                             <tr className="bg-clair-card dark:bg-emerald-900/40 text-orange-600 dark:text-emerald-500 text-[10px] font-black uppercase tracking-widest border-b border-clair-border dark:border-dark-800 transition-colors">
                                 <th className="px-8 py-5">ID Commande</th>

@@ -445,19 +445,19 @@ const POS = () => {
             {/* Left Sidebar: Categories & Products */}
             <div className="flex w-full lg:w-3/4 flex-col border-r border-clair-border dark:border-dark-800 transition-colors duration-300">
                 {/* Header Section */}
-                <div className="flex h-auto lg:h-20 flex-wrap lg:flex-nowrap items-center justify-between bg-clair-card/90 dark:bg-dark-900/80 backdrop-blur-md px-4 lg:px-6 py-2 lg:py-0 shadow-lg border-b border-clair-border dark:border-dark-800 z-10 transition-colors duration-300 gap-2">
-                    <div className="flex items-center gap-3">
+                <div className="flex h-auto lg:h-20 flex-col md:flex-row items-center justify-between bg-clair-card/90 dark:bg-dark-900/80 backdrop-blur-md px-4 lg:px-6 py-4 lg:py-0 shadow-lg border-b border-clair-border dark:border-dark-800 z-10 transition-colors duration-300 gap-4">
+                    <div className="flex items-center justify-between w-full md:w-auto gap-3">
                         <h1 className="text-xl font-black uppercase tracking-widest text-orange-500 dark:text-accent-500">
-                            POS <span className="hidden md:inline text-emerald-600 dark:text-emerald-500">System</span>
+                            POS <span className="inline text-emerald-600 dark:text-emerald-500">System</span>
                         </h1>
                     </div>
 
-                    <div className="hidden md:flex flex-1 max-w-lg mx-8 gap-4">
+                    <div className="flex w-full md:flex-1 max-w-lg mx-0 md:mx-8 gap-4 order-3 md:order-none">
                         <div className="relative flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-500" size={18} />
                             <input
                                 type="text"
-                                placeholder="Rechercher (Code)..."
+                                placeholder="Rechercher..."
                                 className="w-full bg-white dark:bg-dark-900/50 border border-clair-border dark:border-dark-800 rounded-xl py-2 pl-10 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/50 dark:focus:ring-accent-500/50 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-clair-dark dark:text-white font-bold transition-all"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -466,7 +466,7 @@ const POS = () => {
                     </div>
 
                     {/* Order Settings */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex w-full md:w-auto items-center flex-wrap gap-3 justify-center">
                         {/* Order Type Toggle */}
                         <div className="flex bg-emerald-50 dark:bg-emerald-950 rounded-xl p-1 border border-emerald-100 dark:border-dark-800 transition-colors overflow-hidden">
                             <button
@@ -543,8 +543,8 @@ const POS = () => {
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 md:p-6 no-scrollbar relative w-full">
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5">
+                    <div className="flex-1 overflow-y-auto p-2 md:p-6 no-scrollbar relative w-full mb-20 lg:mb-0">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-3 md:gap-5">
                             {filteredProducts.map(product => (
                                 <div
                                     key={product.id}
@@ -792,7 +792,7 @@ const POS = () => {
             {/* Mobile Cart Toggle Button */}
             <button
                 onClick={() => setShowCartMobile(!showCartMobile)}
-                className="lg:hidden fixed bottom-6 right-6 z-40 bg-orange-500 dark:bg-emerald-600 text-white p-4 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-transform active:scale-90"
+                className="lg:hidden fixed bottom-6 right-6 z-50 bg-orange-500 dark:bg-emerald-600 text-white p-4 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-transform active:scale-90"
             >
                 <div className="relative">
                     <ShoppingCart size={24} />
