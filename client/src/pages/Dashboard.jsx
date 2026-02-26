@@ -89,7 +89,7 @@ const Dashboard = () => {
                         payload.append(key, value);
                     }
                 });
-                // Let Axios handle the Content-Type with boundary automatically for FormData
+                headers['Content-Type'] = 'multipart/form-data';
             }
 
             if (method === 'post') await API.post(url, payload, { headers });
