@@ -15,6 +15,13 @@ const Dashboard = () => {
     const [activeTab, setActiveTab] = useState('products');
     const [loading, setLoading] = useState(true);
 
+    const getImageUrl = (url) => {
+        if (!url) return '';
+        if (url.startsWith('http')) return url;
+        const baseUrl = 'https://systempos-production-bacf.up.railway.app';
+        return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+    };
+
     const [modalOpen, setModalOpen] = useState(false);
     const [modalConfig, setModalConfig] = useState({ title: '', fields: [], onSubmit: () => { } });
     const [initialData, setInitialData] = useState({});
@@ -82,7 +89,7 @@ const Dashboard = () => {
                         payload.append(key, value);
                     }
                 });
-                headers['Content-Type'] = 'multipart/form-data';
+                // Let Axios handle the Content-Type with boundary automatically for FormData
             }
 
             if (method === 'post') await API.post(url, payload, { headers });
@@ -252,7 +259,7 @@ const Dashboard = () => {
                             <div key={product.id} className="bg-white dark:bg-dark-900/50 border border-clair-border dark:border-dark-800 rounded-2xl p-4 flex gap-4 hover:border-emerald-500/50 dark:hover:border-emerald-500/30 transition-all group shadow-sm dark:shadow-none">
                                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-clair-cream dark:bg-dark-950 flex-shrink-0 border border-clair-border dark:border-dark-800 transition-colors">
                                     {product.image_url ? (
-                                        <img src={product.image_url} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                                        <img src={getImageUrl(product.image_url)} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-700">
                                             <Package size={24} />

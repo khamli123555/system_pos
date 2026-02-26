@@ -25,6 +25,13 @@ const POS = () => {
     const [waiters, setWaiters] = useState([]);
     const [selectedWaiter, setSelectedWaiter] = useState('');
 
+    const getImageUrl = (url) => {
+        if (!url) return '';
+        if (url.startsWith('http')) return url;
+        const baseUrl = 'https://systempos-production-bacf.up.railway.app';
+        return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+    };
+
     useEffect(() => {
         const fetchWaiters = async () => {
             if (user?.role === 'admin' || user?.role === 'cashier') {
@@ -554,7 +561,7 @@ const POS = () => {
                                     <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-clair-card dark:bg-dark-900/50 relative">
                                         {product.image_url ? (
                                             <img
-                                                src={product.image_url}
+                                                src={getImageUrl(product.image_url)}
                                                 alt={product.name}
                                                 loading="lazy"
                                                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
