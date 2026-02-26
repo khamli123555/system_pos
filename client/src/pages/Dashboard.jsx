@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import API from '../config/api';
+import API, { API_BASE_URL } from '../config/api';
 import { Plus, Edit, Trash2, Settings, Users, Package, Grid, AlertCircle, ChefHat, TrendingUp, DollarSign, ShoppingBag } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import toast from 'react-hot-toast';
@@ -18,8 +18,7 @@ const Dashboard = () => {
     const getImageUrl = (url) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        const baseUrl = 'https://systempos-production-bacf.up.railway.app';
-        return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+        return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 
     const [modalOpen, setModalOpen] = useState(false);
