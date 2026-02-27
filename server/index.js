@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors());
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use('/uploads', express.static('uploads')); // Serve uploaded files
 app.use(morgan('dev'));
 app.use(express.json());
