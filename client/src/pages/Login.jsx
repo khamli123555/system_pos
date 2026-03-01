@@ -13,13 +13,6 @@ const Login = () => {
 
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
-    const { restaurant_id } = useParams();
-
-    useEffect(() => {
-        if (!restaurant_id) {
-            navigate('/');
-        }
-    }, [restaurant_id, navigate]);
 
     // Auto-fill suggested credentials
     useEffect(() => {
@@ -42,7 +35,7 @@ const Login = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const user = await login(username, password, restaurant_id);
+            const user = await login(username, password);
             toast.success(`Bienvenue, ${username} !`);
 
             // Redirect based on role

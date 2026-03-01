@@ -36,9 +36,9 @@ export const AuthProvider = ({ children }) => {
         fetchUser();
     }, [token]);
 
-    const login = async (username, password, restaurant_id) => {
+    const login = async (username, password) => {
         try {
-            const res = await API.post('/api/auth/login', { username, password, restaurant_id });
+            const res = await API.post('/api/auth/login', { username, password });
             const { token, user } = res.data;
 
             localStorage.setItem('token', token);
