@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import API from '../config/api';
+import API, { API_BASE_URL } from '../config/api';
 import { ShoppingCart, LayoutGrid, Utensils, Send, Printer, Search, Trash2, Plus, Minus, ChefHat, ShoppingBag } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
 import PaymentModal from '../components/PaymentModal';
@@ -28,8 +28,7 @@ const POS = () => {
     const getImageUrl = (url) => {
         if (!url) return '';
         if (url.startsWith('http')) return url;
-        const baseUrl = 'https://systempos-production-bacf.up.railway.app';
-        return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+        return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
     };
 
     useEffect(() => {

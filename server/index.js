@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 5000;
 
 // Middleware
 app.use(cors());
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use('/uploads', express.static('uploads')); // Serve uploaded files
 app.use(morgan('dev'));
 app.use(express.json());
@@ -23,12 +23,14 @@ const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const cashierSessionRoutes = require('./routes/cashierSessionRoutes');
+const restaurantRoutes = require('./routes/restaurantRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/menu', menuRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/cashier-sessions', cashierSessionRoutes);
+app.use('/api/restaurants', restaurantRoutes);
 
 app.get('/', (req, res) => {
     res.json({ message: 'Welcome to Restaurant POS API' });
