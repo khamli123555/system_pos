@@ -17,10 +17,10 @@ const Login = () => {
     // Auto-fill suggested credentials
     useEffect(() => {
         if (role === 'admin') {
-            setUsername('admin');
+            setUsername('admin1');
             setPassword('password123');
         } else if (role === 'kitchen') {
-            setUsername('kitchen');
+            setUsername('kitchen1');
             setPassword('password123');
         } else if (role === 'cashier') {
             setUsername('cashier1');
@@ -174,7 +174,7 @@ const Login = () => {
 
             {/* Footer / Copyright */}
             <div className="absolute bottom-6 text-center w-full text-gray-600 text-xs font-medium uppercase tracking-widest opacity-50">
-                &copy; 2026 POS System v2.0
+                &copy; 2026 KHAMLICHI POS System v2.0
             </div>
         </div>
     );
