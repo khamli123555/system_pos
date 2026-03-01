@@ -67,7 +67,7 @@ exports.createProduct = async (req, res) => {
         let image_url = req.body.image_url;
 
         if (req.file) {
-            image_url = `/uploads/${req.file.filename}`;
+            image_url = req.file.path;
         }
 
         const product = await Product.create({
@@ -90,7 +90,7 @@ exports.updateProduct = async (req, res) => {
 
         const updates = { ...req.body };
         if (req.file) {
-            updates.image_url = `/uploads/${req.file.filename}`;
+            updates.image_url = req.file.path;
         }
 
         await product.update(updates);
