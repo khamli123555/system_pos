@@ -1,14 +1,18 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
-const { User } = require('../models');
+const { User, Restaurant } = require('../models');
 
 exports.register = async (req, res) => {
     try {
-        const { username, password, role } = req.body;
+        const { username, password, role, restaurant_id } = req.body;
 
-        const existingUser = await User.findOne({ where: { username } });
+        if (!restaurant_id) {
+            return res.status(400).json({ message: 'Restaurant ID is required' });
+        }
+
+        const existingUser = await User.findOne({ where: { username, restaurant_id } });
         if (existingUser) {
-            return res.status(400).json({ message: 'Username already exists' });
+            return res.status(400).json({ message: 'Username already exists in this restaurant' });
         }
 
         const salt = await bcrypt.genSalt(10);
@@ -17,10 +21,11 @@ exports.register = async (req, res) => {
         const newUser = await User.create({
             username,
             password_hash,
-            role: role || 'staff'
+            role: role || 'staff',
+            restaurant_id
         });
 
-        res.status(201).json({ message: 'User created successfully', user: { id: newUser.id, username: newUser.username, role: newUser.role } });
+        res.status(201).json({ message: 'User created successfully', user: { id: newUser.id, username: newUser.username, role: newUser.role, restaurant_id: newUser.restaurant_id } });
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
     }
@@ -28,11 +33,15 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password, restaurant_id } = req.body;
 
-        const user = await User.findOne({ where: { username } });
+        if (!restaurant_id) {
+            return res.status(400).json({ message: 'Restaurant selection is required to login' });
+        }
+
+        const user = await User.findOne({ where: { username, restaurant_id } });
         if (!user) {
-            return res.status(400).json({ message: 'Invalid credentials' });
+            return res.status(400).json({ message: 'Invalid credentials or user not found in this restaurant' });
         }
 
         const isMatch = await bcrypt.compare(password, user.password_hash);
@@ -41,12 +50,12 @@ exports.login = async (req, res) => {
         }
 
         const token = jwt.sign(
-            { id: user.id, username: user.username, role: user.role },
+            { id: user.id, username: user.username, role: user.role, restaurant_id: user.restaurant_id },
             process.env.JWT_SECRET,
             { expiresIn: '1d' }
         );
 
-        res.json({ token, user: { id: user.id, username: user.username, role: user.role } });
+        res.json({ token, user: { id: user.id, username: user.username, role: user.role, restaurant_id: user.restaurant_id } });
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
     }

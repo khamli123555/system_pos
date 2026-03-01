@@ -1,5 +1,5 @@
 import { useState, useContext, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContext';
 import { Utensils, ShieldCheck, User, ChefHat } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -13,6 +13,13 @@ const Login = () => {
 
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
+    const { restaurant_id } = useParams();
+
+    useEffect(() => {
+        if (!restaurant_id) {
+            navigate('/');
+        }
+    }, [restaurant_id, navigate]);
 
     // Auto-fill suggested credentials
     useEffect(() => {
@@ -35,14 +42,14 @@ const Login = () => {
         e.preventDefault();
         setLoading(true);
         try {
-            const user = await login(username, password);
+            const user = await login(username, password, restaurant_id);
             toast.success(`Bienvenue, ${username} !`);
 
             // Redirect based on role
             // Note: login function doesn't always return user immediately if context updates async.
             // But we can check username or just let implicit redirect happen if logic exists, 
             // but explicit is better. 
-            // Better to rely on the role we just selected if credentials match.
+            // Better to regit y on the role we just selected if credentials match.
 
             if (user.role === 'kitchen') {
                 navigate('/kitchen');
