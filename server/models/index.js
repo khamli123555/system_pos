@@ -1,4 +1,5 @@
 const sequelize = require('../config/database');
+const Restaurant = require('./Restaurant');
 const User = require('./User');
 const Category = require('./Category');
 const Product = require('./Product');
@@ -8,6 +9,22 @@ const Payment = require('./Payment');
 const CashierSession = require('./CashierSession');
 
 // Associations
+
+// Restaurant Relationships
+Restaurant.hasMany(User, { foreignKey: 'restaurant_id' });
+User.belongsTo(Restaurant, { foreignKey: 'restaurant_id' });
+
+Restaurant.hasMany(Category, { foreignKey: 'restaurant_id' });
+Category.belongsTo(Restaurant, { foreignKey: 'restaurant_id' });
+
+Restaurant.hasMany(Product, { foreignKey: 'restaurant_id' });
+Product.belongsTo(Restaurant, { foreignKey: 'restaurant_id' });
+
+Restaurant.hasMany(Order, { foreignKey: 'restaurant_id' });
+Order.belongsTo(Restaurant, { foreignKey: 'restaurant_id' });
+
+Restaurant.hasMany(CashierSession, { foreignKey: 'restaurant_id' });
+CashierSession.belongsTo(Restaurant, { foreignKey: 'restaurant_id' });
 
 // Categories have many Products
 Category.hasMany(Product, { foreignKey: 'category_id' });
@@ -39,6 +56,7 @@ Payment.belongsTo(CashierSession, { foreignKey: 'sessionId' });
 
 module.exports = {
     sequelize,
+    Restaurant,
     User,
     Category,
     Product,
