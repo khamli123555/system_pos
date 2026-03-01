@@ -49,7 +49,7 @@ const Login = () => {
             // Note: login function doesn't always return user immediately if context updates async.
             // But we can check username or just let implicit redirect happen if logic exists, 
             // but explicit is better. 
-            // Better to rely on the role we just selected if credentials match.
+            // Better to regit y on the role we just selected if credentials match.
 
             if (user.role === 'kitchen') {
                 navigate('/kitchen');
