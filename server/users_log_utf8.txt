@@ -1,0 +1,9 @@
+USERS IN ONLINE DATABASE:
+- Username: admin1 | Role: admin
+- Username: waiter1 | Role: waiter
+- Username: cashier1 | Role: cashier
+- Username: kitchen1 | Role: kitchen
+- Username: admin2 | Role: admin
+- Username: waiter2 | Role: waiter
+- Username: cashier2 | Role: cashier
+- Username: kitchen2 | Role: kitchen
