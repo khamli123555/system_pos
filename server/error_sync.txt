@@ -1,0 +1,73 @@
+[dotenv@17.2.3] injecting env (12) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+Unable to connect to the database: Error
+    at Query.run (C:\systme_pos\server\node_modules\sequelize\lib\dialects\postgres\query.js:50:25)
+    at C:\systme_pos\server\node_modules\sequelize\lib\sequelize.js:315:28
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async User.sync (C:\systme_pos\server\node_modules\sequelize\lib\model.js:984:11)
+    at async Sequelize.sync (C:\systme_pos\server\node_modules\sequelize\lib\sequelize.js:377:9) {
+  name: 'SequelizeDatabaseError',
+  parent: error: foreign key constraint "Users_restaurant_id_fkey1" cannot be implemented
+      at parseErrorMessage (C:\systme_pos\server\node_modules\pg-protocol\dist\parser.js:305:11)
+      at Parser.handlePacket (C:\systme_pos\server\node_modules\pg-protocol\dist\parser.js:143:27)
+      at Parser.parse (C:\systme_pos\server\node_modules\pg-protocol\dist\parser.js:37:38)
+      at TLSSocket.<anonymous> (C:\systme_pos\server\node_modules\pg-protocol\dist\index.js:11:42)
+      at TLSSocket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:189:23) {
+    length: 229,
+    severity: 'ERROR',
+    code: '42804',
+    detail: 'Key columns "restaurant_id" and "id" are of incompatible types: uuid and integer.',
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'tablecmds.c',
+    line: '9896',
+    routine: 'ATAddForeignKeyConstraint',
+    sql: 'ALTER TABLE "Users"  ADD FOREIGN KEY ("restaurant_id") REFERENCES "Restaurants" ("id") ON DELETE SET NULL ON UPDATE CASCADE;',
+    parameters: undefined
+  },
+  original: error: foreign key constraint "Users_restaurant_id_fkey1" cannot be implemented
+      at parseErrorMessage (C:\systme_pos\server\node_modules\pg-protocol\dist\parser.js:305:11)
+      at Parser.handlePacket (C:\systme_pos\server\node_modules\pg-protocol\dist\parser.js:143:27)
+      at Parser.parse (C:\systme_pos\server\node_modules\pg-protocol\dist\parser.js:37:38)
+      at TLSSocket.<anonymous> (C:\systme_pos\server\node_modules\pg-protocol\dist\index.js:11:42)
+      at TLSSocket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at TLSWrap.onStreamRead (node:internal/stream_base_commons:189:23) {
+    length: 229,
+    severity: 'ERROR',
+    code: '42804',
+    detail: 'Key columns "restaurant_id" and "id" are of incompatible types: uuid and integer.',
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'tablecmds.c',
+    line: '9896',
+    routine: 'ATAddForeignKeyConstraint',
+    sql: 'ALTER TABLE "Users"  ADD FOREIGN KEY ("restaurant_id") REFERENCES "Restaurants" ("id") ON DELETE SET NULL ON UPDATE CASCADE;',
+    parameters: undefined
+  },
+  sql: 'ALTER TABLE "Users"  ADD FOREIGN KEY ("restaurant_id") REFERENCES "Restaurants" ("id") ON DELETE SET NULL ON UPDATE CASCADE;',
+  parameters: {}
+}
