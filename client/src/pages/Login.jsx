@@ -17,7 +17,7 @@ const Login = () => {
     // Auto-fill suggested credentials
     useEffect(() => {
         if (role === 'admin') {
-            setUsername('admin1');
+            setUsername('admi');
             setPassword('password123');
         } else if (role === 'kitchen') {
             setUsername('kitchen1');
