@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import RestaurantSelection from './pages/RestaurantSelection';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Reports from './pages/Reports';
@@ -32,8 +31,8 @@ const AppContent = () => {
 
       <div className={`flex-1 h-screen overflow-y-auto w-full ${!showSidebar ? 'pb-20 lg:pb-20' : 'pb-20 lg:pb-0'}`}>
         <Routes>
-          <Route path="/" element={<RestaurantSelection />} />
-          <Route path="/restaurant/:restaurant_id/login" element={<Login />} />
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
 
           <Route path="/dashboard" element={
             <PrivateRoute requiredPermission={PERMISSIONS.MANAGE_SETTINGS}>
