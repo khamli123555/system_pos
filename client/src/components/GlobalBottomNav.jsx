@@ -24,7 +24,7 @@ const GlobalBottomNav = () => {
     const isWaiter = user.role === 'waiter';
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-white/70 dark:bg-dark-950/80 backdrop-blur-xl border-t border-clair-border dark:border-white/10 flex items-center justify-center shadow-[0_-10px_40px_rgba(0,0,0,0.08)] dark:shadow-[0_-10px_40px_rgba(0,0,0,0.5)] z-50 transition-all duration-300 px-4">
+        <div className="fixed bottom-0 left-0 right-0 h-[68px] bg-white dark:bg-dark-950/95 backdrop-blur-xl border-t border-gray-200 dark:border-white/10 flex items-center justify-center shadow-lg shadow-black/5 z-50 transition-all duration-300 px-4">
             
             <div className="max-w-4xl w-full flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
                 
@@ -34,64 +34,84 @@ const GlobalBottomNav = () => {
                     {(isAdmin || isCashier || isWaiter) && (
                         <NavLink
                             to="/pos"
-                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-28 h-16 md:h-[72px] rounded-2xl transition-all duration-300 ${isActive ? 'text-white bg-gradient-to-tr from-orange-500 to-orange-400 dark:from-emerald-600 dark:to-emerald-400 font-black shadow-[0_8px_20px_rgba(249,115,22,0.4)] dark:shadow-[0_8px_20px_rgba(16,185,129,0.3)] scale-110 -translate-y-2' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/10'}`}
+                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-24 h-14 rounded-xl transition-all duration-200 ${isActive ? 'text-white bg-slate-900 dark:bg-emerald-600 font-bold shadow-md transform -translate-y-1' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-gray-400 font-semibold dark:hover:bg-white/10'}`}
                         >
-                            <UtensilsCrossed size={24} className="mb-1" strokeWidth={isActive ? 2.5 : 2} />
-                            <span className="text-[10px] md:text-xs uppercase tracking-widest">Caisse</span>
+                            {({ isActive }) => (
+                                <>
+                                    <UtensilsCrossed size={18} className="mb-0.5" strokeWidth={isActive ? 2.5 : 2} />
+                                    <span className="text-[9px] md:text-[10px] uppercase tracking-wider">Caisse</span>
+                                </>
+                            )}
                         </NavLink>
                     )}
 
                     {(isAdmin || isCashier || isWaiter) && isWaiter && (
                         <NavLink
                             to="/kitchen"
-                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-28 h-16 md:h-[72px] rounded-2xl transition-all duration-300 ${isActive ? 'text-white bg-gradient-to-tr from-orange-500 to-orange-400 dark:from-emerald-600 dark:to-emerald-400 font-black shadow-[0_8px_20px_rgba(249,115,22,0.4)] dark:shadow-[0_8px_20px_rgba(16,185,129,0.3)] scale-110 -translate-y-2' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/10'}`}
+                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-24 h-14 rounded-xl transition-all duration-200 ${isActive ? 'text-white bg-slate-900 dark:bg-emerald-600 font-bold shadow-md transform -translate-y-1' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-gray-400 font-semibold dark:hover:bg-white/10'}`}
                         >
-                            <ListOrdered size={24} className="mb-1" strokeWidth={isActive ? 2.5 : 2} />
-                            <span className="text-[10px] md:text-xs uppercase tracking-widest">Mes Env.</span>
+                            {({ isActive }) => (
+                                <>
+                                    <ListOrdered size={18} className="mb-0.5" strokeWidth={isActive ? 2.5 : 2} />
+                                    <span className="text-[9px] md:text-[10px] uppercase tracking-wider">Mes Env.</span>
+                                </>
+                            )}
                         </NavLink>
                     )}
 
                     {(isAdmin || isKitchen) && (
                         <NavLink
                             to="/kitchen"
-                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-28 h-16 md:h-[72px] rounded-2xl transition-all duration-300 ${isActive ? 'text-white bg-gradient-to-tr from-orange-500 to-orange-400 dark:from-emerald-600 dark:to-emerald-400 font-black shadow-[0_8px_20px_rgba(249,115,22,0.4)] dark:shadow-[0_8px_20px_rgba(16,185,129,0.3)] scale-110 -translate-y-2' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/10'}`}
+                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-24 h-14 rounded-xl transition-all duration-200 ${isActive ? 'text-white bg-slate-900 dark:bg-emerald-600 font-bold shadow-md transform -translate-y-1' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-gray-400 font-semibold dark:hover:bg-white/10'}`}
                         >
-                            <ChefHat size={24} className="mb-1" strokeWidth={isActive ? 2.5 : 2} />
-                            <span className="text-[10px] md:text-xs uppercase tracking-widest">Cuisine</span>
+                            {({ isActive }) => (
+                                <>
+                                    <ChefHat size={18} className="mb-0.5" strokeWidth={isActive ? 2.5 : 2} />
+                                    <span className="text-[9px] md:text-[10px] uppercase tracking-wider">Cuisine</span>
+                                </>
+                            )}
                         </NavLink>
                     )}
                     
                     {(isAdmin || isCashier) && (
                         <NavLink
                             to="/cashier"
-                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-28 h-16 md:h-[72px] rounded-2xl transition-all duration-300 ${isActive ? 'text-white bg-gradient-to-tr from-orange-500 to-orange-400 dark:from-emerald-600 dark:to-emerald-400 font-black shadow-[0_8px_20px_rgba(249,115,22,0.4)] dark:shadow-[0_8px_20px_rgba(16,185,129,0.3)] scale-110 -translate-y-2' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/10'}`}
+                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-24 h-14 rounded-xl transition-all duration-200 ${isActive ? 'text-white bg-slate-900 dark:bg-emerald-600 font-bold shadow-md transform -translate-y-1' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-gray-400 font-semibold dark:hover:bg-white/10'}`}
                         >
-                            <Clock size={24} className="mb-1" strokeWidth={isActive ? 2.5 : 2} />
-                            <span className="text-[10px] md:text-xs uppercase tracking-widest">Session</span>
+                            {({ isActive }) => (
+                                <>
+                                    <Clock size={18} className="mb-0.5" strokeWidth={isActive ? 2.5 : 2} />
+                                    <span className="text-[9px] md:text-[10px] uppercase tracking-wider">Session</span>
+                                </>
+                            )}
                         </NavLink>
                     )}
 
                     {isAdmin && (
                         <NavLink
                             to="/dashboard"
-                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-28 h-16 md:h-[72px] rounded-2xl transition-all duration-300 ${isActive ? 'text-white bg-gradient-to-tr from-indigo-500 to-indigo-400 font-black shadow-[0_8px_20px_rgba(99,102,241,0.4)] scale-110 -translate-y-2' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/10'}`}
+                            className={({ isActive }) => `flex flex-col items-center justify-center w-20 md:w-24 h-14 rounded-xl transition-all duration-200 ${isActive ? 'text-white bg-slate-900 dark:bg-emerald-600 font-bold shadow-md transform -translate-y-1' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-gray-400 font-semibold dark:hover:bg-white/10'}`}
                         >
-                            <LayoutDashboard size={24} className="mb-1" strokeWidth={isActive ? 2.5 : 2} />
-                            <span className="text-[10px] md:text-xs uppercase tracking-widest">Admin</span>
+                            {({ isActive }) => (
+                                <>
+                                    <LayoutDashboard size={18} className="mb-0.5" strokeWidth={isActive ? 2.5 : 2} />
+                                    <span className="text-[9px] md:text-[10px] uppercase tracking-wider">Admin</span>
+                                </>
+                            )}
                         </NavLink>
                     )}
                 </div>
 
                 {/* Vertical Divider */}
-                <div className="hidden md:block w-px h-10 bg-gray-300 dark:bg-white/10 mx-4 rounded-full"></div>
+                <div className="hidden md:block w-px h-8 bg-gray-200 dark:bg-white/10 mx-2"></div>
 
                 {/* Logout Button */}
                 <button
                     onClick={handleLogout}
-                    className="flex flex-col items-center justify-center w-20 md:w-28 h-16 md:h-[72px] rounded-2xl text-red-500 font-bold hover:bg-red-50 hover:text-red-600 dark:bg-red-500/5 dark:hover:bg-red-500/20 transition-all duration-300 shrink-0 group"
+                    className="flex flex-col items-center justify-center w-20 md:w-24 h-14 rounded-xl text-red-500 font-bold hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10 transition-all duration-200 shrink-0 group"
                 >
-                    <LogOut size={24} className="mb-1 group-hover:scale-110 transition-transform" />
-                    <span className="text-[10px] md:text-xs uppercase tracking-widest whitespace-nowrap">Déconnexion</span>
+                    <LogOut size={18} className="mb-0.5 group-hover:-translate-y-1 transition-transform" />
+                    <span className="text-[9px] md:text-[10px] uppercase tracking-wider whitespace-nowrap">Déconnexion</span>
                 </button>
             </div>
         </div>

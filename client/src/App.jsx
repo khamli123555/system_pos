@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -16,9 +16,11 @@ import { useContext } from 'react';
 
 const AppContent = () => {
   const { user } = useContext(AuthContext);
+  const location = useLocation();
+  const showNav = user && location.pathname !== '/login' && location.pathname !== '/' && !location.pathname.startsWith('/menu');
 
   return (
-    <div className="flex flex-col h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden pb-20 md:pb-[72px]">
+    <div className={`flex flex-col h-screen bg-white dark:bg-dark-950 font-sans text-slate-800 dark:text-gray-100 overflow-hidden ${showNav ? 'pb-[68px]' : ''}`}>
       <Toaster position="top-right" toastOptions={{
         style: {
           background: '#064e3b',

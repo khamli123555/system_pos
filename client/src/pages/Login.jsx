@@ -1,180 +1,183 @@
 import { useState, useContext, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContext';
-import { Utensils, ShieldCheck, User, ChefHat } from 'lucide-react';
+import { UtensilsCrossed, ShieldCheck, User, ChefHat, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { ThemeToggle } from '../components/ThemeToggle';
+
+const ROLES = [
+    { id: 'waiter',  label: 'Serveur',  icon: User,         color: 'from-orange-500 to-amber-500',  glow: 'shadow-orange-500/30' },
+    { id: 'kitchen', label: 'Cuisine',  icon: ChefHat,      color: 'from-red-500 to-orange-500',     glow: 'shadow-red-500/30' },
+    { id: 'cashier', label: 'Caissier', icon: UtensilsCrossed, color: 'from-blue-500 to-cyan-400', glow: 'shadow-blue-500/30' },
+    { id: 'admin',   label: 'Admin',    icon: ShieldCheck,  color: 'from-violet-500 to-purple-500', glow: 'shadow-violet-500/30' },
+];
+
+const DEMO_CREDS = {
+    waiter:  { user: 'waiter1',  pass: 'password123' },
+    kitchen: { user: 'kitchen1', pass: 'password123' },
+    cashier: { user: 'cashier1', pass: 'password123' },
+    admin:   { user: 'admin1',   pass: 'password123' },
+};
 
 const Login = () => {
-    const [role, setRole] = useState('waiter'); // 'waiter' | 'admin' | 'kitchen' | 'cashier'
+    const [role, setRole]         = useState('waiter');
     const [username, setUsername] = useState('waiter1');
     const [password, setPassword] = useState('password123');
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading]   = useState(false);
+    const [showPass, setShowPass] = useState(false);
 
-    const { login } = useContext(AuthContext);
+    const { login, user } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    // Auto-fill suggested credentials
+    // Redirect if already logged in
     useEffect(() => {
-        if (role === 'admin') {
-            setUsername('admin1');
-            setPassword('password123');
-        } else if (role === 'kitchen') {
-            setUsername('kitchen1');
-            setPassword('password123');
-        } else if (role === 'cashier') {
-            setUsername('cashier1');
-            setPassword('password123');
-        } else {
-            setUsername('waiter1');
-            setPassword('password123');
+        if (user) {
+            if (user.role === 'kitchen') navigate('/kitchen');
+            else if (user.role === 'admin') navigate('/dashboard');
+            else if (user.role === 'cashier') navigate('/cashier');
+            else navigate('/pos');
         }
+    }, [user, navigate]);
+
+    // Auto-fill demo credentials on role change
+    useEffect(() => {
+        const creds = DEMO_CREDS[role];
+        if (creds) { setUsername(creds.user); setPassword(creds.pass); }
     }, [role]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         try {
-            const user = await login(username, password);
-            toast.success(`Bienvenue, ${username} !`);
-
-            // Redirect based on role
-            // Note: login function doesn't always return user immediately if context updates async.
-            // But we can check username or just let implicit redirect happen if logic exists, 
-            // but explicit is better. 
-            // Better to regit y on the role we just selected if credentials match.
-
-            if (user.role === 'kitchen') {
-                navigate('/kitchen');
-            } else if (user.role === 'admin') {
-                navigate('/dashboard');
-            } else if (user.role === 'cashier') {
-                navigate('/cashier');
-            } else {
-                navigate('/pos');
-            }
-        } catch (err) {
-            toast.error('Identifiants incorrects');
-            console.error(err);
+            const u = await login(username, password);
+            toast.success(`Bienvenue, ${u.username} !`);
+            if (u.role === 'kitchen')  navigate('/kitchen');
+            else if (u.role === 'admin')   navigate('/dashboard');
+            else if (u.role === 'cashier') navigate('/cashier');
+            else navigate('/pos');
+        } catch {
+            toast.error('Identifiants incorrects. Veuillez réessayer.');
         } finally {
             setLoading(false);
         }
     };
 
+    const activeRole = ROLES.find(r => r.id === role);
+
     return (
-        <div className="flex min-h-screen items-center justify-center bg-clair-cream dark:bg-dark-950 px-4 py-12 relative overflow-hidden transition-colors duration-300">
-            {/* Theme Toggle in top right */}
-            <div className="absolute top-6 right-6 z-50">
-                <ThemeToggle />
+        <div className="min-h-screen bg-[#0F1117] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+
+            {/* Animated gradient orbs */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-[#FF6B2B]/10 blur-[120px] animate-pulse" />
+                <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full bg-violet-500/8 blur-[120px] animate-pulse" style={{ animationDelay: '1.5s' }} />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-[#FF6B2B]/5 blur-[100px]" />
             </div>
 
-            {/* Background Blob Effects */}
-            <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-emerald-400/20 dark:bg-emerald-600/20 rounded-full blur-[100px] animate-blob"></div>
-            <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-orange-400/20 dark:bg-orange-600/20 rounded-full blur-[100px] animate-blob animation-delay-2000"></div>
+            {/* Grid pattern overlay */}
+            <div
+                className="pointer-events-none absolute inset-0 opacity-[0.03]"
+                style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)', backgroundSize: '60px 60px' }}
+            />
 
-            <div className="w-full max-w-2xl space-y-8 rounded-3xl bg-white/60 dark:bg-dark-900/80 backdrop-blur-xl border border-clair-border dark:border-dark-800 p-12 shadow-2xl relative z-10 transition-all">
+            {/* Card */}
+            <div className="relative z-10 w-full max-w-md">
 
-                {/* Header */}
-                <div className="flex flex-col items-center">
-                    <div className="rounded-2xl bg-gradient-to-br from-orange-400 to-orange-500 dark:from-orange-500 dark:to-orange-600 p-4 shadow-lg shadow-orange-900/20 mb-6">
-                        <Utensils className="h-10 w-10 text-white" />
+                {/* Logo + Brand */}
+                <div className="flex flex-col items-center mb-8">
+                    <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${activeRole.color} flex items-center justify-center shadow-2xl ${activeRole.glow} transition-all duration-500 mb-5`}>
+                        <UtensilsCrossed className="text-white" size={30} strokeWidth={2} />
                     </div>
-                    <h2 className="text-center text-4xl font-black text-clair-dark dark:text-white uppercase tracking-tight">System POS</h2>
-                    <p className="mt-3 text-center text-base text-gray-500 dark:text-gray-400 font-medium">Connectez-vous à votre espace</p>
+                    <h1 className="text-3xl font-black text-white tracking-tight">
+                        POS <span className="text-[#FF6B2B]">NTT</span>
+                    </h1>
+                    <p className="text-slate-400 text-sm mt-1 font-medium">Système de Point de Vente</p>
                 </div>
 
-                {/* Role Selector */}
-                <div className="grid grid-cols-4 gap-4 mt-8">
-                    <button
-                        type="button"
-                        onClick={() => setRole('waiter')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'waiter'
-                            ? 'bg-emerald-500 dark:bg-emerald-600 border-emerald-400 dark:border-emerald-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <User size={28} strokeWidth={role === 'waiter' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Serveur</span>
-                    </button>
+                {/* Glassmorphism card */}
+                <div className="rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl shadow-2xl p-8">
 
-                    <button
-                        type="button"
-                        onClick={() => setRole('kitchen')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'kitchen'
-                            ? 'bg-orange-500 dark:bg-orange-600 border-orange-400 dark:border-orange-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <ChefHat size={28} strokeWidth={role === 'kitchen' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Cuisine</span>
-                    </button>
+                    {/* Role Selector */}
+                    <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 text-center">Choisir votre rôle</p>
+                    <div className="grid grid-cols-4 gap-2 mb-8">
+                        {ROLES.map(r => {
+                            const Icon = r.icon;
+                            const isActive = role === r.id;
+                            return (
+                                <button
+                                    key={r.id}
+                                    type="button"
+                                    onClick={() => setRole(r.id)}
+                                    className={`flex flex-col items-center justify-center gap-1.5 py-3 rounded-2xl border text-xs font-bold uppercase tracking-wider transition-all duration-300 ${isActive
+                                        ? `bg-gradient-to-br ${r.color} border-transparent text-white shadow-xl ${r.glow}`
+                                        : 'border-white/10 text-slate-500 hover:border-white/20 hover:text-slate-300 hover:bg-white/5'
+                                    }`}
+                                >
+                                    <Icon size={18} strokeWidth={isActive ? 2.5 : 1.5} />
+                                    <span className="text-[9px]">{r.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
 
-                    <button
-                        type="button"
-                        onClick={() => setRole('cashier')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'cashier'
-                            ? 'bg-blue-500 dark:bg-blue-600 border-blue-400 dark:border-blue-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <ShieldCheck size={28} strokeWidth={role === 'cashier' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Caissier</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setRole('admin')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'admin'
-                            ? 'bg-purple-500 dark:bg-purple-600 border-purple-400 dark:border-purple-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <ShieldCheck size={28} strokeWidth={role === 'admin' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Admin</span>
-                    </button>
-                </div>
-
-                {/* Login Form */}
-                <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-                    <div className="space-y-4">
-                        <div className="relative group">
+                    {/* Form */}
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div>
+                            <label className="text-xs font-semibold text-slate-400 mb-1.5 block uppercase tracking-wider">Identifiant</label>
                             <input
                                 type="text"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-xl border border-clair-border dark:border-dark-800 bg-white dark:bg-dark-950 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                placeholder={`Identifiant ${role.charAt(0).toUpperCase() + role.slice(1)}`}
                                 value={username}
-                                onChange={(e) => setUsername(e.target.value)}
+                                onChange={e => setUsername(e.target.value)}
+                                placeholder="Nom d'utilisateur"
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-[#FF6B2B] focus:ring-1 focus:ring-[#FF6B2B]/50 transition-all disabled:opacity-40"
                             />
                         </div>
-                        <div className="relative group">
-                            <input
-                                type="password"
-                                required
-                                disabled={loading}
-                                className="block w-full rounded-xl border border-clair-border dark:border-dark-800 bg-white dark:bg-dark-950 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                placeholder="Mot de passe"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
+
+                        <div>
+                            <label className="text-xs font-semibold text-slate-400 mb-1.5 block uppercase tracking-wider">Mot de passe</label>
+                            <div className="relative">
+                                <input
+                                    type={showPass ? 'text' : 'password'}
+                                    required
+                                    disabled={loading}
+                                    value={password}
+                                    onChange={e => setPassword(e.target.value)}
+                                    placeholder="••••••••••"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-11 text-white placeholder-slate-600 text-sm focus:outline-none focus:border-[#FF6B2B] focus:ring-1 focus:ring-[#FF6B2B]/50 transition-all disabled:opacity-40"
+                                />
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    onClick={() => setShowPass(p => !p)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                                >
+                                    {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className={`w-full flex justify-center py-4 px-4 border border-transparent rounded-xl text-lg font-black uppercase tracking-widest text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all transform active:scale-95 ${loading ? 'bg-gray-600 cursor-not-allowed' : 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400'
-                            }`}
-                    >
-                        {loading ? 'Connexion...' : 'Se Connecter'}
-                    </button>
-                </form>
-            </div>
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full mt-2 py-3.5 rounded-xl bg-gradient-to-r from-[#FF6B2B] to-amber-500 text-white font-black uppercase tracking-widest text-sm shadow-xl shadow-[#FF6B2B]/30 hover:shadow-[#FF6B2B]/50 hover:from-[#ff7a3d] hover:to-amber-400 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                        >
+                            {loading ? (
+                                <span className="flex items-center justify-center gap-2">
+                                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                                    </svg>
+                                    Connexion...
+                                </span>
+                            ) : 'Se Connecter'}
+                        </button>
+                    </form>
+                </div>
 
-            {/* Footer / Copyright */}
-            <div className="absolute bottom-6 text-center w-full text-gray-600 text-xs font-medium uppercase tracking-widest opacity-50">
-                &copy; 2026 KHAMLICHI POS System v2.0
+                <p className="text-center text-slate-600 text-xs mt-6 font-medium">
+                    &copy; 2026 POS NTT — Système de Restauration
+                </p>
             </div>
         </div>
     );

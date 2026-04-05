@@ -13,17 +13,28 @@ const PrivateRoute = ({ children, role, requiredPermission }) => {
 
     if (requiredPermission) {
         if (!hasPermission(requiredPermission)) {
-            return <Navigate to="/" />;
+            if (user.role === 'kitchen') return <Navigate to="/kitchen" />;
+            if (user.role === 'admin') return <Navigate to="/dashboard" />;
+            if (user.role === 'cashier') return <Navigate to="/cashier" />;
+            return <Navigate to="/pos" />;
         }
     }
 
     if (role) {
         const normalizedUserRole = user.role.toLowerCase();
+        
+        const redirectHome = () => {
+             if (user.role === 'kitchen') return <Navigate to="/kitchen" />;
+             if (user.role === 'admin') return <Navigate to="/dashboard" />;
+             if (user.role === 'cashier') return <Navigate to="/cashier" />;
+             return <Navigate to="/pos" />;
+        };
+
         if (Array.isArray(role)) {
             const normalizedRoles = role.map(r => r.toLowerCase());
-            if (!normalizedRoles.includes(normalizedUserRole)) return <Navigate to="/" />;
+            if (!normalizedRoles.includes(normalizedUserRole)) return redirectHome();
         } else {
-            if (normalizedUserRole !== role.toLowerCase()) return <Navigate to="/" />;
+            if (normalizedUserRole !== role.toLowerCase()) return redirectHome();
         }
     }
 
