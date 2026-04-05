@@ -428,26 +428,26 @@ const POS = () => {
     };
 
     return (
-        <div className="flex h-full overflow-hidden bg-[#0F1117] font-sans text-gray-100">
+        <div className="flex h-full overflow-hidden bg-light-bg dark:bg-dark-900 font-sans text-light-text dark:text-white transition-colors duration-200">
 
             {/* ═══════════════════════════════════════════
                 LEFT PANEL: Menu (65%)
             ═══════════════════════════════════════════ */}
-            <div className="flex w-full lg:w-[65%] flex-col border-r border-white/5">
+            <div className="flex w-full lg:w-[65%] flex-col border-r border-light-border dark:border-white/5">
 
                 {/* ── Top Bar ── */}
-                <div className="flex shrink-0 h-auto lg:h-[68px] flex-col md:flex-row items-center justify-between bg-[#0F1117]/90 backdrop-blur-xl px-4 lg:px-6 py-3 lg:py-0 border-b border-white/5 z-10 gap-3">
+                <div className="flex shrink-0 h-auto lg:h-[80px] flex-col md:flex-row items-center justify-between bg-light-surface dark:bg-dark-800 px-4 lg:px-6 py-4 lg:py-0 border-b border-light-border dark:border-white/5 z-10 gap-4 transition-colors duration-200">
 
                     {/* Brand */}
                     <div className="flex items-center gap-3 shrink-0">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF6B2B] to-amber-500 flex items-center justify-center shadow-lg shadow-[#FF6B2B]/30">
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg,#FC5C65,#E84250)', boxShadow: '0 4px 16px rgba(252,92,101,0.35)' }}>
                             <Utensils className="text-white" size={17} />
                         </div>
                         <h1 className="text-lg font-black tracking-tight text-white">
-                            POS <span className="text-[#FF6B2B]">NTT</span>
+                            POS <span style={{ color: '#FC5C65' }}>NTT</span>
                         </h1>
                         {user?.username && (
-                            <span className="hidden sm:block text-[10px] font-semibold text-slate-500 bg-white/5 border border-white/10 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                            <span className="hidden sm:block text-[10px] font-semibold text-white/30 bg-white/5 border border-white/8 px-2 py-0.5 rounded-full uppercase tracking-wider">
                                 {user.username}
                             </span>
                         )}
@@ -455,11 +455,11 @@ const POS = () => {
 
                     {/* Search */}
                     <div className="relative flex-1 max-w-sm w-full">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={15} />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/20" size={15} />
                         <input
                             type="text"
                             placeholder="Rechercher un produit..."
-                            className="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-9 pr-4 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#FF6B2B]/50 focus:ring-1 focus:ring-[#FF6B2B]/30 transition-all"
+                            className="w-full bg-light-card dark:bg-dark-800 border border-light-border dark:border-white/8 rounded-xl py-2 pl-9 pr-4 text-xs text-light-text dark:text-white placeholder-light-muted dark:placeholder-white/20 focus:outline-none focus:border-brand/50 focus:ring-1 focus:ring-brand/20 transition-all"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
@@ -468,28 +468,28 @@ const POS = () => {
                     {/* Controls */}
                     <div className="flex items-center gap-2 flex-wrap justify-end shrink-0">
                         {/* Sur Place / Emporter toggle */}
-                        <div className="flex bg-white/5 rounded-xl p-1 border border-white/10">
+                        <div className="flex bg-light-card dark:bg-dark-750 rounded-xl p-1.5 border border-light-border dark:border-white/8 shadow-inner">
                             <button
                                 onClick={() => { setOrderType('dine-in'); setTableNumber(''); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${orderType === 'dine-in' ? 'bg-[#FF6B2B] text-white shadow-md shadow-[#FF6B2B]/30' : 'text-slate-500 hover:text-slate-200'}`}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all ${orderType === 'dine-in' ? 'bg-brand text-white shadow-xl shadow-brand/30 scale-100' : 'text-light-muted dark:text-white/40 hover:bg-light-surface dark:hover:bg-white/5 hover:text-light-text dark:hover:text-white/80 scale-95'}`}
                             >
-                                <Utensils size={12} /><span className="hidden sm:inline">Sur Place</span>
+                                <Utensils size={14} /><span className="hidden sm:inline">Sur Place</span>
                             </button>
                             <button
                                 onClick={() => { setOrderType('takeaway'); setTableNumber('Emporter'); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${orderType === 'takeaway' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/30' : 'text-slate-500 hover:text-slate-200'}`}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all ${orderType === 'takeaway' ? 'bg-accent text-white shadow-xl shadow-accent/30 scale-100' : 'text-light-muted dark:text-white/40 hover:bg-light-surface dark:hover:bg-white/5 hover:text-light-text dark:hover:text-white/80 scale-95'}`}
                             >
-                                <ShoppingBag size={12} /><span className="hidden sm:inline">Emporter</span>
+                                <ShoppingBag size={14} /><span className="hidden sm:inline">Emporter</span>
                             </button>
                         </div>
 
-                        {/* Table Selector */}
+                        {/* Massive Table Selector Button */}
                         {orderType === 'dine-in' && (
                             <button
                                 onClick={openTableSelector}
-                                className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all ${tableNumber ? 'bg-[#FF6B2B]/10 border-[#FF6B2B]/40 text-[#FF6B2B]' : 'bg-white/5 border-white/10 text-slate-500 hover:border-white/20 hover:text-slate-300'}`}
+                                className={`flex items-center gap-2 px-6 py-2.5 rounded-xl border-2 text-[12px] font-black uppercase tracking-widest transition-all shadow-sm active:scale-95 ${tableNumber ? 'bg-brand/10 border-brand text-brand shadow-brand/20' : 'bg-light-surface dark:bg-white/5 border-brand dark:border-brand/50 text-brand shadow-brand/10 hover:bg-brand hover:text-white'}`}
                             >
-                                <span>{tableNumber ? `Table ${tableNumber}` : 'Choisir Table'}</span>
+                                <span>{tableNumber ? `✓ Table ${tableNumber}` : '👉 CHOISIR TABLE'}</span>
                             </button>
                         )}
 
@@ -511,13 +511,14 @@ const POS = () => {
                 </div>
 
                 {/* ── Category Pills ── */}
-                <div className="px-4 md:px-6 py-3 border-b border-white/5 bg-[#1E2130]/50 overflow-x-auto no-scrollbar shrink-0">
+                <div className="px-4 md:px-6 py-3 border-b border-light-border dark:border-white/5 bg-light-card dark:bg-dark-800 overflow-x-auto no-scrollbar shrink-0 transition-colors duration-200">
                     <div className="flex gap-2 min-w-max">
                         <button
                             onClick={() => setSelectedCategory(null)}
-                            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all active:scale-95 border ${selectedCategory === null
-                                ? 'bg-[#FF6B2B] text-white border-[#FF6B2B] shadow-md shadow-[#FF6B2B]/30'
-                                : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20 hover:text-white'
+                            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all active:scale-95 border ${
+                                selectedCategory === null
+                                    ? 'bg-brand text-white border-brand shadow-brand'
+                                    : 'bg-light-surface dark:bg-white/5 border-light-border dark:border-white/8 text-light-muted dark:text-white/40 hover:border-brand/30 hover:text-brand'
                             }`}
                         >
                             <LayoutGrid size={13} /> Tout
@@ -526,9 +527,10 @@ const POS = () => {
                             <button
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(cat.id)}
-                                className={`px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest whitespace-nowrap transition-all active:scale-95 border ${selectedCategory === cat.id
-                                    ? 'bg-[#FF6B2B] text-white border-[#FF6B2B] shadow-md shadow-[#FF6B2B]/30'
-                                    : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/20 hover:text-white'
+                                className={`px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest whitespace-nowrap transition-all active:scale-95 border ${
+                                    selectedCategory === cat.id
+                                        ? 'bg-brand text-white border-brand shadow-brand'
+                                        : 'bg-light-surface dark:bg-white/5 border-light-border dark:border-white/8 text-light-muted dark:text-white/40 hover:border-brand/30 hover:text-brand'
                                 }`}
                             >
                                 {cat.name}
@@ -538,16 +540,16 @@ const POS = () => {
                 </div>
 
                 {/* ── Product Grid ── */}
-                <div className="flex-1 overflow-y-auto p-4 md:p-5 no-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 md:p-5 no-scrollbar bg-light-bg dark:bg-dark-900 transition-colors duration-200">
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 pb-6">
                         {filteredProducts.map(product => (
                             <div
                                 key={product.id}
                                 onClick={() => addToCart(product)}
-                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-[#1E2130] border border-white/5 hover:border-[#FF6B2B]/40 active:scale-95 transition-all duration-200 hover:shadow-xl hover:shadow-[#FF6B2B]/10"
+                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-light-surface dark:bg-dark-800 border border-light-border dark:border-white/5 hover:border-brand/30 active:scale-95 transition-all duration-200 hover:shadow-xl shadow-sm"
                             >
                                 {/* Image */}
-                                <div className="aspect-[4/3] w-full overflow-hidden bg-[#0F1117] relative">
+                                <div className="aspect-[4/3] w-full overflow-hidden bg-light-bg dark:bg-dark-900 relative">
                                     {product.image_url ? (
                                         <img
                                             src={getImageUrl(product.image_url)}
@@ -561,8 +563,8 @@ const POS = () => {
                                         </div>
                                     )}
                                     {/* Price badge */}
-                                    <div className="absolute bottom-2 right-2 bg-[#FF6B2B] px-2 py-0.5 rounded-lg shadow-lg">
-                                        <span className="text-[11px] font-black text-white">{parseFloat(product.price).toFixed(0)} <span className="text-[9px] font-bold opacity-80">MAD</span></span>
+                                    <div className="absolute bottom-2 right-2 rounded-lg px-2 py-0.5 shadow-lg" style={{ background: '#FC5C65' }}>
+                                        <span className="text-[11px] font-black text-white">{parseFloat(product.price).toFixed(0)} <span className="text-[9px] opacity-80">MAD</span></span>
                                     </div>
                                     {/* Hover overlay */}
                                     <div className="absolute inset-0 bg-[#FF6B2B]/0 group-hover:bg-[#FF6B2B]/10 transition-all duration-200 flex items-center justify-center">
@@ -573,7 +575,7 @@ const POS = () => {
                                 </div>
                                 {/* Name */}
                                 <div className="p-2.5">
-                                    <h3 className="text-[11px] font-bold text-slate-200 line-clamp-1 uppercase tracking-tight group-hover:text-white transition-colors">
+                                    <h3 className="text-[11px] font-bold text-light-text dark:text-slate-200 line-clamp-1 uppercase tracking-tight group-hover:text-brand transition-colors">
                                         {product.name}
                                     </h3>
                                 </div>
@@ -602,19 +604,19 @@ const POS = () => {
             {/* ═══════════════════════════════════════════
                 RIGHT PANEL: Order/Cart (35%)
             ═══════════════════════════════════════════ */}
-            <div className={`fixed lg:static top-0 right-0 h-full w-[90%] sm:w-[400px] lg:w-[35%] flex flex-col bg-[#1E2130] border-l border-white/5 shadow-2xl z-40 transition-transform duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+                <div className={`fixed lg:static top-0 right-0 h-full w-[90%] sm:w-[400px] lg:w-[35%] flex flex-col bg-light-card dark:bg-dark-800 border-l border-light-border dark:border-white/5 shadow-card z-40 transition-all duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
 
                 {/* Cart Header */}
-                <div className="flex h-[68px] items-center justify-between border-b border-white/5 px-5 shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-[#FF6B2B]/10 border border-[#FF6B2B]/20 p-2 rounded-xl text-[#FF6B2B]">
-                            <ShoppingCart size={18} />
+                <div className="flex h-[80px] items-center justify-between border-b border-light-border dark:border-white/5 px-6 shrink-0 bg-light-surface dark:bg-dark-700 transition-colors duration-200">
+                    <div className="flex items-center gap-4">
+                        <div className="border border-brand/20 p-3 rounded-xl bg-brand/10 text-brand">
+                            <ShoppingCart size={22} />
                         </div>
                         <div>
-                            <h2 className="text-sm font-black text-white uppercase tracking-widest">Panier</h2>
-                            <p className="text-[10px] text-slate-500 font-bold uppercase">
+                            <h2 className="text-base font-black text-light-text dark:text-white uppercase tracking-widest">Panier</h2>
+                            <p className="text-xs text-light-muted dark:text-white/40 font-bold uppercase">
                                 {cart.length} article{cart.length !== 1 ? 's' : ''}
-                                {activeOrderId && <span className="text-[#FF6B2B] ml-2 animate-pulse">#{activeOrderId}</span>}
+                                {activeOrderId && <span className="ml-2 animate-pulse text-accent">#{activeOrderId}</span>}
                             </p>
                         </div>
                     </div>
@@ -637,9 +639,9 @@ const POS = () => {
 
                 {/* Cart Table/Type Info */}
                 {(tableNumber || orderType === 'takeaway') && (
-                    <div className="flex items-center gap-2 px-5 py-2.5 bg-[#FF6B2B]/5 border-b border-[#FF6B2B]/10">
-                        <div className="w-2 h-2 rounded-full bg-[#FF6B2B] animate-pulse" />
-                        <span className="text-xs font-bold text-[#FF6B2B] uppercase tracking-wider">
+                    <div className={`flex items-center gap-3 px-6 py-3 border-b ${orderType === 'takeaway' ? 'bg-accent/5 border-accent/10' : 'bg-brand/5 border-brand/10'}`}>
+                        <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${orderType === 'takeaway' ? 'bg-accent' : 'bg-brand'}`} />
+                        <span className={`text-sm font-black uppercase tracking-wider ${orderType === 'takeaway' ? 'text-accent' : 'text-brand'}`}>
                             {orderType === 'takeaway' ? '🛍 À Emporter' : `📋 Table ${tableNumber}`}
                         </span>
                     </div>
@@ -648,52 +650,53 @@ const POS = () => {
                 {/* Cart Items */}
                 <div className="flex-1 overflow-y-auto p-4 no-scrollbar space-y-2">
                     {cart.length === 0 ? (
-                        <div className="flex h-full flex-col items-center justify-center text-slate-700 space-y-4">
+                        <div className="flex h-full flex-col items-center justify-center text-light-muted dark:text-dark-600 space-y-4">
                             <ShoppingCart size={60} strokeWidth={1} />
                             <div className="text-center">
                                 <p className="font-bold text-sm uppercase tracking-widest">Panier Vide</p>
-                                <p className="text-xs text-slate-600 mt-1">Sélectionnez des produits</p>
+                                <p className="text-xs mt-1">Sélectionnez des produits</p>
                             </div>
                         </div>
                     ) : (
                         cart.map((item, index) => (
-                            <div key={index} className={`rounded-2xl border p-3 transition-all ${item.existing
-                                ? 'bg-white/3 border-white/5 opacity-60'
-                                : 'bg-white/5 border-white/10 hover:border-[#FF6B2B]/30'
+                            <div key={index} className={`rounded-2xl border p-3 transition-all ${
+                                item.existing
+                                    ? 'bg-light-card dark:bg-white/3 border-light-border dark:border-white/5 opacity-60'
+                                    : 'bg-light-surface dark:bg-white/5 border-light-border dark:border-white/10 hover:border-brand/30'
                             }`}>
                                 <div className="flex justify-between items-start gap-2">
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-1.5 flex-wrap">
-                                            <h4 className="font-bold text-xs text-slate-200 uppercase tracking-tight truncate">
+                                        <h4 className="font-bold text-xs text-light-text dark:text-slate-200 uppercase tracking-tight truncate">
                                                 {item.name}
                                             </h4>
                                             {item.existing && (
                                                 <span className="text-[8px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 rounded-full font-bold shrink-0">ENVOYÉ</span>
                                             )}
                                         </div>
-                                        <div className="text-[11px] text-[#FF6B2B] font-bold mt-0.5">
+                                        <div className="text-[12px] font-black text-brand mt-1">
                                             {(item.price * item.quantity).toFixed(0)} MAD
                                         </div>
                                     </div>
                                     {!item.existing ? (
-                                        <div className="flex items-center gap-1 bg-[#0F1117] rounded-xl p-0.5 border border-white/5 ml-1 shrink-0">
-                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-all">
+                                        <div className="flex items-center gap-1 bg-light-bg dark:bg-dark-900 rounded-xl p-0.5 border border-light-border dark:border-white/5 ml-1 shrink-0">
+                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-1.5 text-light-muted dark:text-slate-400 hover:text-brand dark:hover:text-white hover:bg-light-card dark:hover:bg-white/10 rounded-lg transition-all">
                                                 <Minus size={13} />
                                             </button>
-                                            <span className="text-xs font-black min-w-[20px] text-center text-white">{item.quantity}</span>
-                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-all">
+                                            <span className="text-xs font-black min-w-[20px] text-center text-light-text dark:text-white">{item.quantity}</span>
+                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-1.5 text-light-muted dark:text-slate-400 hover:text-brand dark:hover:text-white hover:bg-light-card dark:hover:bg-white/10 rounded-lg transition-all">
                                                 <Plus size={13} />
                                             </button>
                                         </div>
                                     ) : (
-                                        <span className="text-xs font-black text-slate-500 px-2">×{item.quantity}</span>
+                                        <span className="text-xs font-black text-light-muted dark:text-slate-500 px-2">×{item.quantity}</span>
                                     )}
                                 </div>
                                 {!item.existing && (
                                     <input
                                         type="text"
                                         placeholder="Ajouter une note..."
-                                        className="w-full mt-2 bg-transparent text-[10px] text-slate-500 placeholder-slate-700 focus:outline-none focus:text-slate-300 border-b border-transparent focus:border-white/10 transition-colors"
+                                        className="w-full mt-2 bg-transparent text-[10px] text-light-muted dark:text-slate-500 placeholder-light-muted dark:placeholder-slate-700 focus:outline-none focus:text-brand border-b border-transparent focus:border-brand/20 transition-colors"
                                         value={item.notes}
                                         onChange={(e) => updateItemNote(item.product_id, e.target.value)}
                                     />
@@ -704,17 +707,17 @@ const POS = () => {
                 </div>
 
                 {/* Footer: Totals + Actions */}
-                <div className="bg-[#0F1117] border-t border-white/5 p-5 space-y-4 shrink-0">
+                <div className="bg-light-card dark:bg-dark-900 border-t border-light-border dark:border-white/5 p-5 space-y-4 shrink-0 transition-colors duration-200">
                     {/* Totals */}
                     <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        <div className="flex justify-between text-xs font-bold text-light-muted dark:text-white/30 uppercase tracking-wider">
                             <span>Sous-total</span>
                             <span>{subtotal.toFixed(2)} MAD</span>
                         </div>
-                        <div className="flex justify-between items-end border-t border-white/5 pt-3">
-                            <span className="text-sm font-black text-white uppercase tracking-widest">Total</span>
-                            <span className="text-3xl font-black text-[#FF6B2B] leading-none">
-                                {total.toFixed(0)}<span className="text-sm text-slate-500 font-bold ml-1">MAD</span>
+                        <div className="flex justify-between items-end border-t border-light-border dark:border-white/5 pt-3">
+                            <span className="text-sm font-black text-light-text dark:text-white uppercase tracking-widest">Total</span>
+                            <span className="text-4xl font-black leading-none text-brand">
+                                {total.toFixed(0)}<span className="text-lg text-light-muted dark:text-white/30 font-bold ml-1">MAD</span>
                             </span>
                         </div>
                     </div>
@@ -725,7 +728,8 @@ const POS = () => {
                         <button
                             onClick={handleSendToKitchen}
                             disabled={cart.length === 0 || cart.every(i => i.existing)}
-                            className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3.5 bg-white/5 border border-white/10 text-slate-300 hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:text-emerald-400 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3.5 border border-white/8 text-white/30 hover:bg-success/10 hover:border-success/30 hover:text-success transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                            style={{ background: 'rgba(255,255,255,0.03)' }}
                         >
                             <ChefHat size={19} />
                             <span className="text-[9px] font-black uppercase tracking-widest">Cuisine</span>
@@ -739,13 +743,16 @@ const POS = () => {
                                 (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) ||
                                 (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))
                             }
-                            className={`flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black uppercase tracking-wider text-xs transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed shadow-lg ${
-                                (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
-                                    ? 'bg-slate-700 text-slate-400'
+                            className={`flex items-center justify-center gap-2 rounded-2xl py-3.5 font-black uppercase tracking-wider text-xs transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed`}
+                            style={{
+                                background: (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
+                                    ? '#374151'
                                     : (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))
-                                        ? 'bg-red-500 text-white shadow-red-500/30 animate-pulse'
-                                        : 'bg-gradient-to-r from-[#FF6B2B] to-amber-500 text-white shadow-[#FF6B2B]/30 hover:shadow-[#FF6B2B]/50'
-                            }`}
+                                        ? '#FF7675'
+                                        : 'linear-gradient(135deg, #FC5C65, #E84250)',
+                                color: 'white',
+                                boxShadow: '0 4px 20px rgba(252,92,101,0.35)',
+                            }}
                         >
                             <Printer size={16} />
                             <span>

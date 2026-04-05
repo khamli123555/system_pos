@@ -20,15 +20,20 @@ const AppContent = () => {
   const showNav = user && location.pathname !== '/login' && location.pathname !== '/' && !location.pathname.startsWith('/menu');
 
   return (
-    <div className={`flex flex-col h-screen bg-white dark:bg-dark-950 font-sans text-slate-800 dark:text-gray-100 overflow-hidden ${showNav ? 'pb-[68px]' : ''}`}>
+    <div className="flex h-screen bg-light-bg dark:bg-dark-900 font-sans text-light-text dark:text-white overflow-hidden transition-colors duration-200">
       <Toaster position="top-right" toastOptions={{
         style: {
-          background: '#064e3b',
+          background: '#1E2130',
           color: '#fff',
+          border: '1px solid rgba(255,255,255,0.1)',
         },
       }} />
 
-      <div className="flex-1 overflow-y-auto w-full relative">
+      {/* Left sidebar nav — only when logged in */}
+      <GlobalBottomNav />
+
+      {/* Main content area — offset by sidebar width when nav is shown */}
+      <div className={`flex-1 overflow-hidden flex flex-col ${showNav ? 'ml-[72px]' : ''}`}>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
@@ -67,11 +72,10 @@ const AppContent = () => {
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </div>
-
-      <GlobalBottomNav />
     </div>
   );
 };
+
 
 function App() {
   return (
