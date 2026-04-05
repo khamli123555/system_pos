@@ -5,6 +5,7 @@ const { verifyToken, hasPermission } = require('../middleware/authMiddleware');
 const { PERMISSIONS } = require('../config/roles');
 
 router.post('/', verifyToken, hasPermission(PERMISSIONS.CREATE_ORDERS), orderController.createOrder); // Admin cannot do this anymore
+router.post('/public', orderController.createOrder); // Open route for QR scanner menus
 router.get('/', verifyToken, orderController.getAllOrders); // Open
 router.get('/:id', verifyToken, orderController.getOrderById); // Open
 router.put('/:id/status', verifyToken, hasPermission(PERMISSIONS.UPDATE_ORDER_STATUS), orderController.updateOrderStatus);

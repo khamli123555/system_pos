@@ -1,0 +1,5 @@
+﻿83710c8  admin suggestion name
+67a066d Fix: auto-fill typos in Login
+edac620 te
+7161826  login
+c2408e1 Feat: Migrate image uploads to Cloudinary for Railway persistence

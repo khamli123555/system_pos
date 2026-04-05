@@ -7,6 +7,35 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const app = express();
+const http = require('http');
+const { Server } = require('socket.io');
+
+const server = http.createServer(app);
+const io = new Server(server, {
+    cors: {
+        origin: "*", // Or specify exact frontend URLs for better security
+        methods: ["GET", "POST", "PUT", "DELETE"]
+    }
+});
+
+// Make io accessible in our routers
+app.set('io', io);
+
+// Handle Socket.io connections
+io.on('connection', (socket) => {
+    console.log('New client connected:', socket.id);
+
+    // Clients can join rooms (e.g., 'kitchen', 'cashier')
+    socket.on('join_room', (room) => {
+        socket.join(room);
+        console.log(`Socket ${socket.id} joined room ${room}`);
+    });
+
+    socket.on('disconnect', () => {
+        console.log('Client disconnected:', socket.id);
+    });
+});
+
 const PORT = process.env.PORT || 5000;
 
 // Middleware
@@ -42,8 +71,8 @@ const { sequelize } = require('./models');
 // Sync Database
 sequelize.sync({ alter: true }).then(() => {
     console.log('Database synced');
-    app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
+    server.listen(PORT, () => {
+        console.log(`Server is running with WebSocket on port ${PORT}`);
     });
 }).catch(err => {
     console.error('Unable to connect to the database:', err);

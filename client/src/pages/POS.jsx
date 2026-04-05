@@ -9,6 +9,7 @@ import AdminAuthorizationModal from '../components/AdminAuthorizationModal';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../contexts/AuthContext';
 import { PERMISSIONS } from '../config/roles';
+import socket from '../config/socket';
 
 const POS = () => {
     const [categories, setCategories] = useState([]);
@@ -140,60 +141,40 @@ const POS = () => {
         setPendingActiveOrder(null);
     };
 
-    // Polling for Ready Orders (Notification)
+    // Real-time Order Updates via Socket.io
     useEffect(() => {
-        const checkReadyOrders = async () => {
-            try {
-                const res = await API.get('/api/orders');
-                const readyOrders = res.data.filter(o => o.status === 'READY');
+        const handleOrderUpdated = (order) => {
+            if (order.status === 'READY') {
                 const notifiedKey = 'notified_orders';
-                const notified = JSON.parse(Number(sessionStorage.getItem(notifiedKey) || '[]'));
+                const notified = JSON.parse(sessionStorage.getItem(notifiedKey) || '[]');
+                
+                if (!notified.includes(order.id)) {
+                    // Audio Notification Fallback
+                    try {
+                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                        const osc = ctx.createOscillator();
+                        osc.connect(ctx.destination);
+                        osc.frequency.value = 850;
+                        osc.start();
+                        osc.stop(ctx.currentTime + 0.15);
+                    } catch (e) {}
 
-                readyOrders.forEach(order => {
-                    if (!notified.includes(order.id)) {
-                        try {
-                            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                            const osc = ctx.createOscillator();
-                            const gain = ctx.createGain();
-                            osc.connect(gain);
-                            gain.connect(ctx.destination);
-                            osc.type = 'sine';
-                            osc.frequency.value = 850;
-                            gain.gain.setValueAtTime(0.2, ctx.currentTime);
-
-                            // Play a double beep
-                            osc.start(ctx.currentTime);
-                            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.15);
-                            osc.stop(ctx.currentTime + 0.15);
-
-                            const osc2 = ctx.createOscillator();
-                            const gain2 = ctx.createGain();
-                            osc2.connect(gain2);
-                            gain2.connect(ctx.destination);
-                            osc2.type = 'sine';
-                            osc2.frequency.value = 850;
-                            gain2.gain.setValueAtTime(0.2, ctx.currentTime + 0.25);
-
-                            osc2.start(ctx.currentTime + 0.25);
-                            gain2.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.4);
-                            osc2.stop(ctx.currentTime + 0.4);
-                        } catch (e) { }
-
-                        toast.success(`Commande #${order.id} (Table ${order.table_number}) est PRÊTE !`, {
-                            duration: 5000,
-                            icon: '🔔',
-                            style: { background: '#059669', color: '#fff', fontWeight: 'bold' }
-                        });
-                        notified.push(order.id);
-                    }
-                });
-                sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
-
-            } catch (err) { }
+                    toast.success(`Commande #${order.id} (Table ${order.table_number || 'Emporter'}) est PRÊTE !`, {
+                        duration: 5000,
+                        icon: '🔔',
+                        style: { background: '#059669', color: '#fff', fontWeight: 'bold' }
+                    });
+                    notified.push(order.id);
+                    sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
+                }
+            }
         };
 
-        const interval = setInterval(checkReadyOrders, 10000);
-        return () => clearInterval(interval);
+        socket.on('order_updated', handleOrderUpdated);
+
+        return () => {
+            socket.off('order_updated', handleOrderUpdated);
+        };
     }, []);
 
     // Cart Logic

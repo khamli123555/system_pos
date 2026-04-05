@@ -3,6 +3,7 @@ import API from '../config/api';
 import { ChefHat, Clock, CheckCircle, AlertCircle, Flame, Timer, Check, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AuthContext } from '../contexts/AuthContext';
+import socket from '../config/socket';
 
 const KitchenView = () => {
     const [orders, setOrders] = useState([]);
@@ -35,8 +36,23 @@ const KitchenView = () => {
     useEffect(() => {
         if (user) {
             fetchOrders();
-            const interval = setInterval(fetchOrders, 10000);
-            return () => clearInterval(interval);
+            
+            const handleNewOrder = () => {
+                fetchOrders();
+                toast('Nouvelle Commande reçue !', { icon: '🔥', style: { background: '#f97316', color: '#fff' } });
+            };
+
+            const handleOrderUpdated = () => {
+                fetchOrders();
+            };
+
+            socket.on('new_order', handleNewOrder);
+            socket.on('order_updated', handleOrderUpdated);
+
+            return () => {
+                socket.off('new_order', handleNewOrder);
+                socket.off('order_updated', handleOrderUpdated);
+            };
         }
     }, [user]);
 

@@ -1,0 +1,82 @@
+﻿
+> server@1.0.0 build
+> vite build
+
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32mÔ£ô[39m 22 modules transformed.
+node.exe : [31mÔ£ù[39m 
+Build failed in 1.34s
+Au caractère Ligne:1 : 1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: ([31mÔ£  
+  ù[39m Build failed in 1   
+ .34s:String) [], RemoteE    
+xception
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+[31merror during build:
+[31m[vite:esbuild] 
+Transform failed with 1 
+error:
+C:/systme_pos/client/src/page
+s/KitchenView.jsx:253:18: 
+ERROR: Unterminated regular 
+expression[31m
+file: [36mC:/systme_pos/clie
+nt/src/pages/KitchenView.jsx:
+253:18[31m
+[33m
+[33mUnterminated regular 
+expression[33m
+251 |                        
+  )}
+252 |                      
+</div>
+253 |              </div>
+    |                    ^
+254 |          </div>
+255 |      );
+[31m
+    at failureErrorWithLog (C
+:\systme_pos\client\node_modu
+les\esbuild\lib\main.js:1467:
+15)
+    at C:\systme_pos\client\n
+ode_modules\esbuild\lib\main.
+js:736:50
+    at 
+responseCallbacks.<computed> 
+(C:\systme_pos\client\node_mo
+dules\esbuild\lib\main.js:603
+:9)
+    at handleIncomingPacket (
+C:\systme_pos\client\node_mod
+ules\esbuild\lib\main.js:658:
+12)
+    at Socket.readFromStdout 
+(C:\systme_pos\client\node_mo
+dules\esbuild\lib\main.js:581
+:7)
+    at Socket.emit 
+(node:events:508:28)
+    at addChunk (node:interna
+l/streams/readable:559:12)
+    at 
+readableAddChunkPushByteMode 
+(node:internal/streams/readab
+le:510:3)
+    at Readable.push (node:in
+ternal/streams/readable:390:5
+)
+    at Pipe.onStreamRead (nod
+e:internal/stream_base_common
+s:189:23)[39m

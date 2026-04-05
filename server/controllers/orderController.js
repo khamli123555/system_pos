@@ -86,6 +86,11 @@ exports.createOrder = async (req, res) => {
             include: [{ model: OrderItem, include: [Product] }]
         });
 
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('new_order', fullOrder);
+        }
+
         res.status(201).json(fullOrder);
     } catch (error) {
         console.error('CREATE ORDER ERROR:', error); // Detail log
@@ -165,7 +170,16 @@ exports.updateOrderStatus = async (req, res) => {
         if (payment_method) updates.payment_method = payment_method;
 
         await order.update(updates);
-        res.json(order);
+
+        const updatedOrder = await Order.findByPk(order.id, {
+            include: [{ model: OrderItem, include: [Product] }]
+        });
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('order_updated', updatedOrder);
+        }
+
+        res.json(updatedOrder);
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
     }
@@ -317,6 +331,12 @@ exports.addItemsToOrder = async (req, res) => {
         const updatedOrder = await Order.findByPk(order.id, {
             include: [{ model: OrderItem, include: [Product] }]
         });
+
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('order_updated', updatedOrder);
+        }
+
         res.json(updatedOrder);
 
     } catch (error) {

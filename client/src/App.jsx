@@ -6,6 +6,7 @@ import Reports from './pages/Reports';
 import POS from './pages/POS';
 import KitchenView from './pages/KitchenView';
 import CashierDashboard from './pages/CashierDashboard';
+import MobileMenu from './pages/MobileMenu';
 import PrivateRoute from './components/PrivateRoute';
 import Sidebar from './components/Sidebar';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -33,6 +34,7 @@ const AppContent = () => {
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/menu/:tableNumber" element={<MobileMenu />} />
 
           <Route path="/dashboard" element={
             <PrivateRoute requiredPermission={PERMISSIONS.MANAGE_SETTINGS}>
