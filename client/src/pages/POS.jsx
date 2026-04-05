@@ -428,15 +428,20 @@ const POS = () => {
     };
 
     return (
-        <div className="flex h-screen overflow-hidden bg-dark-950 font-sans text-gray-100">
+        <div className="flex h-full overflow-hidden bg-dark-950 font-sans text-gray-100">
             {/* Left Sidebar: Categories & Products */}
             <div className="flex w-full lg:w-3/4 flex-col border-r border-clair-border dark:border-dark-800 transition-colors duration-300">
                 {/* Header Section */}
-                <div className="flex h-auto lg:h-20 flex-col md:flex-row items-center justify-between bg-clair-card/90 dark:bg-dark-900/80 backdrop-blur-md px-4 lg:px-6 py-4 lg:py-0 shadow-lg border-b border-clair-border dark:border-dark-800 z-10 transition-colors duration-300 gap-4">
+                <div className="flex shrink-0 h-auto lg:h-[76px] flex-col md:flex-row items-center justify-between bg-white dark:bg-dark-950/80 backdrop-blur-3xl px-4 lg:px-6 py-4 lg:py-0 border-b border-gray-100 dark:border-white/5 z-10 transition-colors gap-4">
                     <div className="flex items-center justify-between w-full md:w-auto gap-3">
-                        <h1 className="text-xl font-black uppercase tracking-widest text-orange-500 dark:text-accent-500">
-                            POS <span className="inline text-emerald-600 dark:text-emerald-500">System</span>
-                        </h1>
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-emerald-500/10 flex items-center justify-center border border-orange-200 dark:border-emerald-500/20">
+                                <Utensils className="text-orange-500 dark:text-emerald-500" size={20} />
+                            </div>
+                            <h1 className="text-2xl font-black tracking-tighter text-slate-900 dark:text-white uppercase">
+                                POS <span className="text-orange-500 dark:text-emerald-400">NTT</span>
+                            </h1>
+                        </div>
                     </div>
 
                     <div className="flex w-full md:flex-1 max-w-lg mx-0 md:mx-8 gap-4 order-3 md:order-none">
@@ -503,8 +508,8 @@ const POS = () => {
                 </div>
 
                 {/* Categories Bar */}
-                <div className="flex-1 overflow-hidden flex flex-col bg-clair-cream dark:bg-dark-950 transition-colors duration-300">
-                    <div className="p-4 md:p-6 pb-2 border-b border-clair-border dark:border-dark-800 bg-gray-50/50 dark:bg-dark-900/30 overflow-x-auto no-scrollbar transition-colors">
+                <div className="flex-1 overflow-hidden flex flex-col bg-slate-50 dark:bg-dark-950 transition-colors duration-300 relative">
+                    <div className="px-4 md:px-6 py-3 border-b border-gray-200 dark:border-white/5 bg-white/50 dark:bg-dark-900/30 overflow-x-auto no-scrollbar transition-colors shrink-0 backdrop-blur-sm">
                         <div className="flex gap-2 pb-2 min-w-max">
                             <button
                                 onClick={() => setSelectedCategory(null)}
@@ -530,15 +535,15 @@ const POS = () => {
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-2 md:p-6 no-scrollbar relative w-full mb-20 lg:mb-0">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-3 md:gap-5">
+                    <div className="flex-1 overflow-y-auto p-4 md:p-6 no-scrollbar w-full">
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5 pb-10">
                             {filteredProducts.map(product => (
                                 <div
                                     key={product.id}
                                     onClick={() => addToCart(product)}
                                     className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-emerald-900/10 border border-clair-border dark:border-dark-800 p-3 transition-all hover:bg-orange-50 dark:hover:bg-emerald-800/20 hover:border-orange-300 dark:hover:border-accent-500/50 active:scale-95 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 dark:hover:shadow-accent-900/10"
                                 >
-                                    <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-clair-card dark:bg-dark-900/50 relative">
+                                    <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-slate-100 dark:bg-dark-900/50 relative">
                                         {product.image_url ? (
                                             <img
                                                 src={getImageUrl(product.image_url)}
@@ -574,8 +579,8 @@ const POS = () => {
             )}
 
             {/* Right Sidebar: Cart */}
-            <div className={`fixed lg:static top-0 right-0 h-full w-[85%] sm:w-96 lg:w-1/4 flex flex-col bg-clair-card dark:bg-dark-900 border-l border-clair-border dark:border-emerald-900 shadow-2xl z-40 transition-transform duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
-                <div className="flex h-20 items-center justify-between border-b border-clair-border dark:border-dark-800 px-4 lg:px-6 bg-emerald-50 dark:bg-emerald-950/20 transition-colors shrink-0">
+            <div className={`fixed lg:static top-0 right-0 h-full w-[90%] sm:w-[400px] lg:w-1/4 flex flex-col bg-white dark:bg-[#0a0a0a] border-l border-gray-200 dark:border-white/5 shadow-2xl z-40 transition-transform duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+                <div className="flex h-[76px] items-center justify-between border-b border-gray-100 dark:border-white/5 px-4 lg:px-6 bg-slate-50 dark:bg-white/5 transition-colors shrink-0">
                     <div className="flex items-center gap-2 lg:gap-3">
                         <div className="bg-emerald-100 dark:bg-emerald-500/10 p-2 rounded-lg text-emerald-600 dark:text-emerald-500">
                             <ShoppingCart size={20} />

@@ -8,8 +8,7 @@ import KitchenView from './pages/KitchenView';
 import CashierDashboard from './pages/CashierDashboard';
 import MobileMenu from './pages/MobileMenu';
 import PrivateRoute from './components/PrivateRoute';
-import Sidebar from './components/Sidebar';
-import MobileBottomNav from './components/MobileBottomNav';
+import GlobalBottomNav from './components/GlobalBottomNav';
 import { Toaster } from 'react-hot-toast';
 import { PERMISSIONS } from './config/roles';
 import { AuthContext } from './contexts/AuthContext';
@@ -17,10 +16,9 @@ import { useContext } from 'react';
 
 const AppContent = () => {
   const { user } = useContext(AuthContext);
-  const showSidebar = user && (user.role === 'admin' || user.role === 'cashier');
 
   return (
-    <div className="flex min-h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden">
+    <div className="flex flex-col h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden pb-20 md:pb-[72px]">
       <Toaster position="top-right" toastOptions={{
         style: {
           background: '#064e3b',
@@ -28,9 +26,7 @@ const AppContent = () => {
         },
       }} />
 
-      {showSidebar && <Sidebar />}
-
-      <div className={`flex-1 h-screen overflow-y-auto w-full ${!showSidebar ? 'pb-20 lg:pb-20' : 'pb-20 lg:pb-0'}`}>
+      <div className="flex-1 overflow-y-auto w-full relative">
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
@@ -70,7 +66,7 @@ const AppContent = () => {
         </Routes>
       </div>
 
-      <MobileBottomNav />
+      <GlobalBottomNav />
     </div>
   );
 };
