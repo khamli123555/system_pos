@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import API from '../config/api';
-import { BarChart, DollarSign, Calendar, TrendingUp, ArrowUpRight, ArrowDownRight, Download, ShoppingBag, Package, Receipt } from 'lucide-react';
+import { BarChart as BarChartIcon, DollarSign, Calendar, TrendingUp, ArrowUpRight, ArrowDownRight, Download, ShoppingBag, Package, Receipt, FileSpreadsheet } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
+import toast from 'react-hot-toast';
 
 const Reports = () => {
     const [orders, setOrders] = useState([]);
@@ -10,13 +12,13 @@ const Reports = () => {
     const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]); // Default to today
 
     useEffect(() => {
-        fetchOrders(); // Renamed from fetchPayments
+        fetchOrders();
     }, []);
 
-    const fetchOrders = async () => { // Renamed from fetchPayments
+    const fetchOrders = async () => {
         try {
             const res = await API.get('/api/orders');
-            setOrders(Array.isArray(res.data) ? res.data : []); // Store all orders safely
+            setOrders(Array.isArray(res.data) ? res.data : []);
         } catch (err) {
             console.error(err);
         }
@@ -35,12 +37,27 @@ const Reports = () => {
         return orderDateStr >= startDate && orderDateStr <= endDate;
     }) : [];
 
-    // Use filteredOrders for all calculations below
-    const paidOrders = filteredOrders; // maintain existing variable name for minimal refactor, or rename below
-    const totalRevenue = filteredOrders.reduce((sum, order) => {
-        const amount = parseFloat(order.total_amount);
-        return sum + (isNaN(amount) ? 0 : amount);
-    }, 0);
+    const paidOrders = filteredOrders;
+    
+    let totalRevenue = 0;
+    const salesByCategoryMap = {};
+
+    paidOrders.forEach(order => {
+        const orderTotal = parseFloat(order.total_amount) || 0;
+        totalRevenue += orderTotal;
+
+        order.OrderItems?.forEach(item => {
+            const catName = item.Product?.Category?.name || 'Autres';
+            const itemTotal = parseFloat(item.price_at_time || 0) * (parseInt(item.quantity) || 1);
+            salesByCategoryMap[catName] = (salesByCategoryMap[catName] || 0) + itemTotal;
+        });
+    });
+
+    const categoryData = Object.keys(salesByCategoryMap).map(key => ({
+        name: key,
+        value: salesByCategoryMap[key]
+    })).sort((a, b) => b.value - a.value);
+
     const totalOrders = paidOrders.length;
     const averageOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
@@ -69,7 +86,7 @@ const Reports = () => {
             const tableColumn = ["ID", "Date", "Table", "Type", "Total (MAD)", "Méthode"];
             const tableRows = [];
 
-            paidOrders.forEach(order => { // Use paidOrders for the table
+            paidOrders.forEach(order => {
                 const orderData = [
                     order.id,
                     new Date(order.createdAt).toLocaleDateString(),
@@ -98,12 +115,43 @@ const Reports = () => {
         }
     };
 
+    const exportToCSV = () => {
+        try {
+            const headers = ["ID", "Date", "Heure", "Table", "Type", "Total (MAD)", "Methode"];
+            const rows = paidOrders.map(order => [
+                order.id,
+                new Date(order.createdAt).toISOString().split('T')[0],
+                new Date(order.createdAt).toLocaleTimeString(),
+                order.table_number || 'N/A',
+                order.order_type,
+                parseFloat(order.total_amount).toFixed(2),
+                order.payment_method || '-'
+            ]);
+            
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
+                + headers.join(";") + "\n"
+                + rows.map(e => e.join(";")).join("\n");
+                
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `rapport_ventes_${startDate}_${endDate}.csv`);
+            document.body.appendChild(link); // Required for FF
+            link.click();
+            link.remove();
+            toast.success("Rapport CSV exporté !");
+        } catch (error) {
+            console.error("CSV Export Error:", error);
+            toast.error("Échec de l'export CSV");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-8 font-sans transition-colors duration-300">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 bg-white dark:bg-dark-900/30 p-5 rounded-2xl border border-clair-border dark:border-dark-800 backdrop-blur-md shadow-sm dark:shadow-2xl transition-colors">
                 <div className="flex items-center gap-4">
                     <div className="bg-orange-100 dark:bg-emerald-800 p-3 rounded-xl uppercase">
-                        <BarChart className="text-orange-500 dark:text-orange-400" />
+                        <BarChartIcon className="text-orange-500 dark:text-orange-400" />
                     </div>
                     <div>
                         <h1 className="text-2xl font-black uppercase tracking-widest text-orange-600 dark:text-emerald-400">Rapports de Vente</h1>
@@ -112,12 +160,20 @@ const Reports = () => {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-4 md:mt-0">
-                    <button
-                        onClick={exportToPDF}
-                        className="flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white px-4 py-3 sm:py-2 rounded-xl font-bold transition-all shadow-md active:scale-95"
-                    >
-                        <Download size={18} /> <span className="sm:hidden">PDF</span><span className="hidden sm:inline">Exporter PDF</span>
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={exportToPDF}
+                            className="flex-1 flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white px-4 py-3 sm:py-2 rounded-xl font-bold transition-all shadow-md active:scale-95"
+                        >
+                            <Download size={18} /> <span className="sm:hidden">PDF</span><span className="hidden sm:inline">PDF</span>
+                        </button>
+                        <button
+                            onClick={exportToCSV}
+                            className="flex-1 flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 dark:bg-accent-600 dark:hover:bg-accent-500 text-white px-4 py-3 sm:py-2 rounded-xl font-bold transition-all shadow-md active:scale-95"
+                        >
+                            <FileSpreadsheet size={18} /> <span className="sm:hidden">CSV</span><span className="hidden sm:inline">CSV</span>
+                        </button>
+                    </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-clair-card dark:bg-emerald-900/60 p-2 rounded-xl border border-clair-border dark:border-dark-800 transition-colors w-full sm:w-auto">
                         <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-dark-900/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors flex-1">
                             <span className="text-[10px] font-bold text-orange-500 dark:text-emerald-500 uppercase">Du</span>
@@ -176,6 +232,30 @@ const Reports = () => {
                     </div>
                     <p className="text-gray-500 dark:text-emerald-600 text-[10px] font-black uppercase tracking-widest">Panier Moyen</p>
                     <p className="text-3xl font-black text-clair-dark dark:text-white italic mt-1">{paidOrders.length > 0 ? (totalRevenue / paidOrders.length).toFixed(0) : 0} <span className="text-sm">MAD</span></p>
+                </div>
+            </div>
+
+            {/* Ventes par Catégorie Chart */}
+            <div className="mb-10 rounded-2xl bg-white dark:bg-emerald-900/10 border border-clair-border dark:border-dark-800 p-6 shadow-md dark:shadow-2xl">
+                <h2 className="text-lg font-black uppercase tracking-widest text-clair-dark dark:text-white mb-6">Ventes par Catégorie</h2>
+                <div className="h-80 w-full">
+                    {categoryData.length > 0 ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={categoryData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" className="dark:stroke-dark-800" />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6B7280', fontSize: 12, fontWeight: 'bold' }} />
+                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6B7280', fontSize: 12, fontWeight: 'bold' }} tickFormatter={(value) => `${value} MAD`} />
+                                <RechartsTooltip 
+                                    cursor={{ fill: 'rgba(233, 69, 96, 0.1)' }} // Theme accent hover
+                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)' }}
+                                    formatter={(value) => [`${parseFloat(value).toFixed(2)} MAD`, 'Revenu']}
+                                />
+                                <Bar dataKey="value" fill="#E94560" radius={[6, 6, 0, 0]} barSize={40} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    ) : (
+                         <div className="flex items-center justify-center h-full text-gray-400 font-bold uppercase tracking-widest text-sm">Aucune donnée disponible</div>
+                    )}
                 </div>
             </div>
 
