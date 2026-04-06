@@ -157,12 +157,32 @@ const POS = () => {
                 }
                 return prev;
             });
+            // Kitchen bumped -> Order ready
+            if (order.status === 'READY') {
+                 toast(`Commande Table ${order.table_number || 'Emporter'} prête !`, { icon: '🔔', duration: 5000, style: { background: '#10B981', color: '#fff' } });
+            }
+        };
+
+        const handleWaiterCalled = (data) => {
+            toast(`Le serveur est demandé à la Table ${data.tableNumber || '?'}`, {
+                icon: '🛎️', duration: 6000, style: { background: '#E94560', color: '#fff' }
+            });
+            try {
+                const audio = new window.AudioContext();
+                const osc = audio.createOscillator();
+                osc.connect(audio.destination);
+                osc.frequency.setValueAtTime(600, audio.currentTime);
+                osc.start();
+                osc.stop(audio.currentTime + 0.3);
+            } catch (e) { }
         };
 
         socket.on('order_updated', handleOrderUpdated);
+        socket.on('waiter_called', handleWaiterCalled);
 
         return () => {
             socket.off('order_updated', handleOrderUpdated);
+            socket.off('waiter_called', handleWaiterCalled);
         };
     }, []);
 

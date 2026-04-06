@@ -14,10 +14,12 @@ const AuditLog = sequelize.define('AuditLog', {
     action: {
         type: DataTypes.STRING,
         allowNull: false,
+        defaultValue: 'unknown',
     },
     entity: {
         type: DataTypes.STRING,
         allowNull: false,
+        defaultValue: 'unknown',
     },
     entityId: {
         type: DataTypes.INTEGER,
@@ -33,7 +35,7 @@ const AuditLog = sequelize.define('AuditLog', {
     }
 }, {
     timestamps: true,
-    updatedAt: false, // We only care about createdAt for logs
+    updatedAt: false,
 });
 
 module.exports = AuditLog;

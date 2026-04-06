@@ -1,6 +1,6 @@
 const multer = require('multer');
-const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
 require('dotenv').config();
 
 cloudinary.config({
@@ -9,14 +9,20 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-const storage = new CloudinaryStorage({
+// multer-storage-cloudinary v4+ may export differently — handle both
+let StorageClass = CloudinaryStorage;
+if (!StorageClass) {
+    StorageClass = require('multer-storage-cloudinary');
+}
+
+const storage = new StorageClass({
     cloudinary: cloudinary,
     params: {
         folder: 'systme_pos',
-        allowedFormats: ['jpg', 'png', 'jpeg', 'webp'],
+        allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
     },
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({ storage });
 
 module.exports = upload;

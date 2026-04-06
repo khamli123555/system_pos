@@ -1,0 +1,33 @@
+module.exports = {
+  apps: [
+    {
+      name: 'pos-server',
+      script: './server/index.js',
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      max_memory_restart: '1G',
+      env: {
+        NODE_ENV: 'development'
+      },
+      env_production: {
+        NODE_ENV: 'production'
+      }
+    },
+    {
+      name: 'pos-client',
+      script: 'npm',
+      args: 'run preview',
+      cwd: './client',
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      env: {
+        NODE_ENV: 'development'
+      },
+      env_production: {
+        NODE_ENV: 'production'
+      }
+    }
+  ]
+};
