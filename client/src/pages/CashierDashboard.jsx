@@ -3,7 +3,7 @@ import API from '../config/api';
 import {
     LayoutDashboard, DollarSign, Clock, CreditCard, Power,
     Search, Table as TableIcon, CheckCircle2, RotateCcw,
-    Banknote, RefreshCw, Receipt, Calendar, X
+    Banknote, RefreshCw, Receipt, Calendar, X, Printer
 } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
 import OrderDetailsModal from '../components/OrderDetailsModal';
@@ -425,12 +425,28 @@ const CashierDashboard = () => {
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-xl font-black text-clair-dark dark:text-white uppercase tracking-tighter">#{order.id}</span>
                                                 </div>
-                                                <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse shadow-md' :
-                                                    (order.status === 'PAID' || order.status === 'paid') ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
-                                                        order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
-                                                            'bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400'
-                                                    }`}>
-                                                    {order.status === 'READY_FOR_PAYMENT' ? 'Urgent' : order.status}
+                                                <div className="flex gap-2 items-center">
+                                                    {(order.status === 'PAID' || order.status === 'paid') && (
+                                                        <button 
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setSelectedOrder(order);
+                                                                setShowReceipt(true);
+                                                                setAutoPrint(true);
+                                                            }}
+                                                            className="p-1.5 rounded-md bg-gray-100 dark:bg-dark-800 text-gray-500 hover:text-clair-dark dark:hover:text-white border border-clair-border dark:border-dark-800 transition-colors shadow-sm"
+                                                            title="Impression Rapide"
+                                                        >
+                                                            <Printer size={12} />
+                                                        </button>
+                                                    )}
+                                                    <div className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${order.status === 'READY_FOR_PAYMENT' ? 'bg-red-500 text-white animate-pulse shadow-md' :
+                                                        (order.status === 'PAID' || order.status === 'paid') ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400' :
+                                                            order.status === 'REFUNDED' ? 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400' :
+                                                                'bg-gray-100 dark:bg-dark-800 text-gray-500 dark:text-gray-400'
+                                                        }`}>
+                                                        {order.status === 'READY_FOR_PAYMENT' ? 'Urgent' : order.status}
+                                                    </div>
                                                 </div>
                                             </div>
 

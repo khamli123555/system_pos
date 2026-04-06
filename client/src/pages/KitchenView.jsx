@@ -11,12 +11,36 @@ const KitchenView = () => {
     const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL', 'PREPARING', 'READY'
     const [loading, setLoading] = useState(true);
     const { user } = useContext(AuthContext);
+    
+    // Bump state (local memory)
+    const [bumpedItems, setBumpedItems] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem('bumpedItems')) || {};
+        } catch {
+            return {};
+        }
+    });
 
     const isReadOnly = user?.role === 'waiter';
 
+    // Play Alert Sound
+    const playAlertSound = () => {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+            gain.gain.value = 0.1;
+            osc.start();
+            osc.stop(ctx.currentTime + 0.2);
+        } catch (e) { }
+    };
+
     const fetchOrders = async () => {
         try {
-            // If user is a waiter, filter by their ID so they only see their orders
             const endpoint = user?.role === 'waiter'
                 ? `/api/orders?userId=${user.id}`
                 : '/api/orders';
@@ -38,6 +62,7 @@ const KitchenView = () => {
             fetchOrders();
             
             const handleNewOrder = () => {
+                playAlertSound();
                 fetchOrders();
             };
 
@@ -63,6 +88,21 @@ const KitchenView = () => {
         } catch (err) {
             toast.error('Erreur mise à jour statut');
         }
+    };
+
+    const toggleBump = (orderId, itemId) => {
+        if (isReadOnly) return;
+        setBumpedItems(prev => {
+            const updated = {
+                ...prev,
+                [orderId]: {
+                    ...(prev[orderId] || {}),
+                    [itemId]: !(prev[orderId]?.[itemId])
+                }
+            };
+            localStorage.setItem('bumpedItems', JSON.stringify(updated));
+            return updated;
+        });
     };
 
     const getStationIcon = () => {
@@ -153,7 +193,21 @@ const KitchenView = () => {
                                 if (stationItems.length === 0) return null;
 
                                 const elapsed = getElapsedTime(order.createdAt);
-                                const isLate = elapsed > 15; // 15 mins late
+                                
+                                let timerColorClass = 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-500'; // <10m
+                                if (elapsed >= 20) {
+                                    timerColorClass = 'bg-red-100 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-500 animate-pulse';
+                                } else if (elapsed >= 10) {
+                                    timerColorClass = 'bg-yellow-100 dark:bg-yellow-500/10 border-yellow-300 dark:border-yellow-500/30 text-yellow-600 dark:text-yellow-500';
+                                }
+
+                                // Group items by category name
+                                const groupedItems = stationItems.reduce((acc, item) => {
+                                    const cat = item.Product?.Category?.name || 'Autres';
+                                    if (!acc[cat]) acc[cat] = [];
+                                    acc[cat].push(item);
+                                    return acc;
+                                }, {});
 
                                 return (
                                     <div key={order.id} className={`flex flex-col rounded-3xl overflow-hidden shadow-lg transition-all border-2 ${order.status === 'PREPARING'
@@ -179,30 +233,53 @@ const KitchenView = () => {
                                                 <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
                                                     {order.table_number === 'Emporter' ? 'Client' : `Table ${order.table_number}`}
                                                 </p>
+                                                {order.waiterNote && (
+                                                    <p className="text-xs font-bold text-orange-500 uppercase tracking-widest mt-1">
+                                                        Note: {order.waiterNote}
+                                                    </p>
+                                                )}
                                             </div>
 
-                                            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${isLate ? 'bg-red-100 dark:bg-red-500/10 border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-500' : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-500'
-                                                }`}>
+                                            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${timerColorClass}`}>
                                                 <Timer size={14} />
                                                 <span className="text-sm font-black">{elapsed}m</span>
                                             </div>
                                         </div>
 
-                                        {/* Items List */}
-                                        <div className="flex-1 p-5 space-y-4">
-                                            {stationItems.map((item, idx) => (
-                                                <div key={idx} className="flex gap-4 items-start">
-                                                    <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-clair-cream dark:bg-dark-900 border border-clair-border dark:border-dark-800 flex items-center justify-center font-black text-clair-dark dark:text-white text-sm">
-                                                        {item.quantity}
-                                                    </div>
-                                                    <div className="flex-1 pt-0.5">
-                                                        <p className="font-bold text-sm text-clair-dark dark:text-gray-200 uppercase tracking-tight leading-tight">{item.Product?.name}</p>
-                                                        {item.notes && (
-                                                            <div className="mt-1.5 flex items-start gap-1.5 text-orange-700 dark:text-accent-400 bg-orange-50 dark:bg-accent-500/5 p-2 rounded-lg border border-orange-200 dark:border-accent-500/10">
-                                                                <AlertCircle size={12} className="mt-0.5 flex-shrink-0" />
-                                                                <p className="text-xs italic font-semibold leading-snug">{item.notes}</p>
-                                                            </div>
-                                                        )}
+                                        {/* Items List Grouped by Category */}
+                                        <div className="flex-1 p-5 overflow-y-auto space-y-4">
+                                            {Object.entries(groupedItems).map(([categoryName, items]) => (
+                                                <div key={categoryName} className="mb-4">
+                                                    <h4 className="text-[10px] font-black uppercase text-brand border-b border-brand/20 pb-1 mb-2 tracking-widest">{categoryName}</h4>
+                                                    <div className="space-y-3">
+                                                        {items.map((item, idx) => {
+                                                            const isBumped = bumpedItems[order.id]?.[item.id];
+                                                            return (
+                                                                <div 
+                                                                    key={item.id || idx} 
+                                                                    onClick={() => toggleBump(order.id, item.id)}
+                                                                    className={`flex gap-4 items-start cursor-pointer transition-all p-2 -mx-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 ${isBumped ? 'opacity-40 grayscale' : ''}`}
+                                                                >
+                                                                    <div className={`flex-shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center font-black text-sm ${isBumped ? 'bg-gray-200 border-gray-300 text-gray-500' : 'bg-clair-cream dark:bg-dark-900 border-clair-border dark:border-dark-800 text-clair-dark dark:text-white'}`}>
+                                                                        {item.quantity}
+                                                                    </div>
+                                                                    <div className="flex-1 pt-0.5">
+                                                                        <p className={`font-bold text-sm uppercase tracking-tight leading-tight ${isBumped ? 'line-through text-gray-500' : 'text-clair-dark dark:text-gray-200'}`}>
+                                                                            {item.Product?.name}
+                                                                        </p>
+                                                                        {item.modifiers && (
+                                                                             <p className="text-xs font-bold text-brand mt-0.5">+ {item.modifiers}</p>
+                                                                        )}
+                                                                        {item.notes && (
+                                                                            <div className="mt-1.5 flex items-start gap-1.5 text-orange-700 dark:text-accent-400 bg-orange-50 dark:bg-accent-500/5 p-2 rounded-lg border border-orange-200 dark:border-accent-500/10">
+                                                                                <AlertCircle size={12} className="mt-0.5 flex-shrink-0" />
+                                                                                <p className="text-xs italic font-semibold leading-snug">{item.notes}</p>
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
                                                     </div>
                                                 </div>
                                             ))}
