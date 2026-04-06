@@ -31,37 +31,37 @@ const GlobalBottomNav = () => {
             to:    '/pos',
             icon:  UtensilsCrossed,
             label: 'Caisse',
-            color: '#FC5C65',
+            color: '#6366F1', // Indigo primary
         }] : []),
         ...(isWaiter ? [{
-            to:    '/mes-envois',
+            to:    '/kitchen',
             icon:  ListOrdered,
             label: 'Envois',
-            color: '#FC5C65',
+            color: '#6366F1', // Indigo primary
         }] : []),
         ...(isAdmin || isKitchen ? [{
             to:    '/kitchen',
             icon:  ChefHat,
             label: 'Cuisine',
-            color: '#44BD32',
+            color: '#10B981', // Emerald accent
         }] : []),
         ...(isAdmin || isCashier ? [{
             to:    '/cashier',
             icon:  Clock,
             label: 'Caissier',
-            color: '#4B6584',
+            color: '#F59E0B', // Amber
         }] : []),
         ...(isAdmin ? [{
             to:    '/dashboard',
             icon:  LayoutDashboard,
             label: 'Dashboard',
-            color: '#E1B12C',
+            color: '#F59E0B', // Amber
         }] : []),
         ...(isAdmin ? [{
             to:    '/reports',
             icon:  FileBarChart,
             label: 'Rapports',
-            color: '#E1B12C',
+            color: '#10B981', // Emerald accent
         }] : []),
     ];
 
@@ -69,11 +69,7 @@ const GlobalBottomNav = () => {
         <aside className="fixed left-0 top-0 h-full w-[72px] flex flex-col items-center py-4 z-50 bg-light-surface dark:bg-dark-700 border-r border-light-border dark:border-white/5 shadow-sidebar transition-colors duration-200">
             {/* Brand logo pill */}
             <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center mb-6 shrink-0"
-                style={{
-                    background: 'linear-gradient(135deg, #FC5C65, #E84250)',
-                    boxShadow: '0 4px 16px rgba(252,92,101,0.4)',
-                }}
+                className="w-10 h-10 rounded-xl flex items-center justify-center mb-6 shrink-0 bg-brand shadow-brand/40 shadow-lg"
             >
                 <UtensilsCrossed size={16} className="text-white" strokeWidth={2.5} />
             </div>

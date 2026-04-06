@@ -9,6 +9,7 @@ import CashierDashboard from './pages/CashierDashboard';
 import MobileMenu from './pages/MobileMenu';
 import PrivateRoute from './components/PrivateRoute';
 import GlobalBottomNav from './components/GlobalBottomNav';
+import GlobalNotifications from './components/GlobalNotifications';
 import { Toaster } from 'react-hot-toast';
 import { PERMISSIONS } from './config/roles';
 import { AuthContext } from './contexts/AuthContext';
@@ -28,6 +29,7 @@ const AppContent = () => {
           border: '1px solid rgba(255,255,255,0.1)',
         },
       }} />
+      <GlobalNotifications />
 
       {/* Left sidebar nav — only when logged in */}
       <GlobalBottomNav />

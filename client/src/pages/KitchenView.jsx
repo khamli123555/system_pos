@@ -39,7 +39,6 @@ const KitchenView = () => {
             
             const handleNewOrder = () => {
                 fetchOrders();
-                toast('Nouvelle Commande reçue !', { icon: '🔥', style: { background: '#f97316', color: '#fff' } });
             };
 
             const handleOrderUpdated = () => {

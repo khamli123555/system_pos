@@ -149,7 +149,7 @@ exports.updateOrderStatus = async (req, res) => {
             if (order.user_id !== req.user.id) {
                 return res.status(403).json({ message: 'Accès refusé : Vous ne pouvez modifier que vos propres commandes.' });
             }
-            // "The waiter must NOT be allowed to request an invoice (Demander Facture) unless the order status is SERVED."
+            // The waiter must NOT be allowed to request an invoice (Demander Facture) unless the order status is SERVED.
             if (status === 'READY_FOR_PAYMENT' && order.status !== 'SERVED') {
                 return res.status(403).json({ message: 'Cannot request invoice before the order is served.' });
             }

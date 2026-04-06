@@ -144,30 +144,13 @@ const POS = () => {
     // Real-time Order Updates via Socket.io
     useEffect(() => {
         const handleOrderUpdated = (order) => {
-            if (order.status === 'READY') {
-                const notifiedKey = 'notified_orders';
-                const notified = JSON.parse(sessionStorage.getItem(notifiedKey) || '[]');
-                
-                if (!notified.includes(order.id)) {
-                    // Audio Notification Fallback
-                    try {
-                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                        const osc = ctx.createOscillator();
-                        osc.connect(ctx.destination);
-                        osc.frequency.value = 850;
-                        osc.start();
-                        osc.stop(ctx.currentTime + 0.15);
-                    } catch (e) {}
-
-                    toast.success(`Commande #${order.id} (Table ${order.table_number || 'Emporter'}) est PRÊTE !`, {
-                        duration: 5000,
-                        icon: '🔔',
-                        style: { background: '#059669', color: '#fff', fontWeight: 'bold' }
-                    });
-                    notified.push(order.id);
-                    sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
+            // Keep the active order in sync with the kitchen
+            setPendingActiveOrder(prev => {
+                if (prev && prev.id === order.id) {
+                    return { ...prev, status: order.status };
                 }
-            }
+                return prev;
+            });
         };
 
         socket.on('order_updated', handleOrderUpdated);
@@ -354,7 +337,7 @@ const POS = () => {
                 return;
             }
             if (pendingActiveOrder.status !== 'SERVED') {
-                toast.error('Cannot request invoice before the order is served.');
+                toast.error("Impossible de demander l'addition : la commande n'a pas encore été servie.");
                 return;
             }
         }
