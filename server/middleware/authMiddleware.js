@@ -13,8 +13,22 @@ exports.verifyToken = (req, res, next) => {
         req.user = decoded; // Should contain `.role`
         next();
     } catch (error) {
-        res.status(400).json({ message: 'Invalid token.' });
+        res.status(401).json({ message: 'Invalid or expired token.' });
     }
+};
+
+exports.requireRole = (...allowedRoles) => {
+    return (req, res, next) => {
+        if (!req.user || !req.user.role) {
+            return res.status(403).json({ message: 'Access denied. Unauthenticated role.' });
+        }
+        
+        if (allowedRoles.includes(req.user.role)) {
+            next();
+        } else {
+            return res.status(403).json({ message: 'Access denied. Insufficient permissions.' });
+        }
+    };
 };
 
 // RBAC Middleware block
@@ -39,8 +53,6 @@ exports.hasPermission = (requiredPermission) => {
 };
 
 exports.isAdmin = (req, res, next) => {
-    // Keep this only for absolute global fallbacks if strictly needed,
-    // though `hasPermission` is preferred mapping.
     if (req.user && req.user.role && req.user.role.toLowerCase() === 'admin') {
         next();
     } else {

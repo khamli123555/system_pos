@@ -46,7 +46,7 @@ app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Routes
+const cookieParser = require('cookie-parser');
 const authRoutes = require('./routes/authRoutes');
 const menuRoutes = require('./routes/menuRoutes');
 const orderRoutes = require('./routes/orderRoutes');
@@ -54,15 +54,25 @@ const paymentRoutes = require('./routes/paymentRoutes');
 const cashierSessionRoutes = require('./routes/cashierSessionRoutes');
 const restaurantRoutes = require('./routes/restaurantRoutes');
 
-app.use('/api/auth', authRoutes);
-app.use('/api/menu', menuRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/payments', paymentRoutes);
-app.use('/api/cashier-sessions', cashierSessionRoutes);
-app.use('/api/restaurants', restaurantRoutes);
+app.use(cookieParser());
+
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/menu', menuRoutes);
+app.use('/api/v1/orders', orderRoutes);
+app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/cashier-sessions', cashierSessionRoutes);
+app.use('/api/v1/restaurants', restaurantRoutes);
+
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'ok',
+        uptime: process.uptime(),
+        message: 'POS API is running flawlessly'
+    });
+});
 
 app.get('/', (req, res) => {
-    res.json({ message: 'Welcome to Restaurant POS API' });
+    res.json({ message: 'Welcome to Restaurant POS API v1' });
 });
 
 // Database

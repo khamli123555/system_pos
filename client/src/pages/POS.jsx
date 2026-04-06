@@ -61,6 +61,12 @@ const POS = () => {
     const [paymentMethod, setPaymentMethod] = useState('cash');
     const [receiptData, setReceiptData] = useState(null); // Snapshot for receipt
     const [showAdminAuth, setShowAdminAuth] = useState(false);
+    
+    // POS New Features (Phase 3)
+    const [waiterNote, setWaiterNote] = useState('');
+    const [showModifierModal, setShowModifierModal] = useState(false);
+    const [selectedProductForMod, setSelectedProductForMod] = useState(null);
+    const [modifierSelections, setModifierSelections] = useState('');
 
     // Data Fetching
     useEffect(() => {
@@ -160,12 +166,43 @@ const POS = () => {
         };
     }, []);
 
+    // Keyboard Shortcuts (1-9 category selection)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            const key = parseInt(e.key);
+            if (!isNaN(key) && key >= 1 && key <= 9) {
+                const index = key - 1;
+                if (index < categories.length) setSelectedCategory(categories[index].id);
+            } else if (key === 0) {
+                setSelectedCategory(null);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [categories]);
+
     // Cart Logic
-    const addToCart = (product) => {
-        const existing = cart.find(item => item.product_id === product.id && !item.existing);
+    const initAddToCart = (product) => {
+        if (product.stock_quantity <= 0 && product.stock_quantity !== null && product.stock_quantity !== undefined) {
+            toast.error('Produit en rupture de stock!');
+            return;
+        }
+        setSelectedProductForMod(product);
+        setModifierSelections(''); 
+        setShowModifierModal(true);
+    };
+
+    const confirmAddToCart = () => {
+        const product = selectedProductForMod;
+        const currentMod = modifierSelections.trim();
+        
+        // Find existing with same product AND exact same modifiers
+        const existing = cart.find(item => item.product_id === product.id && !item.existing && item.modifiers === currentMod);
+        
         if (existing) {
-            setCart(cart.map(item =>
-                (item.product_id === product.id && !item.existing) ? { ...item, quantity: item.quantity + 1 } : item
+            setCart(cart.map((item) =>
+                (item === existing) ? { ...item, quantity: item.quantity + 1 } : item
             ));
         } else {
             setCart([...cart, {
@@ -174,9 +211,14 @@ const POS = () => {
                 price: parseFloat(product.price),
                 quantity: 1,
                 notes: '',
+                modifiers: currentMod,
                 existing: false
             }]);
         }
+        
+        setShowModifierModal(false);
+        setSelectedProductForMod(null);
+        
         // Sound feedback
         try {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -192,17 +234,17 @@ const POS = () => {
         toast.success(`Ajouté: ${product.name}`, { duration: 1000, icon: '🛒' });
     };
 
-    const updateItemNote = (productId, note) => {
-        setCart(cart.map(item =>
-            item.product_id === productId && !item.existing ? { ...item, notes: note } : item
+    const updateItemNote = (cartIndex, note) => {
+        setCart(cart.map((item, i) =>
+            i === cartIndex && !item.existing ? { ...item, notes: note } : item
         ));
     };
 
-    const updateQuantity = (productId, delta, isExisting) => {
+    const updateQuantity = (cartIndex, delta, isExisting) => {
         if (isExisting) return; // Prevent modifying existing sent items in this simplified view
 
-        setCart(cart.map(item => {
-            if (item.product_id === productId && !item.existing) {
+        setCart(cart.map((item, i) => {
+            if (i === cartIndex && !item.existing) {
                 const newQty = item.quantity + delta;
                 if (newQty <= 0) return null;
                 return { ...item, quantity: newQty };
@@ -216,7 +258,8 @@ const POS = () => {
 
     const filteredProducts = products.filter(p => {
         const matchesCategory = selectedCategory ? p.category_id === selectedCategory : true;
-        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                              (p.sku && p.sku.toLowerCase().includes(searchQuery.toLowerCase()));
         return matchesCategory && matchesSearch;
     });
 
@@ -290,6 +333,11 @@ const POS = () => {
                 await API.post(`/api/orders/${activeOrderId}/items`, {
                     items: newItems
                 });
+                
+                // Update Waiter Note
+                if (waiterNote) {
+                     await API.put(`/api/orders/${activeOrderId}`, { waiterNote });
+                }
                 toast.success('Commande mise à jour !', { duration: 3000, icon: '🔄' });
             } else {
                 // Create new
@@ -298,7 +346,8 @@ const POS = () => {
                     table_number: orderType === 'takeaway' ? 'Emporter' : tableNumber,
                     order_type: orderType,
                     status: 'SENT_TO_KITCHEN',
-                    assignee_id: selectedWaiter || undefined
+                    assignee_id: selectedWaiter || undefined,
+                    waiterNote: waiterNote
                 });
                 // Set as active
                 setActiveOrderId(res.data.id);
@@ -528,8 +577,8 @@ const POS = () => {
                         {filteredProducts.map(product => (
                             <div
                                 key={product.id}
-                                onClick={() => addToCart(product)}
-                                className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-light-surface dark:bg-dark-800 border border-light-border dark:border-white/5 hover:border-brand/30 active:scale-95 transition-all duration-200 hover:shadow-xl shadow-sm"
+                                onClick={() => initAddToCart(product)}
+                                className={`group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-light-surface dark:bg-dark-800 border ${product.stock_quantity <= 0 && product.stock_quantity !== null ? 'border-status-danger/50 opacity-60' : 'border-light-border dark:border-white/5 hover:border-brand/30'} active:scale-95 transition-all duration-200 hover:shadow-xl shadow-sm`}
                             >
                                 {/* Image */}
                                 <div className="aspect-[4/3] w-full overflow-hidden bg-light-bg dark:bg-dark-900 relative">
@@ -543,6 +592,18 @@ const POS = () => {
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center">
                                             <Utensils className="text-slate-700" size={28} />
+                                        </div>
+                                    )}
+                                    {/* Stock badge */}
+                                    {product.stock_quantity !== null && product.stock_quantity !== undefined && (
+                                        <div className={`absolute top-2 left-2 rounded-lg px-2 py-0.5 shadow-lg border ${
+                                            product.stock_quantity <= 0 ? 'bg-status-danger/80 border-status-danger' : 
+                                            product.stock_quantity <= (product.low_stock_threshold || 5) ? 'bg-status-warning/80 border-status-warning' : 
+                                            'bg-success/80 border-success'
+                                        }`}>
+                                            <span className="text-[10px] font-black text-white uppercase shadow-sm">
+                                                {product.stock_quantity <= 0 ? 'Rupture' : product.stock_quantity <= (product.low_stock_threshold || 5) ? `Stock Bas (${product.stock_quantity})` : `Stock (${product.stock_quantity})`}
+                                            </span>
                                         </div>
                                     )}
                                     {/* Price badge */}
@@ -620,6 +681,17 @@ const POS = () => {
                     )}
                 </div>
 
+                {/* Waiter Note */}
+                <div className="px-6 py-2 bg-light-card dark:bg-dark-750 border-b border-light-border dark:border-white/5">
+                     <input
+                         type="text"
+                         placeholder="Note générale de la commande (ex: Table en terrasse)"
+                         className="w-full bg-light-surface dark:bg-dark-800 text-xs py-2 px-3 rounded-xl border border-light-border dark:border-white/8 text-light-text dark:text-white placeholder-light-muted dark:placeholder-white/30 focus:outline-none focus:border-brand/30 transition-all"
+                         value={waiterNote}
+                         onChange={(e) => setWaiterNote(e.target.value)}
+                     />
+                </div>
+
                 {/* Cart Table/Type Info */}
                 {(tableNumber || orderType === 'takeaway') && (
                     <div className={`flex items-center gap-3 px-6 py-3 border-b ${orderType === 'takeaway' ? 'bg-accent/5 border-accent/10' : 'bg-brand/5 border-brand/10'}`}>
@@ -663,11 +735,11 @@ const POS = () => {
                                     </div>
                                     {!item.existing ? (
                                         <div className="flex items-center gap-1 bg-light-bg dark:bg-dark-900 rounded-xl p-0.5 border border-light-border dark:border-white/5 ml-1 shrink-0">
-                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-1.5 text-light-muted dark:text-slate-400 hover:text-brand dark:hover:text-white hover:bg-light-card dark:hover:bg-white/10 rounded-lg transition-all">
+                                            <button onClick={() => updateQuantity(index, -1, item.existing)} className="p-1.5 text-light-muted dark:text-slate-400 hover:text-brand dark:hover:text-white hover:bg-light-card dark:hover:bg-white/10 rounded-lg transition-all">
                                                 <Minus size={13} />
                                             </button>
                                             <span className="text-xs font-black min-w-[20px] text-center text-light-text dark:text-white">{item.quantity}</span>
-                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-1.5 text-light-muted dark:text-slate-400 hover:text-brand dark:hover:text-white hover:bg-light-card dark:hover:bg-white/10 rounded-lg transition-all">
+                                            <button onClick={() => updateQuantity(index, 1, item.existing)} className="p-1.5 text-light-muted dark:text-slate-400 hover:text-brand dark:hover:text-white hover:bg-light-card dark:hover:bg-white/10 rounded-lg transition-all">
                                                 <Plus size={13} />
                                             </button>
                                         </div>
@@ -681,7 +753,7 @@ const POS = () => {
                                         placeholder="Ajouter une note..."
                                         className="w-full mt-2 bg-transparent text-[10px] text-light-muted dark:text-slate-500 placeholder-light-muted dark:placeholder-slate-700 focus:outline-none focus:text-brand border-b border-transparent focus:border-brand/20 transition-colors"
                                         value={item.notes}
-                                        onChange={(e) => updateItemNote(item.product_id, e.target.value)}
+                                        onChange={(e) => updateItemNote(index, e.target.value)}
                                     />
                                 )}
                             </div>
@@ -813,6 +885,29 @@ const POS = () => {
                 confirmText="Vider"
                 cancelText="Annuler"
                 isDanger={true}
+            />
+
+            {/* Modifier Modal */}
+            <ConfirmationModal
+                isOpen={showModifierModal}
+                title={`Options pour ${selectedProductForMod?.name}`}
+                message={
+                    <div className="mt-4 flex flex-col gap-3 text-left">
+                        <label className="text-sm font-bold text-light-text dark:text-white uppercase">Modificateurs / Suppléments:</label>
+                        <input
+                            type="text"
+                            placeholder="ex: Sans oignons, Supplément Fromage..."
+                            className="w-full bg-light-bg dark:bg-dark-900 border border-light-border dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand/50 text-light-text dark:text-white"
+                            value={modifierSelections}
+                            onChange={(e) => setModifierSelections(e.target.value)}
+                            autoFocus
+                        />
+                    </div>
+                }
+                onConfirm={confirmAddToCart}
+                onClose={() => {setShowModifierModal(false); setSelectedProductForMod(null);}}
+                confirmText="Ajouter au Panier"
+                cancelText="Annuler"
             />
 
             {/* Mobile Cart FAB */}
