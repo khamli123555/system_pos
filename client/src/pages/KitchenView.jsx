@@ -250,6 +250,7 @@ const KitchenView = () => {
                             })
                         )}
                     </div>
+                )}
             </div>
         </div>
     );
