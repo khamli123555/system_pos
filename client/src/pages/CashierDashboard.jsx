@@ -490,6 +490,7 @@ const CashierDashboard = () => {
                             setAutoPrint(false);
                             // don't clear selectedOrder here if we want to stay open, but usually close receipt clears it
                         }}
+                        order={selectedOrder}
                         cart={selectedOrder.OrderItems?.map(item => ({
                             name: item.Product?.name || 'Item',
                             price: item.price_at_time,

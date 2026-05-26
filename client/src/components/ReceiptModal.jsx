@@ -34,7 +34,7 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                             <p className="uppercase font-bold text-clair-dark dark:text-gray-200">Reçu Client</p>
                             <p className="text-gray-600 dark:text-gray-400">Date: {new Date().toLocaleString()}</p>
                             <p className="text-gray-600 dark:text-gray-400">Table: {tableNumber || 'Takeaway'}</p>
-                            <p className="text-gray-600 dark:text-gray-400">Order ID: #ORD-{Math.floor(1000 + Math.random() * 9000)}</p>
+                            <p className="text-gray-600 dark:text-gray-400">Order ID: #ORD-{order?.id || order?.orderId || 'N/A'}</p>
                         </div>
                     </div>
 

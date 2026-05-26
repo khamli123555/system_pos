@@ -166,18 +166,41 @@ const Dashboard = () => {
         return today === orderDate;
     }).length;
 
-    // Mock Data for Chart (since we might not have enough history)
-    const chartData = [
-        { name: 'Mon', revenue: 4000 },
-        { name: 'Tue', revenue: 3000 },
-        { name: 'Wed', revenue: 2000 },
-        { name: 'Thu', revenue: 2780 },
-        { name: 'Fri', revenue: 1890 },
-        { name: 'Sat', revenue: 2390 },
-        { name: 'Sun', revenue: 3490 },
-    ];
+    // Generate dynamic chart data based on last 7 days of real orders
+    const getWeeklyData = () => {
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const data = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const dateStr = d.toISOString().split('T')[0];
+            const dayName = days[d.getDay()];
 
-    <div className="min-h-screen bg-clair-cream dark:bg-dark-950 flex items-center justify-center text-emerald-600 dark:text-emerald-500 transition-colors duration-300">Chargement...</div>;
+            const dailyRevenue = orders
+                .filter(o => {
+                    if (o.status !== 'PAID' && o.status !== 'paid' && o.status !== 'completed') return false;
+                    const orderDate = new Date(o.createdAt).toISOString().split('T')[0];
+                    return orderDate === dateStr;
+                })
+                .reduce((sum, order) => {
+                    const orderTotal = order.OrderItems?.reduce((acc, item) => acc + (parseFloat(item.price_at_time) * item.quantity), 0) || 0;
+                    return sum + orderTotal;
+                }, 0);
+
+            data.push({ name: dayName, revenue: dailyRevenue });
+        }
+        return data;
+    };
+
+    const chartData = getWeeklyData();
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-clair-cream dark:bg-dark-950 flex items-center justify-center text-emerald-600 dark:text-emerald-500 transition-colors duration-300">
+                Chargement...
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-8 font-sans overflow-x-hidden transition-colors duration-300">

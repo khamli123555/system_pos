@@ -98,7 +98,10 @@ exports.getAllOrders = async (req, res) => {
         const { userId } = req.query;
         const whereClause = {};
 
-        if (userId) {
+        // Security check: Waiters can only access their own orders
+        if (req.user && req.user.role && req.user.role.toLowerCase() === 'waiter') {
+            whereClause.user_id = req.user.id;
+        } else if (userId) {
             whereClause.user_id = userId;
         }
 

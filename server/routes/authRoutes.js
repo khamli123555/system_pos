@@ -7,6 +7,7 @@ router.post('/register', verifyToken, isAdmin, authController.register); // Only
 router.post('/login', authController.login);
 router.post('/verify-admin', authController.verifyAdmin);
 router.get('/waiters', verifyToken, authController.getWaiters);
+router.get('/me', verifyToken, authController.getMe);
 
 // User Management Routes (Admin Only)
 router.get('/users', verifyToken, isAdmin, authController.getAllUsers);

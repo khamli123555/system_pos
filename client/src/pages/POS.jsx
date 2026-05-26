@@ -259,6 +259,7 @@ const POS = () => {
     // Checkout Logic
     const handlePaymentConfirm = async (paymentDetails) => {
         try {
+            let finalOrderId = activeOrderId;
             if (activeOrderId) {
                 // Update existing order
                 const newItems = cart.filter(item => !item.existing);
@@ -281,7 +282,10 @@ const POS = () => {
                     payment_method: paymentDetails.method,
                     assignee_id: selectedWaiter || undefined
                 };
-                await API.post('/api/orders', checkoutData);
+                const res = await API.post('/api/orders', checkoutData);
+                if (res && res.data && res.data.id) {
+                    finalOrderId = res.data.id;
+                }
             }
 
             setPaymentMethod(paymentDetails.method || 'cash');
@@ -292,7 +296,7 @@ const POS = () => {
                 cart: [...cart],
                 tableNumber: tableNumber,
                 paymentMethod: paymentDetails.method || 'cash',
-                orderId: activeOrderId // Optional
+                orderId: finalOrderId
             });
 
             setShowPayment(false);
@@ -727,6 +731,7 @@ const POS = () => {
                     setActiveOrderId(null);
                     setReceiptData(null); // Clear snapshot
                 }}
+                order={{ id: receiptData?.orderId }}
                 cart={receiptData?.cart || []}
                 tableNumber={receiptData?.tableNumber || ''}
                 autoPrint={autoPrint}
