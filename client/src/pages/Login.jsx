@@ -62,25 +62,23 @@ const Login = () => {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-clair-cream dark:bg-dark-950 px-4 py-12 relative overflow-hidden transition-colors duration-300">
+        <div className="flex min-h-screen items-center justify-center bg-moroccan-watermark dark:bg-dark-950 px-4 py-12 relative overflow-hidden transition-colors duration-300">
             {/* Theme Toggle in top right */}
             <div className="absolute top-6 right-6 z-50">
                 <ThemeToggle />
             </div>
 
-            {/* Background Blob Effects */}
-            <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-emerald-400/20 dark:bg-emerald-600/20 rounded-full blur-[100px] animate-blob"></div>
-            <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-orange-400/20 dark:bg-orange-600/20 rounded-full blur-[100px] animate-blob animation-delay-2000"></div>
-
-            <div className="w-full max-w-2xl space-y-8 rounded-3xl bg-white/60 dark:bg-dark-900/80 backdrop-blur-xl border border-clair-border dark:border-dark-800 p-12 shadow-2xl relative z-10 transition-all">
+            <div className="w-full max-w-2xl space-y-8 rounded-[2.5rem] bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-2 border-clair-border dark:border-slate-800 p-12 shadow-2xl relative z-10 overflow-hidden transition-all">
+                {/* Top Zellij Accent Line */}
+                <div className="absolute top-0 left-0 right-0 h-3 bg-zellij rounded-t-[2.5rem]"></div>
 
                 {/* Header */}
-                <div className="flex flex-col items-center">
-                    <div className="rounded-2xl bg-gradient-to-br from-orange-400 to-orange-500 dark:from-orange-500 dark:to-orange-600 p-4 shadow-lg shadow-orange-900/20 mb-6">
-                        <Utensils className="h-10 w-10 text-white" />
+                <div className="flex flex-col items-center pt-4">
+                    <div className="rounded-full bg-primary-50/80 dark:bg-primary-950/40 p-4 border border-clair-border dark:border-slate-800 shadow-sm mb-4">
+                        <Utensils className="h-10 w-10 text-primary-500" />
                     </div>
-                    <h2 className="text-center text-4xl font-black text-clair-dark dark:text-white uppercase tracking-tight">System POS</h2>
-                    <p className="mt-3 text-center text-base text-gray-500 dark:text-gray-400 font-medium">Connectez-vous à votre espace</p>
+                    <h2 className="text-center text-4xl font-serif font-black text-primary-500 dark:text-white uppercase tracking-widest">Resto Tetouan</h2>
+                    <p className="mt-3 text-center text-xs text-slate-600 dark:text-gray-455 font-bold uppercase tracking-widest italic">L'élégance de la cuisine de Tétouan à votre service</p>
                 </div>
 
                 {/* Role Selector */}
@@ -88,9 +86,9 @@ const Login = () => {
                     <button
                         type="button"
                         onClick={() => setRole('waiter')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'waiter'
-                            ? 'bg-emerald-500 dark:bg-emerald-600 border-emerald-400 dark:border-emerald-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
+                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'waiter'
+                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
                             }`}
                     >
                         <User size={28} strokeWidth={role === 'waiter' ? 3 : 2} />
@@ -100,9 +98,9 @@ const Login = () => {
                     <button
                         type="button"
                         onClick={() => setRole('kitchen')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'kitchen'
-                            ? 'bg-orange-500 dark:bg-orange-600 border-orange-400 dark:border-orange-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
+                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'kitchen'
+                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
                             }`}
                     >
                         <ChefHat size={28} strokeWidth={role === 'kitchen' ? 3 : 2} />
@@ -112,9 +110,9 @@ const Login = () => {
                     <button
                         type="button"
                         onClick={() => setRole('cashier')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'cashier'
-                            ? 'bg-blue-500 dark:bg-blue-600 border-blue-400 dark:border-blue-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
+                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'cashier'
+                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
                             }`}
                     >
                         <ShieldCheck size={28} strokeWidth={role === 'cashier' ? 3 : 2} />
@@ -124,9 +122,9 @@ const Login = () => {
                     <button
                         type="button"
                         onClick={() => setRole('admin')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 ${role === 'admin'
-                            ? 'bg-purple-500 dark:bg-purple-600 border-purple-400 dark:border-purple-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-clair-card dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-400 dark:text-gray-500 hover:bg-white dark:hover:bg-dark-950 hover:text-clair-dark dark:hover:text-gray-300'
+                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'admin'
+                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
+                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
                             }`}
                     >
                         <ShieldCheck size={28} strokeWidth={role === 'admin' ? 3 : 2} />
@@ -142,8 +140,8 @@ const Login = () => {
                                 type="text"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-xl border border-clair-border dark:border-dark-800 bg-white dark:bg-dark-950 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                placeholder={`Identifiant ${role.charAt(0).toUpperCase() + role.slice(1)}`}
+                                className="block w-full rounded-2xl border-2 border-clair-border dark:border-dark-800 bg-white/80 dark:bg-dark-950/80 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-450 dark:placeholder-gray-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                                placeholder={`Identifiant ${role === 'waiter' ? 'Serveur' : role === 'kitchen' ? 'Cuisine' : role === 'cashier' ? 'Caissier' : 'Admin'}`}
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
                             />
@@ -153,7 +151,7 @@ const Login = () => {
                                 type="password"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-xl border border-clair-border dark:border-dark-800 bg-white dark:bg-dark-950 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="block w-full rounded-2xl border-2 border-clair-border dark:border-dark-800 bg-white/80 dark:bg-dark-950/80 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-450 dark:placeholder-gray-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                                 placeholder="Mot de passe"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
@@ -164,7 +162,7 @@ const Login = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className={`w-full flex justify-center py-4 px-4 border border-transparent rounded-xl text-lg font-black uppercase tracking-widest text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all transform active:scale-95 ${loading ? 'bg-gray-600 cursor-not-allowed' : 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400'
+                        className={`w-full flex justify-center py-4 px-4 border border-transparent rounded-full text-lg font-black uppercase tracking-widest text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all transform active:scale-95 ${loading ? 'bg-gray-600 cursor-not-allowed' : 'bg-primary-500 hover:bg-primary-600 shadow-primary-500/20'
                             }`}
                     >
                         {loading ? 'Connexion...' : 'Se Connecter'}
@@ -173,8 +171,8 @@ const Login = () => {
             </div>
 
             {/* Footer / Copyright */}
-            <div className="absolute bottom-6 text-center w-full text-gray-600 text-xs font-medium uppercase tracking-widest opacity-50">
-                &copy; 2026 POS System v2.0
+            <div className="absolute bottom-6 text-center w-full text-slate-600 dark:text-slate-400 text-xs font-bold uppercase tracking-widest opacity-80">
+                &copy; 2026 Restro Tetouan POS v2.0
             </div>
         </div>
     );

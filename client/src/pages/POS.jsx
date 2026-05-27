@@ -451,71 +451,97 @@ const POS = () => {
     };
 
     return (
-        <div className="flex h-screen overflow-hidden bg-dark-950 font-sans text-gray-100">
+        <div className="flex h-screen overflow-hidden bg-white dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 transition-colors duration-300">
             {/* Left Sidebar: Categories & Products */}
-            <div className="flex w-full lg:w-3/4 flex-col border-r border-clair-border dark:border-dark-800 transition-colors duration-300">
+            <div className="flex w-full lg:w-3/4 flex-col border-r border-slate-200 dark:border-slate-800 transition-colors duration-300 bg-white dark:bg-slate-950">
+                {/* Horizontal zellij chain pattern at the very top */}
+                <div className="h-2 bg-zellij w-full shrink-0" />
+                
                 {/* Header Section */}
-                <div className="flex h-auto lg:h-20 flex-col md:flex-row items-center justify-between bg-clair-card/90 dark:bg-dark-900/80 backdrop-blur-md px-4 lg:px-6 py-4 lg:py-0 shadow-lg border-b border-clair-border dark:border-dark-800 z-10 transition-colors duration-300 gap-4">
-                    <div className="flex items-center justify-between w-full md:w-auto gap-3">
-                        <h1 className="text-xl font-black uppercase tracking-widest text-orange-500 dark:text-accent-500">
-                            POS <span className="inline text-emerald-600 dark:text-emerald-500">System</span>
-                        </h1>
+                <div className="flex h-20 items-center justify-between bg-white dark:bg-slate-900 px-6 shadow-sm border-b border-slate-100 dark:border-slate-800 z-10 gap-4 shrink-0">
+                    {/* Left: Pill Search Input */}
+                    <div className="relative w-72">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                        <input
+                            type="text"
+                            placeholder="Rechercher un plat..."
+                            className="w-full bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold text-xs rounded-full py-2.5 pl-10 pr-4 focus:outline-none placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 focus:ring-1 focus:ring-[#005CA9]/30 transition-all"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
                     </div>
 
-                    <div className="flex w-full md:flex-1 max-w-lg mx-0 md:mx-8 gap-4 order-3 md:order-none">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 dark:text-emerald-500" size={18} />
-                            <input
-                                type="text"
-                                placeholder="Rechercher..."
-                                className="w-full bg-white dark:bg-dark-900/50 border border-clair-border dark:border-dark-800 rounded-xl py-2 pl-10 pr-4 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/50 dark:focus:ring-accent-500/50 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-clair-dark dark:text-white font-bold transition-all"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
+                    {/* Right: Resto Tetouan Logo & User Dropdown */}
+                    <div className="flex items-center gap-6">
+                        <div className="flex flex-col items-end select-none">
+                            <h1 className="font-serif text-[#005CA9] text-base font-black tracking-widest leading-none">
+                                RESTO TETOUAN
+                            </h1>
+                            <span className="text-[8px] uppercase font-bold tracking-widest text-[#007A53] mt-1 select-none">Gastronomie Traditionnelle</span>
+                        </div>
+
+                        {/* Bell Icon & Dropdown */}
+                        <div className="flex items-center gap-4 text-slate-500">
+                            {/* Notification Bell */}
+                            <div className="relative cursor-pointer hover:text-[#005CA9] transition-colors">
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                                <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                            </div>
+
+                            {/* User Avatar */}
+                            <div className="flex items-center gap-2 cursor-pointer bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 px-3 py-1.5 rounded-full transition-all border border-slate-100 dark:border-slate-800">
+                                <div className="w-6 h-6 rounded-full bg-[#005CA9]/10 flex items-center justify-center text-[10px] font-black text-[#005CA9]">
+                                    {user?.username?.substring(0, 2).toUpperCase() || 'RT'}
+                                </div>
+                                <span className="text-[10px] font-black uppercase hidden md:inline">{user?.username || 'Invité'}</span>
+                                <svg className="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* Order Settings */}
-                    <div className="flex w-full md:w-auto items-center flex-wrap gap-3 justify-center">
-                        {/* Order Type Toggle */}
-                        <div className="flex bg-emerald-50 dark:bg-emerald-950 rounded-xl p-1 border border-emerald-100 dark:border-dark-800 transition-colors overflow-hidden">
-                            <button
-                                onClick={() => { setOrderType('dine-in'); setTableNumber(''); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
-                                className={`flex items-center justify-center gap-1 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-[10px] md:text-xs font-bold uppercase transition-all ${orderType === 'dine-in' ? 'bg-emerald-500 dark:bg-emerald-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
-                            >
-                                <Utensils size={14} /> <span className="hidden sm:inline">Sur Place</span>
-                            </button>
-                            <button
-                                onClick={() => { setOrderType('takeaway'); setTableNumber('Emporter'); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
-                                className={`flex items-center justify-center gap-1 md:gap-2 px-2 md:px-4 py-2 rounded-lg text-[10px] md:text-xs font-bold uppercase transition-all ${orderType === 'takeaway' ? 'bg-orange-500 dark:bg-accent-600 text-white shadow' : 'text-emerald-600 dark:text-emerald-500 hover:text-emerald-800 dark:hover:text-white'}`}
-                            >
-                                <ShoppingBag size={14} /> <span className="hidden sm:inline">Emporter</span>
-                            </button>
-                        </div>
+                {/* Sub-Header bar for Table/Waiter/Order-Type Selectors */}
+                <div className="px-6 py-2.5 bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200/60 dark:border-slate-800/60 flex flex-wrap items-center justify-between gap-4 z-10 shrink-0 select-none">
+                    {/* Order Type Toggle */}
+                    <div className="flex bg-white dark:bg-slate-850 rounded-full p-1 border border-slate-200 dark:border-slate-850 overflow-hidden shadow-sm">
+                        <button
+                            onClick={() => { setOrderType('dine-in'); setTableNumber(''); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
+                            className={`flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${orderType === 'dine-in' ? 'bg-[#005CA9] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-[#005CA9]'}`}
+                        >
+                            <Utensils size={12} /> Sur Place
+                        </button>
+                        <button
+                            onClick={() => { setOrderType('takeaway'); setTableNumber('A Emporter'); setCart(cart.filter(i => !i.existing)); setActiveOrderId(null); setPendingActiveOrder(null); }}
+                            className={`flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all ${orderType === 'takeaway' ? 'bg-[#007A53] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-[#007A53]'}`}
+                        >
+                            <ShoppingBag size={12} /> A Emporter
+                        </button>
+                    </div>
 
-                        {/* Table Selector (Only for Dine-in) */}
+                    <div className="flex items-center gap-3">
+                        {/* Table Selector */}
                         {orderType === 'dine-in' && (
-                            <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950 px-4 py-2 rounded-xl border border-emerald-100 dark:border-dark-800 animate-fade-in transition-colors">
-                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-500 uppercase">Table:</span>
+                            <div className="flex items-center gap-2 bg-white dark:bg-slate-850 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-750 shadow-sm transition-colors">
+                                <span className="text-[10px] font-black text-[#005CA9] uppercase tracking-wider">Table:</span>
                                 <button
                                     onClick={openTableSelector}
-                                    className="px-3 text-sm font-bold text-orange-600 dark:text-accent-400 focus:outline-none hover:text-orange-800 dark:hover:text-white transition-colors uppercase tracking-widest min-w-[60px] text-left"
+                                    className="px-2 text-xs font-black text-[#007A53] hover:text-[#005CA9] transition-colors uppercase tracking-widest min-w-[60px] text-left"
                                 >
                                     {tableNumber ? `T-${tableNumber}` : 'CHOISIR'}
                                 </button>
                             </div>
                         )}
 
-                        {/* Waiter Selector (Only for Cashier/Admin) */}
+                        {/* Waiter Selector */}
                         {(user?.role === 'cashier' || user?.role === 'admin') && (
-                            <div className="flex items-center gap-2 bg-blue-50 dark:bg-blue-950 px-4 py-2 rounded-xl border border-blue-100 dark:border-dark-800 animate-fade-in transition-colors">
-                                <span className="text-xs font-bold text-blue-600 dark:text-blue-500 uppercase">Serveur:</span>
+                            <div className="flex items-center gap-2 bg-white dark:bg-slate-850 px-4 py-1.5 rounded-full border border-slate-200 dark:border-slate-750 shadow-sm transition-colors">
+                                <span className="text-[10px] font-black text-[#005CA9] uppercase tracking-wider">Serveur:</span>
                                 <select
-                                    className="bg-transparent text-sm font-bold text-blue-600 dark:text-blue-400 focus:outline-none cursor-pointer"
+                                    className="bg-transparent text-xs font-black text-[#007A53] dark:text-[#007A53] focus:outline-none cursor-pointer"
                                     value={selectedWaiter}
                                     onChange={(e) => setSelectedWaiter(e.target.value)}
                                 >
-                                    <option value="">(Moimême)</option>
+                                    <option value="">(Moi-même)</option>
                                     {waiters.map(w => (
                                         <option key={w.id} value={w.id}>{w.username}</option>
                                     ))}
@@ -525,27 +551,27 @@ const POS = () => {
                     </div>
                 </div>
 
-                {/* Categories Bar */}
-                <div className="flex-1 overflow-hidden flex flex-col bg-clair-cream dark:bg-dark-950 transition-colors duration-300">
-                    <div className="p-4 md:p-6 pb-2 border-b border-clair-border dark:border-dark-800 bg-gray-50/50 dark:bg-dark-900/30 overflow-x-auto no-scrollbar transition-colors">
-                        <div className="flex gap-2 pb-2 min-w-max">
+                <div className="flex-1 overflow-hidden flex flex-col bg-white dark:bg-slate-950 transition-colors duration-300">
+                    {/* Categories Bar */}
+                    <div className="p-4 md:p-6 pb-2 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 overflow-x-auto no-scrollbar transition-colors select-none">
+                        <div className="flex gap-3 pb-1 min-w-max">
                             <button
                                 onClick={() => setSelectedCategory(null)}
-                                className={`px-4 py-2 rounded-xl text-xs font-black transition-all transform active:scale-95 flex items-center gap-2 uppercase tracking-widest ${selectedCategory === null
-                                    ? 'bg-orange-500 dark:bg-emerald-600 text-white shadow-lg shadow-orange-500/30 dark:shadow-emerald-900/30'
-                                    : 'bg-white dark:bg-dark-800 text-gray-500 dark:text-gray-400 hover:bg-orange-50 dark:hover:bg-dark-700 hover:text-orange-600 border border-clair-border dark:border-dark-700'
-                                    }`}
+                                className={`px-5 py-2.5 rounded-full text-[10px] font-black transition-all transform active:scale-95 flex items-center gap-2 uppercase tracking-widest ${selectedCategory === null
+                                    ? 'bg-[#005CA9] text-white shadow-md'
+                                    : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#005CA9] border border-slate-200 dark:border-slate-750'
+                                }`}
                             >
-                                <LayoutGrid size={16} /> Tout
+                                <LayoutGrid size={12} /> Tout
                             </button>
                             {categories.map(cat => (
                                 <button
                                     key={cat.id}
                                     onClick={() => setSelectedCategory(cat.id)}
-                                    className={`px-4 py-2 rounded-xl text-xs font-black transition-all transform active:scale-95 uppercase tracking-widest whitespace-nowrap ${selectedCategory === cat.id
-                                        ? 'bg-orange-500 dark:bg-emerald-600 text-white shadow-lg shadow-orange-500/30 dark:shadow-emerald-900/30'
-                                        : 'bg-white dark:bg-dark-800 text-emerald-600 dark:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-dark-700 border border-emerald-100 dark:border-dark-700'
-                                        }`}
+                                    className={`px-5 py-2.5 rounded-full text-[10px] font-black transition-all transform active:scale-95 uppercase tracking-widest whitespace-nowrap ${selectedCategory === cat.id
+                                        ? 'bg-[#005CA9] text-white shadow-md'
+                                        : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#005CA9] border border-slate-200 dark:border-slate-750'
+                                    }`}
                                 >
                                     {cat.name}
                                 </button>
@@ -553,33 +579,69 @@ const POS = () => {
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-2 md:p-6 no-scrollbar relative w-full mb-20 lg:mb-0">
-                        <div className="grid grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-3 md:gap-5">
+                    {/* Product Viewport Container with Moorish Tile Watermark */}
+                    <div className="flex-1 overflow-y-auto p-4 md:p-8 pt-16 no-scrollbar relative w-full mb-20 lg:mb-0 bg-moroccan-watermark dark:bg-none dark:bg-slate-950 select-none">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-10 pt-4">
                             {filteredProducts.map(product => (
                                 <div
                                     key={product.id}
                                     onClick={() => addToCart(product)}
-                                    className="group relative cursor-pointer flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-emerald-900/10 border border-clair-border dark:border-dark-800 p-3 transition-all hover:bg-orange-50 dark:hover:bg-emerald-800/20 hover:border-orange-300 dark:hover:border-accent-500/50 active:scale-95 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 dark:hover:shadow-accent-900/10"
+                                    className="group relative cursor-pointer flex flex-col rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 pt-16 transition-all duration-300 hover:border-[#005CA9]/70 dark:hover:border-[#005CA9] hover:shadow-xl active:scale-98 shadow-md mt-10 w-full text-center"
                                 >
-                                    <div className="aspect-[4/3] w-full mb-3 overflow-hidden rounded-xl bg-clair-card dark:bg-dark-900/50 relative">
+                                    {/* Traditional Moorish Arch Backdrop Accent */}
+                                    <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#e0eff9]/50 dark:from-[#005CA9]/10 to-transparent flex items-center justify-center rounded-t-[1.375rem] overflow-hidden z-0">
+                                        <svg className="w-full h-full text-[#005CA9]/15" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                            <path d="M0,40 C30,40 40,0 50,0 C60,0 70,40 100,40 Z" fill="currentColor"/>
+                                        </svg>
+                                    </div>
+
+                                    {/* Overlapping circular food thumbnail */}
+                                    <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-lg bg-white dark:bg-slate-900 flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-105">
                                         {product.image_url ? (
                                             <img
                                                 src={getImageUrl(product.image_url)}
                                                 alt={product.name}
                                                 loading="lazy"
-                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
+                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <Utensils className="text-emerald-200 dark:text-emerald-800" size={32} />
+                                            <div className="flex items-center justify-center w-full h-full bg-slate-50 dark:bg-slate-800 text-[#005CA9]/40">
+                                                <svg className="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <path d="M8 48 C8 44, 16 42, 32 42 C48 42, 56 44, 56 48 C56 52, 48 54, 32 54 C16 54, 8 52, 8 48 Z" />
+                                                    <path d="M14 43 L32 16 L50 43" />
+                                                    <circle cx="32" cy="12" r="3" />
+                                                    <path d="M28 6 Q30 8 28 10" opacity="0.6" />
+                                                    <path d="M34 6 Q36 8 34 10" opacity="0.6" />
+                                                </svg>
                                             </div>
                                         )}
-                                        <div className="absolute top-2 right-2 bg-white/90 dark:bg-dark-950/80 backdrop-blur-sm px-2 py-1 rounded-lg border border-clair-border dark:border-dark-800 shadow-sm">
-                                            <span className="text-xs font-black text-orange-600 dark:text-accent-400">{parseFloat(product.price).toFixed(0)}</span>
-                                        </div>
                                     </div>
-                                    <div className="mt-auto px-1">
-                                        <h3 className="text-sm font-bold text-clair-dark dark:text-gray-200 line-clamp-1 group-hover:text-orange-600 dark:group-hover:text-white uppercase tracking-tight mb-1 transition-colors">{product.name}</h3>
+
+                                    {/* Item Content details */}
+                                    <div className="flex-1 flex flex-col items-center z-10 relative mt-4">
+                                        <h3 className="font-sans font-black text-sm text-slate-800 dark:text-slate-100 line-clamp-1 mb-1 transition-colors group-hover:text-[#005CA9] uppercase tracking-tight">
+                                            {product.name}
+                                        </h3>
+                                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold italic line-clamp-2 h-7 mb-4 max-w-[190px] leading-tight">
+                                            {product.description || "Spécialités de Tétouan mijotées aux épices locales."}
+                                        </p>
+
+                                        {/* Lighter, brighter Price tag */}
+                                        <div className="text-xs font-black text-[#007A53] dark:text-[#007A53] mb-5 tracking-wider bg-slate-50 dark:bg-slate-800 px-3.5 py-1.5 rounded-full border-2 border-slate-200 dark:border-slate-700">
+                                            {parseFloat(product.price).toFixed(2)} MAD
+                                        </div>
+
+                                        {/* Beautiful pill Ajouter button */}
+                                        <div className="w-full mt-auto">
+                                            <div
+                                                className="w-full bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-[#005CA9] font-black text-[9px] uppercase tracking-widest py-2.5 px-4 rounded-full flex items-center justify-between transition-all border-2 border-[#005CA9]/20 hover:border-[#005CA9] shadow-sm group-hover:shadow-md active:scale-95 select-none"
+                                            >
+                                                <span className="pl-2">Ajouter</span>
+                                                <div className="w-6 h-6 bg-[#005CA9] rounded-full flex items-center justify-center text-white">
+                                                    <Plus size={12} strokeWidth={4} />
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             ))}
@@ -597,91 +659,125 @@ const POS = () => {
             )}
 
             {/* Right Sidebar: Cart */}
-            <div className={`fixed lg:static top-0 right-0 h-full w-[85%] sm:w-96 lg:w-1/4 flex flex-col bg-clair-card dark:bg-dark-900 border-l border-clair-border dark:border-emerald-900 shadow-2xl z-40 transition-transform duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
-                <div className="flex h-20 items-center justify-between border-b border-clair-border dark:border-dark-800 px-4 lg:px-6 bg-emerald-50 dark:bg-emerald-950/20 transition-colors shrink-0">
-                    <div className="flex items-center gap-2 lg:gap-3">
-                        <div className="bg-emerald-100 dark:bg-emerald-500/10 p-2 rounded-lg text-emerald-600 dark:text-emerald-500">
-                            <ShoppingCart size={20} />
+            <div className={`fixed lg:static top-0 right-0 h-full w-[85%] sm:w-96 lg:w-1/4 flex flex-col bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl z-40 transition-transform duration-300 transform ${showCartMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}`}>
+                {/* Horizontal zellij chain pattern at the very top */}
+                <div className="h-2 bg-zellij w-full shrink-0" />
+
+                <div className="flex h-20 items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 bg-slate-50 dark:bg-slate-900 shrink-0">
+                    <div className="flex items-center gap-3">
+                        <div className="bg-[#005CA9]/10 p-2.5 rounded-full text-[#005CA9]">
+                            <ShoppingCart size={18} />
                         </div>
                         <div>
-                            <h2 className="text-sm font-black text-clair-dark dark:text-white uppercase tracking-widest">Panier</h2>
-                            <p className="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase">{cart.length} Articles</p>
-                            {activeOrderId && <span className="text-[10px] text-orange-500 dark:text-accent-500 font-bold animate-pulse">COMMANDE #{activeOrderId}</span>}
+                            <h2 className="text-xs font-serif font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider">Résumé de la Commande</h2>
+                            <p className="text-[9px] text-slate-500 font-bold uppercase tracking-wider">{cart.length} Articles</p>
+                            {activeOrderId && <span className="text-[9px] text-[#007A53] font-black animate-pulse uppercase tracking-wider">Commande #{activeOrderId}</span>}
                         </div>
                     </div>
                     {cart.length > 0 && (
                         <div className="flex items-center gap-2">
-                            {/* Show Ownership Banner/Badge */}
                             {activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id && (
-                                <span className="text-[10px] bg-yellow-100 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-500 px-2 py-1 rounded border border-yellow-300 dark:border-yellow-500/30 uppercase font-bold animate-pulse">
-                                    Mode Ajout
+                                <span className="text-[9px] bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded-full border border-yellow-300 font-bold uppercase tracking-wider">
+                                    Lecture seule
                                 </span>
                             )}
                             <button
                                 onClick={() => setShowClearCartModal(true)}
-                                className="bg-red-100 dark:bg-red-500/10 hover:bg-red-200 dark:hover:bg-red-500/20 p-2 rounded-lg text-red-600 dark:text-red-400 transition-colors"
+                                className="bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/40 p-2 rounded-full text-red-650 dark:text-red-400 transition-colors border border-red-200 dark:border-red-900/30"
                             >
-                                <Trash2 size={16} />
+                                <Trash2 size={14} />
                             </button>
                         </div>
                     )}
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 no-scrollbar space-y-3">
+                <div className="flex-1 overflow-y-auto p-5 no-scrollbar space-y-4 dark:bg-slate-950">
                     {cart.length === 0 ? (
-                        <div className="flex h-full flex-col items-center justify-center text-emerald-200 dark:text-emerald-800/40 space-y-6">
-                            <ShoppingCart size={80} strokeWidth={1} />
-                            <p className="font-bold text-sm uppercase tracking-widest">Panier Vide</p>
+                        <div className="flex h-full flex-col items-center justify-center text-slate-300 dark:text-slate-700 space-y-6">
+                            <ShoppingCart size={64} strokeWidth={1} />
+                            <p className="font-serif font-black text-xs uppercase tracking-widest text-slate-400 dark:text-slate-650">Votre Panier est Vide</p>
                         </div>
                     ) : (
-                        cart.map((item, index) => (
-                            <div key={index} className={`flex flex-col gap-2 rounded-xl border p-3 transition-colors group ${item.existing ? 'bg-gray-50 dark:bg-dark-900/40 border-gray-200 dark:border-dark-800 opacity-70' : 'bg-white dark:bg-dark-900/80 border-clair-border dark:border-dark-800 hover:border-emerald-300 dark:hover:border-emerald-500/30 shadow-sm'}`}>
-                                <div className="flex justify-between items-start">
-                                    <div className="flex-1 min-w-0">
-                                        <h4 className="font-bold text-sm text-clair-dark dark:text-gray-200 uppercase tracking-tight truncate">
-                                            {item.name} {item.existing && <span className="text-[9px] text-emerald-600 dark:text-emerald-500 bg-emerald-100 dark:bg-emerald-900/50 px-1 rounded ml-1">ENVOYÉ</span>}
-                                        </h4>
-                                        <div className="text-[10px] text-orange-600 dark:text-accent-400 font-bold mt-0.5">
-                                            {item.price.toFixed(0)} MAD
+                        cart.map((item, index) => {
+                            const prod = products.find(p => p.id === item.product_id);
+                            const imageUrl = prod?.image_url;
+
+                            return (
+                                <div key={index} className={`flex gap-3 rounded-2xl border p-4 transition-all duration-300 ${item.existing ? 'bg-slate-50/50 dark:bg-slate-900/40 border-slate-200/50 dark:border-slate-800/50 opacity-75' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-[#005CA9]/30 shadow-sm'}`}>
+                                    {/* Circular item image on left */}
+                                    <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm shrink-0 bg-slate-50 dark:bg-slate-850 flex items-center justify-center">
+                                        {imageUrl ? (
+                                            <img
+                                                src={getImageUrl(imageUrl)}
+                                                alt={item.name}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <svg className="w-7 h-7 text-[#005CA9]/40" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M8 48 C8 44, 16 42, 32 42 C48 42, 56 44, 56 48 C56 52, 48 54, 32 54 C16 54, 8 52, 8 48 Z" />
+                                                <path d="M14 43 L32 16 L50 43" />
+                                                <circle cx="32" cy="12" r="3" />
+                                            </svg>
+                                        )}
+                                    </div>
+
+                                    {/* Middle info */}
+                                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                                        <div>
+                                            <h4 className="font-sans font-bold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-tight truncate leading-snug">
+                                                {item.name}
+                                            </h4>
+                                            {item.existing && (
+                                                <span className="inline-block text-[8px] font-black text-white bg-[#005CA9] px-1.5 py-0.5 rounded-full uppercase tracking-widest mt-0.5 scale-90 origin-left">
+                                                    Cuisine
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {/* Styled Quantity Pill */}
+                                        <div className="flex items-center gap-1.5 mt-1.5 bg-slate-50 dark:bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 w-max select-none">
+                                            <span className="text-[8px] uppercase font-bold text-slate-500">Qté</span>
+                                            {!item.existing ? (
+                                                <div className="flex items-center gap-2">
+                                                    <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="text-slate-650 dark:text-slate-400 hover:text-[#005CA9] font-black text-[10px]"><Minus size={10} /></button>
+                                                    <span className="text-[10px] font-black text-slate-800 dark:text-slate-100 min-w-[12px] text-center">{item.quantity}</span>
+                                                    <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="text-slate-650 dark:text-slate-400 hover:text-[#005CA9] font-black text-[10px]"><Plus size={10} /></button>
+                                                </div>
+                                            ) : (
+                                                <span className="text-[10px] font-black text-slate-800 dark:text-slate-100">{item.quantity}</span>
+                                            )}
                                         </div>
                                     </div>
-                                    {!item.existing && (
-                                        <div className="flex items-center gap-2 bg-clair-cream dark:bg-dark-950 rounded-lg p-1 border border-clair-border dark:border-dark-800 ml-2">
-                                            <button onClick={() => updateQuantity(item.product_id, -1, item.existing)} className="p-2 md:p-1 text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded transition-all"><Minus size={16} /></button>
-                                            <span className="text-sm font-black min-w-[20px] text-center text-clair-dark dark:text-white">{item.quantity}</span>
-                                            <button onClick={() => updateQuantity(item.product_id, 1, item.existing)} className="p-2 md:p-1 text-gray-500 dark:text-gray-400 hover:text-clair-dark dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 rounded transition-all"><Plus size={16} /></button>
-                                        </div>
-                                    )}
-                                    {item.existing && (
-                                        <div className="flex items-center px-2 py-1">
-                                            <span className="text-xs font-black min-w-[20px] text-center text-clair-dark dark:text-white">x{item.quantity}</span>
-                                        </div>
-                                    )}
+
+                                    {/* Price tag on right */}
+                                    <div className="text-right flex flex-col justify-between shrink-0 pl-2">
+                                        <span className="font-black text-xs text-slate-800 dark:text-slate-100 tracking-tight">
+                                            {(item.price * item.quantity).toFixed(2)}
+                                        </span>
+                                        <span className="text-[8px] font-bold text-slate-450 uppercase tracking-widest">MAD</span>
+                                    </div>
                                 </div>
-                                {!item.existing && (
-                                    <input
-                                        type="text"
-                                        placeholder="Ajouter une note..."
-                                        className="w-full bg-transparent text-[10px] text-gray-600 dark:text-gray-400 placeholder:text-gray-400 dark:placeholder:text-emerald-900 focus:outline-none focus:text-emerald-600 dark:focus:text-emerald-400 border-b border-transparent focus:border-emerald-300 dark:focus:border-emerald-800 transition-colors"
-                                        value={item.notes}
-                                        onChange={(e) => updateItemNote(item.product_id, e.target.value)}
-                                    />
-                                )}
-                            </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
 
-                {/* Footer Actions */}
-                <div className="bg-clair-card dark:bg-dark-900 border-t border-clair-border dark:border-dark-800 p-5 shadow-[0_-10px_40px_-5px_rgba(0,0,0,0.1)] dark:shadow-[0_-10px_40px_-5px_rgba(0,0,0,0.5)] z-20 transition-colors">
-                    <div className="space-y-3 mb-5">
-                        <div className="flex justify-between text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                {/* Footer Totals */}
+                <div className="bg-white dark:bg-slate-900 border-t border-slate-250 dark:border-slate-800 p-6 shadow-[0_-8px_30px_rgba(0,0,0,0.04)] z-20 transition-all shrink-0">
+                    <div className="space-y-2 mb-5">
+                        <div className="flex justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
                             <span>Sous-total</span>
-                            <span>{subtotal.toFixed(2)} MAD</span>
+                            <span className="font-black">{subtotal.toFixed(2)} MAD</span>
                         </div>
-                        <div className="flex justify-between items-end border-t border-dashed border-clair-border dark:border-dark-800 pt-3">
-                            <span className="text-sm font-black text-clair-dark dark:text-white uppercase tracking-widest">Total</span>
-                            <span className="text-2xl md:text-3xl font-black text-orange-600 dark:text-accent-500 leading-none">{total.toFixed(0)} <span className="text-xs md:text-sm text-gray-500 dark:text-gray-400 font-bold">MAD</span></span>
+                        <div className="flex justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest pb-2">
+                            <span>TVA (10%)</span>
+                            <span className="font-black">{(subtotal * 0.1).toFixed(2)} MAD</span>
+                        </div>
+                        <div className="flex justify-between items-end border-t border-dashed border-slate-200 dark:border-slate-800 pt-3">
+                            <span className="text-xs font-serif font-black text-slate-850 dark:text-slate-100 uppercase tracking-widest">Total</span>
+                            <span className="text-2xl font-black text-[#007A53] dark:text-[#007A53] leading-none tracking-tight">
+                                {(subtotal * 1.1).toFixed(0)} <span className="text-[10px] text-slate-500 font-bold tracking-wider">MAD</span>
+                            </span>
                         </div>
                     </div>
 
@@ -689,31 +785,31 @@ const POS = () => {
                         <button
                             onClick={handleSendToKitchen}
                             disabled={cart.length === 0 || cart.every(i => i.existing)}
-                            className="flex flex-col items-center justify-center gap-1 rounded-xl py-3 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-dark-800 hover:bg-emerald-200 dark:hover:bg-emerald-800/50 hover:text-emerald-900 dark:hover:text-white hover:border-emerald-400 dark:hover:border-emerald-500/50 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex flex-col items-center justify-center gap-1 rounded-2xl py-3 bg-[#005CA9]/5 dark:bg-[#005CA9]/10 text-[#005CA9] border border-[#005CA9]/15 dark:border-[#005CA9]/25 hover:bg-[#005CA9]/10 hover:text-[#004a8a] transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            <ChefHat size={20} />
-                            <span className="text-[10px] font-black uppercase tracking-widest">Cuisine</span>
+                            <ChefHat size={16} />
+                            <span className="text-[8px] font-black uppercase tracking-widest">Cuisine</span>
                         </button>
 
                         <button
                             onClick={hasPermission(PERMISSIONS.PROCESS_PAYMENTS) ? initiateCheckout : handlePaymentRequest}
                             disabled={cart.length === 0 || (activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id) || (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))}
-                            className={`flex items-center justify-center gap-3 rounded-xl py-3 font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none ${(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
-                                ? 'bg-gray-300 text-gray-500 dark:bg-gray-600 dark:text-gray-300 cursor-not-allowed'
+                            className={`flex items-center justify-center gap-2 rounded-2xl py-3 font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none ${(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
+                                ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-300 dark:border-slate-700'
                                 : (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))
-                                    ? 'bg-red-500 text-white shadow-lg cursor-not-allowed animate-pulse'
-                                    : 'bg-orange-500 dark:bg-accent-600 text-white shadow-lg shadow-orange-500/40 dark:shadow-accent-900/40 hover:bg-orange-600 dark:hover:bg-accent-500'
+                                    ? 'bg-red-500 text-white shadow-md cursor-not-allowed animate-pulse'
+                                    : 'bg-[#005CA9] hover:bg-[#004a8a] text-white shadow-md hover:shadow-lg'
                                 }`}
                         >
-                            <span className="text-[10px] md:text-xs text-center flex-1">
+                            <span className="text-[9px] uppercase tracking-widest text-center flex-1 pl-2">
                                 {(activeOrderId && pendingActiveOrder && user?.role === 'waiter' && pendingActiveOrder.user_id !== user.id)
-                                    ? 'Lecture Seule'
+                                    ? 'Lecture seule'
                                     : (pendingActiveOrder?.status === 'READY_FOR_PAYMENT' && !hasPermission(PERMISSIONS.PROCESS_PAYMENTS))
                                         ? 'Paiement en attente'
-                                        : (hasPermission(PERMISSIONS.PROCESS_PAYMENTS) ? 'Payer' : 'Demander Facture')}
+                                        : (hasPermission(PERMISSIONS.PROCESS_PAYMENTS) ? 'Encaisser' : "Demander l'addition")}
                             </span>
-                            <div className="bg-white/20 p-1.5 rounded-lg hidden sm:block">
-                                <Printer size={16} />
+                            <div className="bg-white/10 p-1.5 rounded-lg mr-2 hidden sm:block">
+                                <Printer size={12} />
                             </div>
                         </button>
                     </div>
@@ -743,7 +839,7 @@ const POS = () => {
                 onClose={() => setShowPayment(false)}
                 onConfirm={handlePaymentConfirm}
                 totalAmount={total}
-                tableNumber={orderType === 'takeaway' ? 'Emporter' : tableNumber}
+                tableNumber={orderType === 'takeaway' ? 'A Emporter' : tableNumber}
             />
 
             {/* Table Selector Modal */}
@@ -803,12 +899,12 @@ const POS = () => {
             {/* Mobile Cart Toggle Button */}
             <button
                 onClick={() => setShowCartMobile(!showCartMobile)}
-                className="lg:hidden fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50 bg-orange-500 dark:bg-emerald-600 text-white p-4 rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-transform active:scale-90"
+                className="lg:hidden fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-50 bg-[#005CA9] text-white p-4 rounded-full shadow-[0_0_20px_rgba(0,92,169,0.4)] transition-transform active:scale-90"
             >
                 <div className="relative">
                     <ShoppingCart size={24} />
                     {cart.length > 0 && (
-                        <span className="absolute -top-3 -right-3 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border-2 border-orange-500 dark:border-emerald-600">
+                        <span className="absolute -top-3 -right-3 bg-red-500 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border-2 border-[#005CA9]">
                             {cart.reduce((sum, item) => sum + item.quantity, 0)}
                         </span>
                     )}

@@ -8,65 +8,80 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                sans: ['Outfit', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                serif: ['Cinzel', 'Playfair Display', 'Georgia', 'ui-serif', 'serif'],
             },
             colors: {
                 clair: {
-                    dark: '#2E2626',
-                    orange: '#ED7C02',
-                    cream: '#FFF1D6',
-                    border: '#ebd9c3', // For lines, borders
-                    card: '#fff7eb', // slightly off-cream for components
+                    dark: '#0f172a', // Clean slate-900 for modern contrast
+                    orange: '#007A53', // Re-mapped to Emerald Green
+                    cream: '#ffffff', // Pure White
+                    border: '#e2e8f0', // Clean Slate border
+                    card: '#ffffff',
                 },
                 primary: {
-                    DEFAULT: '#10B981', // User Primary
-                    50: '#ecfdf5',
-                    100: '#d1fae5',
-                    200: '#a7f3d0',
-                    300: '#6ee7b7',
-                    400: '#34d399',
-                    500: '#10B981', // MATCH
-                    600: '#059669',
-                    700: '#047857',
-                    800: '#065f46',
-                    900: '#064e3b',
-                    950: '#022c22',
+                    DEFAULT: '#005CA9', // Mediterranean Tetouan Blue
+                    50: '#f0f7fc',
+                    100: '#e0eff9',
+                    200: '#b9dbf2',
+                    300: '#7cc0e9',
+                    400: '#389fda',
+                    500: '#005CA9', // Tetouan Blue
+                    600: '#004a8a',
+                    700: '#003b70',
+                    800: '#00335c',
+                    900: '#052240',
+                    950: '#021226',
                 },
                 accent: {
-                    DEFAULT: '#F59E0B', // User Accent
-                    50: '#fffbeb',
-                    100: '#fef3c7',
-                    200: '#fde68a',
-                    300: '#fcd34d',
-                    400: '#fbbf24',
-                    500: '#F59E0B', // MATCH
-                    600: '#d97706',
-                    700: '#b45309',
-                    800: '#92400e',
-                    900: '#78350f',
-                    950: '#451a03',
+                    DEFAULT: '#007A53', // Emerald Green Accent
+                    50: '#f0faf6',
+                    100: '#daf3e8',
+                    200: '#b7e7d2',
+                    300: '#84d4b3',
+                    400: '#4dbb8f',
+                    500: '#007A53', // Emerald Green
+                    600: '#006241',
+                    700: '#004e34',
+                    800: '#00402b',
+                    900: '#003423',
+                    950: '#001d13',
+                },
+                emerald: {
+                    DEFAULT: '#007A53',
+                    50: '#f0faf6',
+                    100: '#daf3e8',
+                    200: '#b7e7d2',
+                    300: '#84d4b3',
+                    400: '#4dbb8f',
+                    500: '#007A53',
+                    600: '#006241',
+                    700: '#004e34',
+                    800: '#00402b',
+                    900: '#003423',
+                    950: '#001d13',
                 },
                 dark: {
-                    800: '#1F2937', // User Borders (mapped to 800 for convenience or use strict borders)
-                    900: '#020617', // User Cards
-                    950: '#0F172A', // User Background
+                    800: '#1e293b', // Modern Slate Dark Mode
+                    900: '#0f172a',
+                    950: '#020617',
                 },
-                // Explicit text color for good measure if needed, though usually gray-200
+                // Explicit text color
                 text: {
-                    main: '#E5E7EB',
+                    main: '#f8fafc',
                 },
                 // Explicit border color
                 border: {
-                    DEFAULT: '#1F2937',
+                    DEFAULT: '#e2e8f0',
                 }
             },
             borderColor: theme => ({
                 ...theme('colors'),
-                DEFAULT: '#1F2937', // User Borders
+                DEFAULT: '#e2e8f0',
             }),
             extend: {
                 textColor: {
-                    DEFAULT: '#E5E7EB', // User Text
+                    DEFAULT: '#0f172a',
                 }
             },
             animation: {
