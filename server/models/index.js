@@ -6,6 +6,7 @@ const Order = require('./Order');
 const OrderItem = require('./OrderItem');
 const Payment = require('./Payment');
 const CashierSession = require('./CashierSession');
+const Sauce = require('./Sauce');
 
 // Associations
 
@@ -45,5 +46,6 @@ module.exports = {
     Order,
     OrderItem,
     Payment,
-    CashierSession
+    CashierSession,
+    Sauce
 };

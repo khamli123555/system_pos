@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from 'react';
 import API, { API_BASE_URL } from '../config/api';
-import { ShoppingCart, LayoutGrid, Utensils, Send, Printer, Search, Trash2, Plus, Minus, ChefHat, ShoppingBag } from 'lucide-react';
+import { ShoppingCart, LayoutGrid, Utensils, Send, Printer, Search, Trash2, Plus, Minus, ChefHat, ShoppingBag, Settings, LogOut, Moon, Sun, Bell } from 'lucide-react';
+import { ThemeToggle } from '../components/ThemeToggle';
 import ReceiptModal from '../components/ReceiptModal';
 import PaymentModal from '../components/PaymentModal';
 import ConfirmationModal from '../components/ConfirmationModal';
@@ -13,9 +14,25 @@ import { PERMISSIONS } from '../config/roles';
 const POS = () => {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
+    const [sauces, setSauces] = useState([]);
     const [cart, setCart] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
-    const { user, hasPermission } = useContext(AuthContext); // Get user context
+    const { user, hasPermission, logout } = useContext(AuthContext); // Get user context
+
+    // Customization Modal states
+    const [customizerOpen, setCustomizerOpen] = useState(false);
+    const [customizerProduct, setCustomizerProduct] = useState(null);
+    const [selectedSauces, setSelectedSauces] = useState([]);
+    const [selectedOption, setSelectedOption] = useState('');
+    const [selectedTemp, setSelectedTemp] = useState('');
+    const [selectedExtras, setSelectedExtras] = useState([]);
+    const [customNote, setCustomNote] = useState('');
+
+    // Dynamic notifications bell & settings modal states
+    const [activeOrders, setActiveOrders] = useState([]);
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const [showLogoutModal, setShowLogoutModal] = useState(false);
 
     // Order State
     const [orderType, setOrderType] = useState('dine-in'); // 'dine-in' | 'takeaway'
@@ -65,12 +82,14 @@ const POS = () => {
     useEffect(() => {
         const fetchMenu = async () => {
             try {
-                const [catRes, prodRes] = await Promise.all([
+                const [catRes, prodRes, sauceRes] = await Promise.all([
                     API.get('/api/menu/categories'),
-                    API.get('/api/menu/products')
+                    API.get('/api/menu/products'),
+                    API.get('/api/menu/sauces')
                 ]);
                 setCategories(catRes.data);
                 setProducts(prodRes.data);
+                setSauces(sauceRes.data.filter(s => s.is_available));
             } catch (err) {
                 console.error("Failed to fetch menu/order", err);
                 toast.error('Erreur de chargement du menu');
@@ -140,12 +159,41 @@ const POS = () => {
         setPendingActiveOrder(null);
     };
 
+    // Helper to mark an order as served in real-time
+    const handleMarkAsServed = async (orderId) => {
+        try {
+            await API.put(`/api/orders/${orderId}/status`, { status: 'SERVED' }, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            toast.success("Commande marquée comme servie ! 🍽️");
+            // Refresh list immediately
+            const res = await API.get('/api/orders');
+            const allOrders = res.data;
+            const waiterActive = allOrders.filter(o => 
+                ['SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED'].includes(o.status) &&
+                (!user || user.role !== 'waiter' || o.user_id === user.id)
+            );
+            setActiveOrders(waiterActive);
+        } catch (err) {
+            toast.error("Erreur lors de la mise à jour");
+        }
+    };
+
     // Polling for Ready Orders (Notification)
     useEffect(() => {
         const checkReadyOrders = async () => {
             try {
                 const res = await API.get('/api/orders');
-                const readyOrders = res.data.filter(o => o.status === 'READY');
+                const allOrders = res.data;
+                
+                // Store active waiter/cashier orders for live status bell list
+                const waiterActive = allOrders.filter(o => 
+                    ['SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED'].includes(o.status) &&
+                    (!user || user.role !== 'waiter' || o.user_id === user.id)
+                );
+                setActiveOrders(waiterActive);
+
+                const readyOrders = allOrders.filter(o => o.status === 'READY');
                 const notifiedKey = 'notified_orders';
                 const notified = JSON.parse(Number(sessionStorage.getItem(notifiedKey) || '[]'));
 
@@ -179,7 +227,7 @@ const POS = () => {
                             osc2.stop(ctx.currentTime + 0.4);
                         } catch (e) { }
 
-                        toast.success(`Commande #${order.id} (Table ${order.table_number}) est PRÊTE !`, {
+                        toast.success(`Commande #${order.id} (Table ${order.table_number}) est PRÊTE ! 🔔`, {
                             duration: 5000,
                             icon: '🔔',
                             style: { background: '#059669', color: '#fff', fontWeight: 'bold' }
@@ -192,16 +240,107 @@ const POS = () => {
             } catch (err) { }
         };
 
+        checkReadyOrders(); // Fetch immediately on load
         const interval = setInterval(checkReadyOrders, 10000);
         return () => clearInterval(interval);
-    }, []);
+    }, [user]);
 
     // Cart Logic
-    const addToCart = (product) => {
-        const existing = cart.find(item => item.product_id === product.id && !item.existing);
+    const isCustomizable = (product) => {
+        if (!product) return false;
+        const nameLower = product.name.toLowerCase();
+        const categoryName = categories.find(c => c.id === product.category_id)?.name || '';
+        const catLower = categoryName.toLowerCase();
+        
+        return (
+            nameLower.includes('tacos') ||
+            nameLower.includes('burger') ||
+            nameLower.includes('sandwich') ||
+            nameLower.includes('panini') ||
+            nameLower.includes('wrap') ||
+            nameLower.includes('thé') ||
+            nameLower.includes('tea') ||
+            nameLower.includes('café') ||
+            nameLower.includes('coffee') ||
+            nameLower.includes('jus') ||
+            nameLower.includes('boisson') ||
+            catLower.includes('tacos') ||
+            catLower.includes('burger') ||
+            catLower.includes('sandwich') ||
+            catLower.includes('panini') ||
+            catLower.includes('boisson') ||
+            catLower.includes('boissons') ||
+            catLower.includes('drinks')
+        );
+    };
+
+    const getProductType = (product) => {
+        if (!product) return 'generic';
+        const nameLower = product.name.toLowerCase();
+        const categoryName = categories.find(c => c.id === product.category_id)?.name || '';
+        const catLower = categoryName.toLowerCase();
+
+        if (nameLower.includes('tacos') || catLower.includes('tacos')) return 'tacos';
+        if (nameLower.includes('burger') || catLower.includes('burger')) return 'burger';
+        if (nameLower.includes('sandwich') || nameLower.includes('panini') || nameLower.includes('wrap') || catLower.includes('sandwich') || catLower.includes('panini')) return 'sandwich';
+        if (nameLower.includes('thé') || nameLower.includes('tea') || nameLower.includes('café') || nameLower.includes('coffee') || nameLower.includes('jus') || nameLower.includes('boisson') || catLower.includes('boisson') || catLower.includes('boissons') || catLower.includes('drinks')) return 'drink';
+        return 'generic';
+    };
+
+    const handleConfirmCustomization = () => {
+        if (!customizerProduct) return;
+        
+        const type = getProductType(customizerProduct);
+        const parts = [];
+        
+        if (type !== 'drink' && selectedSauces.length > 0) {
+            parts.push(`Sauces: ${selectedSauces.join(', ')}`);
+        }
+        
+        if (selectedOption) {
+            if (type === 'tacos') parts.push(`Viande: ${selectedOption}`);
+            else if (type === 'burger') parts.push(`Format: ${selectedOption}`);
+            else if (type === 'sandwich') parts.push(`Pain: ${selectedOption}`);
+            else if (type === 'drink') parts.push(`Sucre: ${selectedOption}`);
+            else parts.push(`Option: ${selectedOption}`);
+        }
+        
+        if (type === 'drink' && selectedTemp) {
+            parts.push(`Temp: ${selectedTemp}`);
+        }
+        
+        if (selectedExtras.length > 0) {
+            parts.push(`Extras: ${selectedExtras.join(', ')}`);
+        }
+        
+        if (customNote.trim()) {
+            parts.push(`Notes: ${customNote.trim()}`);
+        }
+        
+        const customizationString = parts.join(' | ');
+        addToCart(customizerProduct, customizationString);
+        setCustomizerOpen(false);
+        setCustomizerProduct(null);
+    };
+
+    const addToCart = (product, customizations = null) => {
+        if (customizations === null && isCustomizable(product)) {
+            setCustomizerProduct(product);
+            setSelectedSauces([]);
+            setSelectedOption('');
+            setSelectedTemp('');
+            setSelectedExtras([]);
+            setCustomNote('');
+            setCustomizerOpen(true);
+            return;
+        }
+
+        const itemNotes = customizations || '';
+        const existing = cart.find(item => item.product_id === product.id && item.notes === itemNotes && !item.existing);
+        
         if (existing) {
             setCart(cart.map(item =>
-                (item.product_id === product.id && !item.existing) ? { ...item, quantity: item.quantity + 1 } : item
+                (item.product_id === product.id && item.notes === itemNotes && !item.existing) ? { ...item, quantity: item.quantity + 1 } : item
             ));
         } else {
             setCart([...cart, {
@@ -209,7 +348,7 @@ const POS = () => {
                 name: product.name,
                 price: parseFloat(product.price),
                 quantity: 1,
-                notes: '',
+                notes: itemNotes,
                 existing: false
             }]);
         }
@@ -471,7 +610,7 @@ const POS = () => {
                         />
                     </div>
 
-                    {/* Right: Resto Tetouan Logo & User Dropdown */}
+                    {/* Right: Resto Tetouan Logo & Tools */}
                     <div className="flex items-center gap-6">
                         <div className="flex flex-col items-end select-none">
                             <h1 className="font-serif text-[#005CA9] text-base font-black tracking-widest leading-none">
@@ -480,22 +619,127 @@ const POS = () => {
                             <span className="text-[8px] uppercase font-bold tracking-widest text-[#007A53] mt-1 select-none">Gastronomie Traditionnelle</span>
                         </div>
 
-                        {/* Bell Icon & Dropdown */}
-                        <div className="flex items-center gap-4 text-slate-500">
-                            {/* Notification Bell */}
-                            <div className="relative cursor-pointer hover:text-[#005CA9] transition-colors">
-                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                                <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                        {/* Control Buttons */}
+                        <div className="flex items-center gap-3 text-slate-500 relative">
+                            
+                            {/* Notification Bell with ready badge count */}
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setNotificationsOpen(!notificationsOpen)}
+                                    className={`p-2 rounded-xl transition-all border ${
+                                        notificationsOpen 
+                                            ? 'bg-[#005CA9]/10 text-[#005CA9] border-[#005CA9]/30'
+                                            : 'bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 border-slate-100 dark:border-slate-800'
+                                    }`}
+                                    title="Suivi des commandes"
+                                >
+                                    <Bell size={18} />
+                                    {activeOrders.filter(o => o.status === 'READY').length > 0 && (
+                                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[8px] font-black flex items-center justify-center rounded-full border border-white animate-pulse">
+                                            {activeOrders.filter(o => o.status === 'READY').length}
+                                        </span>
+                                    )}
+                                </button>
+
+                                {/* Notifications Dropdown Panel */}
+                                {notificationsOpen && (
+                                    <div className="absolute right-0 top-12 w-80 bg-white dark:bg-slate-900 rounded-[1.5rem] border-2 border-slate-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden animate-slide-down">
+                                        {/* Accent Header */}
+                                        <div className="px-4 py-3 bg-slate-50 dark:bg-slate-850/50 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                                            <span className="text-[10px] font-black uppercase tracking-widest text-[#005CA9] dark:text-white">
+                                                Suivi Commandes ({activeOrders.length})
+                                            </span>
+                                            <button 
+                                                type="button" 
+                                                onClick={() => setNotificationsOpen(false)}
+                                                className="text-[10px] text-slate-400 font-bold hover:text-slate-600"
+                                            >
+                                                Fermer
+                                            </button>
+                                        </div>
+                                        {/* List */}
+                                        <div className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-850 scrollbar-thin">
+                                            {activeOrders.length === 0 ? (
+                                                <p className="p-6 text-center text-xs font-semibold text-slate-400 italic">Aucune commande active.</p>
+                                            ) : (
+                                                activeOrders.map(order => (
+                                                    <div key={order.id} className="p-3.5 flex flex-col gap-2 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                                                        <div className="flex justify-between items-start">
+                                                            <div>
+                                                                <p className="text-xs font-bold text-slate-800 dark:text-gray-200">
+                                                                    Commande #{order.id}
+                                                                </p>
+                                                                <p className="text-[10px] text-slate-450 font-bold uppercase mt-0.5">
+                                                                    {order.table_number ? `Table ${order.table_number}` : 'A Emporter'}
+                                                                </p>
+                                                            </div>
+                                                            
+                                                            {/* Status Badge */}
+                                                            {order.status === 'READY' ? (
+                                                                <span className="px-2 py-0.5 rounded-full text-[8px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-[#007A53] border border-emerald-200/50 uppercase tracking-wider animate-pulse">
+                                                                    Prêt ! 🔔
+                                                                </span>
+                                                            ) : order.status === 'PREPARING' ? (
+                                                                <span className="px-2 py-0.5 rounded-full text-[8px] font-black bg-blue-50 dark:bg-blue-950/40 text-blue-500 border border-blue-200/50 uppercase tracking-wider">
+                                                                    Préparation
+                                                                </span>
+                                                            ) : order.status === 'SERVED' ? (
+                                                                <span className="px-2 py-0.5 rounded-full text-[8px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-[#007A53] border border-emerald-200/50 uppercase tracking-wider">
+                                                                    Servi
+                                                                </span>
+                                                            ) : (
+                                                                <span className="px-2 py-0.5 rounded-full text-[8px] font-black bg-slate-50 dark:bg-slate-850 text-slate-400 border border-slate-200 dark:border-slate-700 uppercase tracking-wider">
+                                                                    En Cuisine
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        {/* Quick Actions inside Dropdown */}
+                                                        {order.status === 'READY' && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    handleMarkAsServed(order.id);
+                                                                    setNotificationsOpen(false);
+                                                                }}
+                                                                className="w-full py-1.5 bg-[#007A53] hover:bg-opacity-95 text-white text-[9px] font-black uppercase tracking-wider rounded-lg transition-all"
+                                                            >
+                                                                Marquer comme SERVI
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
-                            {/* User Avatar */}
-                            <div className="flex items-center gap-2 cursor-pointer bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 px-3 py-1.5 rounded-full transition-all border border-slate-100 dark:border-slate-800">
-                                <div className="w-6 h-6 rounded-full bg-[#005CA9]/10 flex items-center justify-center text-[10px] font-black text-[#005CA9]">
-                                    {user?.username?.substring(0, 2).toUpperCase() || 'RT'}
-                                </div>
-                                <span className="text-[10px] font-black uppercase hidden md:inline">{user?.username || 'Invité'}</span>
-                                <svg className="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6"/></svg>
+                            {/* Settings Gear Button */}
+                            <button
+                                type="button"
+                                onClick={() => setSettingsOpen(true)}
+                                className="p-2 rounded-xl bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-[#005CA9] transition-all border border-slate-100 dark:border-slate-800"
+                                title="Paramètres"
+                            >
+                                <Settings size={18} />
+                            </button>
+
+                            {/* Dark Mode Toggle */}
+                            <div className="bg-slate-50 dark:bg-slate-850 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <ThemeToggle />
                             </div>
+
+                            {/* Logout button */}
+                            <button
+                                type="button"
+                                onClick={() => setShowLogoutModal(true)}
+                                className="p-2 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/40 text-red-500 transition-all border border-red-100 dark:border-red-950/30"
+                                title="Se Déconnecter"
+                            >
+                                <LogOut size={18} />
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -727,6 +971,11 @@ const POS = () => {
                                             <h4 className="font-sans font-bold text-xs text-slate-800 dark:text-slate-100 uppercase tracking-tight truncate leading-snug">
                                                 {item.name}
                                             </h4>
+                                            {item.notes && (
+                                                <p className="text-[10px] font-medium text-[#007A53] dark:text-emerald-400 leading-normal mt-1 border-l-2 border-emerald-500/30 pl-2 bg-emerald-50/20 dark:bg-emerald-950/10 py-0.5 rounded-r">
+                                                    {item.notes}
+                                                </p>
+                                            )}
                                             {item.existing && (
                                                 <span className="inline-block text-[8px] font-black text-white bg-[#005CA9] px-1.5 py-0.5 rounded-full uppercase tracking-widest mt-0.5 scale-90 origin-left">
                                                     Cuisine
@@ -910,6 +1159,408 @@ const POS = () => {
                     )}
                 </div>
             </button>
+
+            {/* Customization Modal */}
+            {customizerOpen && customizerProduct && (() => {
+                const type = getProductType(customizerProduct);
+                const prodName = customizerProduct.name.toLowerCase();
+                
+                // Determine meat options dynamically
+                let meatOptions = ['Poulet Mariné', 'Poulet Crispy', 'Viande Hachée', 'Mixte'];
+                if (type === 'tacos') {
+                    if (prodName.includes('poulet')) {
+                        meatOptions = ['Poulet Mariné', 'Poulet Crispy', 'Mixte Poulet/Kefta'];
+                    } else if (prodName.includes('viande') || prodName.includes('kefta')) {
+                        meatOptions = ['Kefta Traditionnelle', 'Viande Hachée Épicée'];
+                    }
+                }
+                
+                return (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+                        <div className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[2rem] border-2 border-slate-200 dark:border-slate-800 shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+                            {/* Top Zellij Accent Line */}
+                            <div className="h-3 bg-zellij"></div>
+
+                            {/* Modal Header */}
+                            <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-850">
+                                <h3 className="text-xl font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white">
+                                    Personnaliser
+                                </h3>
+                                <p className="text-xs text-[#007A53] dark:text-gray-400 font-bold uppercase tracking-widest mt-1">
+                                    {customizerProduct.name} - {parseFloat(customizerProduct.price).toFixed(0)} MAD
+                                </p>
+                            </div>
+
+                            {/* Modal Content / Options List */}
+                            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 scrollbar-thin">
+                                
+                                {/* Sauces Stock List - NOT displayed for drinks */}
+                                {type !== 'drink' && (
+                                    <div>
+                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                            Sauces (Disponibles en Stock)
+                                        </h4>
+                                        {sauces.length === 0 ? (
+                                            <p className="text-xs text-slate-400 font-semibold italic">Aucune sauce disponible.</p>
+                                        ) : (
+                                            <div className="flex flex-wrap gap-2">
+                                                {sauces.map((sauce) => {
+                                                    const isSelected = selectedSauces.includes(sauce.name);
+                                                    return (
+                                                        <button
+                                                            key={sauce.id}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                if (isSelected) {
+                                                                    setSelectedSauces(selectedSauces.filter(s => s !== sauce.name));
+                                                                } else {
+                                                                    setSelectedSauces([...selectedSauces, sauce.name]);
+                                                                }
+                                                            }}
+                                                            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 border ${
+                                                                isSelected
+                                                                    ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                            }`}
+                                                        >
+                                                            {sauce.name}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                {/* Tacos Meat Type selection */}
+                                {type === 'tacos' && (
+                                    <div>
+                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                            Type de Viande / Poulet
+                                        </h4>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {meatOptions.map((meat) => {
+                                                const isSelected = selectedOption === meat;
+                                                return (
+                                                    <button
+                                                        key={meat}
+                                                        type="button"
+                                                        onClick={() => setSelectedOption(meat)}
+                                                        className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                            isSelected
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                        }`}
+                                                    >
+                                                        {meat}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Burger Options selection */}
+                                {type === 'burger' && (
+                                    <div>
+                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                            Format du Burger
+                                        </h4>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {['Simple Patty (1x)', 'Double Patty (2x)', 'Triple Patty (3x)'].map((opt) => {
+                                                const isSelected = selectedOption === opt;
+                                                return (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        onClick={() => setSelectedOption(opt)}
+                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                            isSelected
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                        }`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Sandwich Options Selection */}
+                                {type === 'sandwich' && (
+                                    <div>
+                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                            Type de Pain
+                                        </h4>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {['Pain Baguette', 'Pain Panini', 'Tortilla (Wrap)'].map((opt) => {
+                                                const isSelected = selectedOption === opt;
+                                                return (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        onClick={() => setSelectedOption(opt)}
+                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                            isSelected
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                        }`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Drink Sweetness selection */}
+                                {type === 'drink' && (
+                                    <div>
+                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                            Dosage du Sucre
+                                        </h4>
+                                        <div className="grid grid-cols-4 gap-2">
+                                            {['Sans Sucre', 'Peu Sucré', 'Normal', 'Sucré'].map((opt) => {
+                                                const isSelected = selectedOption === opt;
+                                                return (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        onClick={() => setSelectedOption(opt)}
+                                                        className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                            isSelected
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                        }`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Drink Temp selection */}
+                                {type === 'drink' && (
+                                    <div>
+                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                            Température
+                                        </h4>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            {['Frais (Glaçons)', 'Sans Glaçons', 'Chaud (Thé/Café)'].map((opt) => {
+                                                const isSelected = selectedTemp === opt;
+                                                return (
+                                                    <button
+                                                        key={opt}
+                                                        type="button"
+                                                        onClick={() => setSelectedTemp(opt)}
+                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                            isSelected
+                                                                ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                        }`}
+                                                    >
+                                                        {opt}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Dynamic Suppléments / Extras Cards */}
+                                <div>
+                                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                        {type === 'drink' ? 'Ingrédients / Extras' : 'Suppléments (+ Extras)'}
+                                    </h4>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {(type === 'tacos'
+                                            ? ['Double Viande', 'Fromage Fondu', 'Frites à l\'intérieur', 'Sauce Fromage Maison']
+                                            : type === 'burger'
+                                            ? ['Tranche Cheddar', 'Œuf au plat', 'Bacon de Dinde', 'Sans Oignons', 'Sans Tomates']
+                                            : type === 'sandwich'
+                                            ? ['Fromage Fondu', 'Frites', 'Sans Salade', 'Sans Tomates']
+                                            : type === 'drink'
+                                            ? ['Rondelle de Citron', 'Feuilles de Menthe', 'Gingembre Frais']
+                                            : ['Double Portion', 'Fromage']
+                                        ).map((extra) => {
+                                            const isSelected = selectedExtras.includes(extra);
+                                            return (
+                                                <button
+                                                    key={extra}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (isSelected) {
+                                                            setSelectedExtras(selectedExtras.filter(e => e !== extra));
+                                                        } else {
+                                                            setSelectedExtras([...selectedExtras, extra]);
+                                                        }
+                                                    }}
+                                                    className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                        isSelected
+                                                            ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                    }`}
+                                                >
+                                                    {extra}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* Custom Note input */}
+                                <div>
+                                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-2">
+                                        Instructions Spéciales
+                                    </h4>
+                                    <textarea
+                                        value={customNote}
+                                        onChange={(e) => setCustomNote(e.target.value)}
+                                        placeholder="Ex: bien chaud, pas trop sucré, sans oignons..."
+                                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-750 bg-slate-50 dark:bg-slate-800 text-slate-850 dark:text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#005CA9]"
+                                        rows="2"
+                                    />
+                                </div>
+
+                            </div>
+
+                            {/* Modal Footer Buttons */}
+                            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-850 flex gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setCustomizerOpen(false);
+                                        setCustomizerProduct(null);
+                                    }}
+                                    className="flex-1 px-4 py-3 bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-gray-300 rounded-full font-black text-xs uppercase tracking-widest transition-all active:scale-95 text-center"
+                                >
+                                    Annuler
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleConfirmCustomization}
+                                    className="flex-1 px-4 py-3 bg-[#005CA9] hover:bg-opacity-95 text-white rounded-full font-black text-xs uppercase tracking-widest transition-all active:scale-95 text-center"
+                                >
+                                    Valider
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
+
+            {/* Settings Modal */}
+            {settingsOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-[2rem] border-2 border-slate-200 dark:border-slate-800 shadow-2xl relative overflow-hidden flex flex-col">
+                        {/* Top Zellij Accent Line */}
+                        <div className="h-3 bg-zellij"></div>
+
+                        {/* Modal Header */}
+                        <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-850">
+                            <h3 className="text-xl font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white flex items-center gap-2">
+                                <Settings size={20} /> Paramètres POS
+                            </h3>
+                            <p className="text-xs text-[#007A53] dark:text-gray-400 font-bold uppercase tracking-widest mt-1">
+                                Configuration locale & matériel
+                            </p>
+                        </div>
+
+                        {/* Modal Content */}
+                        <div className="px-6 py-5 space-y-6">
+                            
+                            {/* Auto Print Toggle */}
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-gray-205">
+                                        Impression Automatique
+                                    </h4>
+                                    <p className="text-[10px] text-slate-400 font-medium mt-0.5">
+                                        Imprimer le ticket automatiquement après validation du paiement.
+                                    </p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setAutoPrint(!autoPrint)}
+                                    className={`w-12 h-6 rounded-full transition-all duration-200 relative ${
+                                        autoPrint ? 'bg-[#007A53]' : 'bg-slate-250 dark:bg-slate-800'
+                                    }`}
+                                >
+                                    <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-all duration-200 ${
+                                        autoPrint ? 'translate-x-6' : ''
+                                    }`} />
+                                </button>
+                            </div>
+
+                            {/* Sound Alerts volume selector */}
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-gray-250 mb-3">
+                                    Volume Alertes Cuisine
+                                </h4>
+                                <div className="grid grid-cols-4 gap-2">
+                                    {['Désactivé', 'Faible', 'Moyen', 'Fort'].map((v, i) => (
+                                        <button
+                                            key={v}
+                                            type="button"
+                                            className={`px-3 py-2 border rounded-xl text-[10px] font-bold uppercase text-center transition-all ${
+                                                i === 2 
+                                                    ? 'bg-[#005CA9] text-white border-[#005CA9]' 
+                                                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-750 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                            }`}
+                                        >
+                                            {v}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Printer selection */}
+                            <div>
+                                <h4 className="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-gray-250 mb-2">
+                                    Imprimante par défaut
+                                </h4>
+                                <select className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-750 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-gray-205 text-xs font-semibold focus:outline-none">
+                                    <option>Imprimante Caisse (Thermique 80mm)</option>
+                                    <option>Imprimante Réseau Cuisine</option>
+                                    <option>Simulation (Affichage uniquement)</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        {/* Footer */}
+                        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-850 flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setSettingsOpen(false)}
+                                className="px-6 py-2.5 bg-[#005CA9] hover:bg-opacity-95 text-white rounded-full font-black text-xs uppercase tracking-widest transition-all active:scale-95 text-center"
+                            >
+                                Fermer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Logout Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={showLogoutModal}
+                title="Déconnexion"
+                message="Voulez-vous vraiment vous déconnecter du système ?"
+                onConfirm={() => {
+                    setShowLogoutModal(false);
+                    logout();
+                }}
+                onClose={() => setShowLogoutModal(false)}
+                confirmText="Se déconnecter"
+                cancelText="Annuler"
+                isDanger={true}
+            />
         </div>
     );
 };

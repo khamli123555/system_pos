@@ -51,6 +51,11 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                                 <div className="flex-1 pr-4">
                                     <p className="font-bold uppercase tracking-tight text-clair-dark dark:text-gray-200">{item.name}</p>
                                     <p className="text-[10px] text-gray-500 dark:text-gray-400">Unit: {parseFloat(item.price).toFixed(2)} MAD</p>
+                                    {item.notes && (
+                                        <p className="text-[9px] font-semibold text-[#007A53] mt-0.5 border-l border-emerald-500/30 pl-1.5 leading-normal">
+                                            {item.notes}
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="flex space-x-8 tabular-nums text-clair-dark dark:text-white">
                                     <span>{item.quantity}</span>

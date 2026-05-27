@@ -1,4 +1,4 @@
-const { Category, Product } = require('../models');
+const { Category, Product, Sauce } = require('../models');
 
 // Categories
 exports.getAllCategories = async (req, res) => {
@@ -108,6 +108,52 @@ exports.deleteProduct = async (req, res) => {
 
         await product.destroy();
         res.json({ message: 'Product deleted' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+// Sauces
+exports.getAllSauces = async (req, res) => {
+    try {
+        const sauces = await Sauce.findAll({ order: [['id', 'ASC']] });
+        res.json(sauces);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.createSauce = async (req, res) => {
+    try {
+        const { name, is_available } = req.body;
+        const sauce = await Sauce.create({ name, is_available });
+        res.status(201).json(sauce);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.updateSauce = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const sauce = await Sauce.findByPk(id);
+        if (!sauce) return res.status(404).json({ message: 'Sauce not found' });
+
+        await sauce.update(req.body);
+        res.json(sauce);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+exports.deleteSauce = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const sauce = await Sauce.findByPk(id);
+        if (!sauce) return res.status(404).json({ message: 'Sauce not found' });
+
+        await sauce.destroy();
+        res.json({ message: 'Sauce deleted' });
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
     }

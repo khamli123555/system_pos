@@ -1,4 +1,4 @@
-const { Category, Product, User, sequelize } = require('./models');
+const { Category, Product, User, Sauce, sequelize } = require('./models');
 const bcrypt = require('bcryptjs');
 
 const seedProducts = async () => {
@@ -67,8 +67,24 @@ const seedProducts = async () => {
         await User.create({ username: 'waiter1', password_hash, role: 'waiter' });
         await User.create({ username: 'cashier1', password_hash, role: 'cashier' });
 
-        console.log('✅ Menu and Users seeded successfully!');
-        console.log(`Created ${products.length} products and 3 users.`);
+        // Seed Sauces
+        await Sauce.destroy({ where: {} });
+        const defaultSauces = [
+            { name: 'Sauce Algérienne', is_available: true },
+            { name: 'Sauce Andalouse', is_available: true },
+            { name: 'Sauce Samouraï', is_available: true },
+            { name: 'Sauce Blanche', is_available: true },
+            { name: 'Sauce Barbecue', is_available: true },
+            { name: 'Harissa', is_available: true },
+            { name: 'Mayonnaise', is_available: true },
+            { name: 'Ketchup', is_available: true }
+        ];
+        for (const s of defaultSauces) {
+            await Sauce.create(s);
+        }
+
+        console.log('✅ Menu, Users and Sauces seeded successfully!');
+        console.log(`Created ${products.length} products, ${defaultSauces.length} sauces and 3 users.`);
 
     } catch (error) {
         console.error('Error seeding products:', error);

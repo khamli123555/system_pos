@@ -12,6 +12,7 @@ const Dashboard = () => {
     const [products, setProducts] = useState([]);
     const [users, setUsers] = useState([]);
     const [orders, setOrders] = useState([]);
+    const [sauces, setSauces] = useState([]);
     const [activeTab, setActiveTab] = useState('products');
     const [loading, setLoading] = useState(true);
 
@@ -31,16 +32,18 @@ const Dashboard = () => {
 
     const fetchData = async () => {
         try {
-            const [catRes, prodRes, orderRes, userRes] = await Promise.all([
+            const [catRes, prodRes, orderRes, userRes, sauceRes] = await Promise.all([
                 API.get('/api/menu/categories'),
                 API.get('/api/menu/products'),
                 API.get('/api/orders'),
-                API.get('/api/auth/users', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+                API.get('/api/auth/users', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }),
+                API.get('/api/menu/sauces')
             ]);
             setCategories(catRes.data);
             setProducts(prodRes.data);
             setOrders(orderRes.data);
             setUsers(userRes.data);
+            setSauces(sauceRes.data);
             setLoading(false);
         } catch (err) {
             console.error(err);
@@ -151,6 +154,51 @@ const Dashboard = () => {
         setModalOpen(true);
     };
 
+    const openSauceModal = (sauce = null) => {
+        setInitialData(sauce || { is_available: true });
+        setModalConfig({
+            title: sauce ? 'Modifier Sauce' : 'Nouvelle Sauce',
+            fields: [
+                { name: 'name', label: 'Nom de la Sauce', required: true },
+                { name: 'is_available', label: 'Disponible', type: 'select', options: [{ value: true, label: 'En stock' }, { value: false, label: 'Épuisé' }] }
+            ],
+            onSubmit: (data) => {
+                const url = sauce ? `/api/menu/sauces/${sauce.id}` : `/api/menu/sauces`;
+                data.is_available = data.is_available === 'true' || data.is_available === true;
+                handleSave(url, sauce ? 'put' : 'post', data);
+            }
+        });
+        setModalOpen(true);
+    };
+
+    const toggleSauceAvailability = async (sauce) => {
+        try {
+            const updated = !sauce.is_available;
+            await API.put(`/api/menu/sauces/${sauce.id}`, { is_available: updated }, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+            });
+            toast.success(`${sauce.name} : ${updated ? 'En stock' : 'Épuisé'}`);
+            fetchData();
+        } catch (err) {
+            toast.error("Erreur lors de la modification");
+        }
+    };
+
+    const deleteSauce = async (id) => {
+        if (confirm('Supprimer cette sauce ?')) {
+            try {
+                await API.delete(`/api/menu/sauces/${id}`, {
+                    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+                });
+                toast.success("Sauce supprimée");
+                fetchData();
+            } catch (err) {
+                toast.error("Erreur lors de la suppression");
+            }
+        }
+    };
+
+
     // KPI Calculations
     const totalRevenue = orders
         .filter(o => o.status === 'PAID' || o.status === 'paid' || o.status === 'completed')
@@ -231,7 +279,8 @@ const Dashboard = () => {
                     {[
                         { id: 'products', label: 'Produits' },
                         { id: 'categories', label: 'Catégories' },
-                        { id: 'users', label: 'Utilisateurs' }
+                        { id: 'users', label: 'Utilisateurs' },
+                        { id: 'sauces', label: 'Stock Sauces' }
                     ].map((tab) => (
                         <button
                             key={tab.id}
@@ -416,6 +465,57 @@ const Dashboard = () => {
                     </div>
                 </div>
             )}
+
+            {activeTab === 'sauces' && (
+                <div className="space-y-6 animate-slide-up">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-xl font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white">Sauces ({sauces.length})</h2>
+                        <button onClick={() => openSauceModal()} className="flex items-center gap-2 bg-[#005CA9] hover:bg-opacity-90 text-white px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-95">
+                            <Plus size={18} /> Ajouter
+                        </button>
+                    </div>
+
+                    <div className="bg-white dark:bg-slate-900 border-2 border-slate-205 dark:border-slate-800 rounded-3xl overflow-hidden shadow-md transition-colors">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left min-w-[500px]">
+                                <thead>
+                                    <tr className="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-gray-400 text-[10px] font-black uppercase tracking-widest border-b-2 border-slate-200 dark:border-slate-800 transition-colors">
+                                        <th className="px-6 py-4">Nom de la Sauce</th>
+                                        <th className="px-6 py-4">Disponibilité (Cliquer pour changer)</th>
+                                        <th className="px-6 py-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-white/5 transition-colors">
+                                    {sauces.map(sauce => (
+                                        <tr key={sauce.id} className="hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
+                                            <td className="px-6 py-4 font-black text-slate-800 dark:text-gray-200">{sauce.name}</td>
+                                            <td className="px-6 py-4">
+                                                <button
+                                                    onClick={() => toggleSauceAvailability(sauce)}
+                                                    className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all duration-200 shadow-sm border ${
+                                                        sauce.is_available
+                                                            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-[#007A53] border-emerald-200/50 hover:bg-emerald-100'
+                                                            : 'bg-slate-50 dark:bg-slate-850 text-slate-400 border-slate-200/60 hover:bg-slate-100'
+                                                    }`}
+                                                >
+                                                    {sauce.is_available ? 'En Stock' : 'Épuisé'}
+                                                </button>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end gap-2 text-gray-500 dark:text-gray-400">
+                                                    <button onClick={() => openSauceModal(sauce)} className="p-2 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg hover:text-[#005CA9] dark:hover:text-white transition-colors"><Edit size={16} /></button>
+                                                    <button onClick={() => deleteSauce(sauce.id)} className="p-2 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg hover:text-red-500 dark:hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
+
 
             <AdminModal
                 isOpen={modalOpen}
