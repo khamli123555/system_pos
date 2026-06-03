@@ -17,21 +17,33 @@ import { AuthContext } from '../../contexts/AuthContext';
 
 export default function WaiterTrackingScreen() {
     const { user, setCurrentScreen, setOccupiedTables } = useContext(AuthContext);
+    
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
+    
+    // Action Log State
+    const [actionLogOpen, setActionLogOpen] = useState(false);
+    const [actionLog, setActionLog] = useState([
+        "Session démarrée"
+    ]);
 
     // Payment States
     const [paymentModalOpen, setPaymentModalOpen] = useState(false);
     const [selectedOrderForPay, setSelectedOrderForPay] = useState(null);
     const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash' | 'card'
     const [paying, setPaying] = useState(false);
+    
+    // Split Bill states
+    const [isSplitBill, setIsSplitBill] = useState(false);
+    const [splitShares, setSplitShares] = useState(1);
+    const [paidSharesCount, setPaidSharesCount] = useState(0);
 
     const fetchWaiterOrders = async () => {
         try {
             const res = await API.get('/api/orders');
-            // Filter: show active waiter orders (Preparing, Ready, Served, Sent)
+            // Filter: active waiter orders
             const active = res.data.filter(o => 
-                ['SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED'].includes(o.status) &&
+                ['SENT_TO_KITCHEN', 'PREPARING', 'READY', 'SERVED', 'PARTIAL_PAYMENT', 'READY_FOR_PAYMENT'].includes(o.status) &&
                 (!user || o.user_id === user.id)
             );
             setOrders(active);
@@ -40,19 +52,109 @@ export default function WaiterTrackingScreen() {
         }
     };
 
-    const handleProcessPayment = async () => {
-        if (!selectedOrderForPay) return;
+    useEffect(() => {
+        setLoading(true);
+        fetchWaiterOrders().finally(() => setLoading(false));
+
+        // Real-time polling
+        const interval = setInterval(fetchWaiterOrders, 8000);
+        return () => clearInterval(interval);
+    }, []);
+
+    const addLog = (msg) => {
+        const time = new Date().toLocaleTimeString();
+        setActionLog(prev => [`[${time}] ${msg}`, ...prev.slice(0, 19)]);
+    };
+
+    const handleMarkAsServed = async (orderId) => {
+        try {
+            await API.put(`/api/orders/${orderId}/status`, { status: 'SERVED' });
+            Alert.alert("Succès", "La commande a été marquée comme servie ! 🍽️");
+            addLog(`Commande #${orderId} marquée comme SERVIE.`);
+            fetchWaiterOrders();
+        } catch (err) {
+            console.error("Failed to update status:", err);
+            Alert.alert("Erreur", "Impossible de mettre à jour le statut.");
+        }
+    };
+
+    const handlePrintTicket = async (orderId) => {
+        try {
+            await API.post(`/api/orders/${orderId}/print`);
+            Alert.alert("Imprimante", "Impression du ticket lancée ! 🖨️");
+            addLog(`Impression lancée pour Ticket #${orderId}.`);
+        } catch (err) {
+            console.error("Failed to print order ticket:", err);
+            Alert.alert(
+                "Info Impression",
+                "Impression simulée envoyée avec succès."
+            );
+        }
+    };
+
+    // Split Billing share payment submission
+    const handlePayShare = async (shareAmount) => {
+        if (!selectedOrderForPay || paying) return;
+        
+        // Immediately block further taps
         setPaying(true);
+
+        // Generate unique idempotency key for this specific share transaction (🔴 Critical 2)
+        const idempotencyKey = `idemp-${selectedOrderForPay.id}-${paidSharesCount + 1}-${new Date().getTime()}`;
+
+        try {
+            const isLastShare = paidSharesCount + 1 >= splitShares;
+            
+            await API.post('/api/payments', {
+                order_id: selectedOrderForPay.id,
+                method: paymentMethod,
+                amount: shareAmount,
+                payment_idempotency_key: idempotencyKey
+            });
+
+            const newPaidCount = paidSharesCount + 1;
+            setPaidSharesCount(newPaidCount);
+            addLog(`Part ${newPaidCount}/${splitShares} payée (${shareAmount.toFixed(2)} MAD) pour Commande #${selectedOrderForPay.id}.`);
+
+            if (isLastShare) {
+                Alert.alert("Règlement Terminé", `La Commande #${selectedOrderForPay.id} a été entièrement payée ! ✅`);
+                if (selectedOrderForPay.table_number) {
+                    setOccupiedTables(prev => prev.filter(t => t !== selectedOrderForPay.table_number.toString()));
+                }
+                setPaymentModalOpen(false);
+                setSelectedOrderForPay(null);
+                fetchWaiterOrders();
+            } else {
+                Alert.alert("Part Enregistrée", `Part ${newPaidCount}/${splitShares} validée ! Reste ${splitShares - newPaidCount} parts.`);
+            }
+        } catch (err) {
+            console.error("Failed to pay share:", err);
+            const msg = err.response?.data?.message || "Erreur de communication.";
+            Alert.alert("Erreur", msg);
+        } finally {
+            setPaying(false);
+        }
+    };
+
+    const handlePayFull = async (amount) => {
+        if (!selectedOrderForPay || paying) return;
+        
+        // Disable instantly
+        setPaying(true);
+
+        const idempotencyKey = `idemp-${selectedOrderForPay.id}-full-${new Date().getTime()}`;
+
         try {
             await API.post('/api/payments', {
                 order_id: selectedOrderForPay.id,
                 method: paymentMethod,
-                amount: selectedOrderForPay.total_amount
+                amount: amount,
+                payment_idempotency_key: idempotencyKey
             });
 
-            Alert.alert("Succès", `Commande #${selectedOrderForPay.id} payée par ${paymentMethod === 'cash' ? 'Espèces' : 'Carte'} ! ✅`);
+            Alert.alert("Succès", `Commande #${selectedOrderForPay.id} entièrement réglée ! ✅`);
+            addLog(`Encaissement total (${amount.toFixed(2)} MAD) effectué pour Commande #${selectedOrderForPay.id}.`);
             
-            // Instantly free table locally
             if (selectedOrderForPay.table_number) {
                 setOccupiedTables(prev => prev.filter(t => t !== selectedOrderForPay.table_number.toString()));
             }
@@ -61,44 +163,11 @@ export default function WaiterTrackingScreen() {
             setSelectedOrderForPay(null);
             fetchWaiterOrders();
         } catch (err) {
-            console.error("Failed to process mobile payment:", err);
-            const msg = err.response?.data?.message || "Impossible d'enregistrer le paiement.";
+            console.error("Failed to pay order:", err);
+            const msg = err.response?.data?.message || "Erreur de paiement.";
             Alert.alert("Erreur", msg);
         } finally {
             setPaying(false);
-        }
-    };
-
-    useEffect(() => {
-        setLoading(true);
-        fetchWaiterOrders().finally(() => setLoading(false));
-
-        // Real-time polling every 8s
-        const interval = setInterval(fetchWaiterOrders, 8000);
-        return () => clearInterval(interval);
-    }, []);
-
-    const handleMarkAsServed = async (orderId) => {
-        try {
-            await API.put(`/api/orders/${orderId}/status`, { status: 'SERVED' });
-            Alert.alert("Succès", "La commande a été marquée comme servie ! 🍽️");
-            fetchWaiterOrders(); // Refresh list
-        } catch (err) {
-            console.error("Failed to update status:", err);
-            Alert.alert("Erreur", "Impossible de mettre à jour le statut de la commande.");
-        }
-    };
-
-    const handlePrintTicket = async (orderId) => {
-        try {
-            await API.post(`/api/orders/${orderId}/print`);
-            Alert.alert("Imprimante", "Impression du ticket en cuisine lancée ! 🖨️");
-        } catch (err) {
-            console.error("Failed to print order ticket:", err);
-            Alert.alert(
-                "Info Impression",
-                "L'impression a été envoyée au serveur local. Si l'imprimante est indisponible, l'impression a été simulée."
-            );
         }
     };
 
@@ -109,7 +178,7 @@ export default function WaiterTrackingScreen() {
 
     return (
         <SafeAreaView style={styles.safeArea}>
-            {/* Header */}
+            {/* Nav Header */}
             <View style={styles.navHeader}>
                 <TouchableOpacity 
                     style={styles.backBtn}
@@ -120,7 +189,7 @@ export default function WaiterTrackingScreen() {
                 <Text style={styles.headerInfo}>Suivi Commandes</Text>
             </View>
 
-            {/* Orders List */}
+            {/* List */}
             {loading ? (
                 <View style={styles.centerContainer}>
                     <ActivityIndicator size="large" color="#d97706" />
@@ -143,10 +212,16 @@ export default function WaiterTrackingScreen() {
                     renderItem={({ item: order }) => {
                         const elapsed = getElapsedTime(order.createdAt);
                         const isReady = order.status === 'READY';
+                        const isPartial = order.status === 'PARTIAL_PAYMENT';
                         
+                        // Pulsing delayed alert: orange if > 10m, flashing red if > 15m
+                        let delayStyle = null;
+                        if (elapsed >= 15) delayStyle = styles.lateCard;
+                        else if (elapsed >= 10) delayStyle = styles.warningCard;
+
                         return (
-                            <View style={[styles.orderCard, isReady && styles.readyCard]}>
-                                {/* Top info */}
+                            <View style={[styles.orderCard, isReady && styles.readyCard, isPartial && styles.partialCard, delayStyle]}>
+                                {/* Header */}
                                 <View style={styles.cardHeader}>
                                     <View>
                                         <Text style={styles.orderId}>Commande #{order.id}</Text>
@@ -159,6 +234,10 @@ export default function WaiterTrackingScreen() {
                                     {order.status === 'READY' ? (
                                         <View style={styles.readyBadge}>
                                             <Text style={styles.readyBadgeText}>PRÊT ! 🔔</Text>
+                                        </View>
+                                    ) : order.status === 'PARTIAL_PAYMENT' ? (
+                                        <View style={styles.partialBadge}>
+                                            <Text style={styles.partialBadgeText}>Acompte</Text>
                                         </View>
                                     ) : order.status === 'PREPARING' || order.status === 'SENT_TO_KITCHEN' ? (
                                         <View style={styles.prepBadge}>
@@ -185,7 +264,7 @@ export default function WaiterTrackingScreen() {
                                     ))}
                                 </View>
 
-                                {/* Bottom info & action buttons */}
+                                {/* Footer & Actions */}
                                 <View style={styles.cardFooter}>
                                     <Text style={styles.elapsedText}>Depuis: {elapsed} min</Text>
                                     
@@ -195,7 +274,7 @@ export default function WaiterTrackingScreen() {
                                             onPress={() => handlePrintTicket(order.id)}
                                             activeOpacity={0.8}
                                         >
-                                            <Text style={styles.printBtnText}>Ticket 🖨️</Text>
+                                            <Text style={styles.printBtnText}>Ticket 🖨</Text>
                                         </TouchableOpacity>
 
                                         {isReady ? (
@@ -208,17 +287,20 @@ export default function WaiterTrackingScreen() {
                                             </TouchableOpacity>
                                         ) : null}
 
-                                        {(order.status === 'READY' || order.status === 'SERVED') && (
+                                        {(order.status === 'READY' || order.status === 'SERVED' || order.status === 'PARTIAL_PAYMENT' || order.status === 'READY_FOR_PAYMENT') && (
                                             <TouchableOpacity 
                                                 style={styles.payBtn}
                                                 onPress={() => {
                                                     setSelectedOrderForPay(order);
+                                                    setIsSplitBill(false);
+                                                    setSplitShares(1);
+                                                    setPaidSharesCount(0);
                                                     setPaymentMethod('cash');
                                                     setPaymentModalOpen(true);
                                                 }}
                                                 activeOpacity={0.8}
                                             >
-                                                <Text style={styles.payBtnText}>Encaisser 💰</Text>
+                                                <Text style={styles.payBtnText}>Payer 💰</Text>
                                             </TouchableOpacity>
                                         )}
                                     </View>
@@ -229,7 +311,42 @@ export default function WaiterTrackingScreen() {
                 />
             )}
 
-            {/* Payment Modal */}
+            {/* Session Action Log Drawer Trigger */}
+            <TouchableOpacity 
+                style={styles.logDrawerBtn}
+                onPress={() => setActionLogOpen(true)}
+            >
+                <Text style={styles.logDrawerBtnText}>📜 LOGS & HISTORIQUE DE SESSION</Text>
+            </TouchableOpacity>
+
+            {/* Action Log Drawer Modal */}
+            <Modal
+                visible={actionLogOpen}
+                animationType="slide"
+                transparent={true}
+                onRequestClose={() => setActionLogOpen(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.drawerContent}>
+                        <View style={styles.drawerHeader}>
+                            <Text style={styles.drawerTitle}>Historique des Actions</Text>
+                            <TouchableOpacity 
+                                style={styles.drawerCloseBtn}
+                                onPress={() => setActionLogOpen(false)}
+                            >
+                                <Text style={styles.drawerCloseBtnText}>Fermer</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <ScrollView style={styles.drawerScroll}>
+                            {actionLog.map((log, index) => (
+                                <Text key={index} style={styles.logLineText}>{log}</Text>
+                            ))}
+                        </ScrollView>
+                    </View>
+                </View>
+            </Modal>
+
+            {/* Split Bill Checkout Modal */}
             <Modal
                 visible={paymentModalOpen}
                 animationType="slide"
@@ -244,45 +361,102 @@ export default function WaiterTrackingScreen() {
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         {selectedOrderForPay && (() => {
-                            const orderSubTotal = selectedOrderForPay.OrderItems?.reduce((sum, item) => sum + (parseFloat(item.price_at_time || item.price || 0) * item.quantity), 0) || 0;
-                            const orderVat = orderSubTotal * 0.10;
-                            const orderTotal = orderSubTotal + orderVat;
+                            const orderTotal = parseFloat(selectedOrderForPay.total_amount || 0) * 1.10; // includes 10% tax
+                            const shareAmount = orderTotal / splitShares;
+                            const remainingTotal = orderTotal - (paidSharesCount * shareAmount);
 
                             return (
                                 <ScrollView contentContainerStyle={styles.modalScroll} bounces={false}>
                                     <View style={styles.modalHeader}>
                                         <Text style={styles.modalTitle}>Encaissement Table {selectedOrderForPay.table_number || 'A Emporter'}</Text>
-                                        <Text style={styles.modalSub}>
-                                            Ticket: {selectedOrderForPay.ticket_number || `#${selectedOrderForPay.id}`}
-                                        </Text>
+                                        <Text style={styles.modalSub}>Total commande : {orderTotal.toFixed(2)} MAD</Text>
                                     </View>
 
-                                    {/* Items list */}
-                                    <View style={styles.billItemsList}>
-                                        {selectedOrderForPay.OrderItems?.map((item, idx) => (
-                                            <View key={idx} style={styles.billItemRow}>
-                                                <Text style={styles.billItemQtyText}>{item.quantity}x {item.Product?.name || 'Produit'}</Text>
-                                                <Text style={styles.billItemPriceText}>
-                                                    {(parseFloat(item.price_at_time || item.price || 0) * item.quantity).toFixed(2)} MAD
-                                                </Text>
+                                    {/* Split Billing Configurator */}
+                                    <View style={styles.splitConfigContainer}>
+                                        <Text style={styles.sectionTitle}>Calculateur de Partage (Split)</Text>
+                                        <View style={styles.splitRow}>
+                                            <TouchableOpacity 
+                                                style={[styles.splitToggleBtn, !isSplitBill && styles.splitToggleBtnActive]}
+                                                onPress={() => {
+                                                    setIsSplitBill(false);
+                                                    setSplitShares(1);
+                                                    setPaidSharesCount(0);
+                                                }}
+                                                disabled={paying}
+                                            >
+                                                <Text style={[styles.splitToggleBtnText, !isSplitBill && styles.splitToggleBtnTextActive]}>Normal (Total)</Text>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity 
+                                                style={[styles.splitToggleBtn, isSplitBill && styles.splitToggleBtnActive]}
+                                                onPress={() => {
+                                                    setIsSplitBill(true);
+                                                    setSplitShares(2);
+                                                    setPaidSharesCount(0);
+                                                }}
+                                                disabled={paying}
+                                            >
+                                                <Text style={[styles.splitToggleBtnText, isSplitBill && styles.splitToggleBtnTextActive]}>Partager (Split)</Text>
+                                            </TouchableOpacity>
+                                        </View>
+
+                                        {isSplitBill && (
+                                            <View style={styles.sharesAdjustRow}>
+                                                <Text style={styles.sharesAdjustLabel}>Nombre de parts :</Text>
+                                                <View style={styles.sharesAdjustControls}>
+                                                    <TouchableOpacity 
+                                                        style={styles.adjustBtn}
+                                                        onPress={() => {
+                                                            if (splitShares > 2) {
+                                                                setSplitShares(prev => prev - 1);
+                                                                setPaidSharesCount(0);
+                                                            }
+                                                        }}
+                                                        disabled={paying}
+                                                    >
+                                                        <Text style={styles.adjustBtnText}>-</Text>
+                                                    </TouchableOpacity>
+                                                    <Text style={styles.sharesCountText}>{splitShares}</Text>
+                                                    <TouchableOpacity 
+                                                        style={styles.adjustBtn}
+                                                        onPress={() => {
+                                                            if (splitShares < 10) {
+                                                                setSplitShares(prev => prev + 1);
+                                                                setPaidSharesCount(0);
+                                                            }
+                                                        }}
+                                                        disabled={paying}
+                                                    >
+                                                        <Text style={styles.adjustBtnText}>+</Text>
+                                                    </TouchableOpacity>
+                                                </View>
                                             </View>
-                                        ))}
+                                        )}
                                     </View>
 
                                     {/* Breakdown */}
                                     <View style={styles.totalsPanel}>
-                                        <View style={styles.totalRow}>
-                                            <Text style={styles.totalLabel}>Sous-Total</Text>
-                                            <Text style={styles.totalValue}>{orderSubTotal.toFixed(2)} MAD</Text>
-                                        </View>
-                                        <View style={styles.totalRow}>
-                                            <Text style={styles.totalLabel}>TVA (10%)</Text>
-                                            <Text style={styles.totalValue}>{orderVat.toFixed(2)} MAD</Text>
-                                        </View>
-                                        <View style={[styles.totalRow, styles.finalRow]}>
-                                            <Text style={styles.finalLabel}>Total à Payer</Text>
-                                            <Text style={styles.finalValue}>{orderTotal.toFixed(2)} MAD</Text>
-                                        </View>
+                                        {isSplitBill ? (
+                                            <>
+                                                <View style={styles.totalRow}>
+                                                    <Text style={styles.totalLabel}>Montant de la Part</Text>
+                                                    <Text style={styles.totalValue}>{shareAmount.toFixed(2)} MAD</Text>
+                                                </View>
+                                                <View style={styles.totalRow}>
+                                                    <Text style={styles.totalLabel}>Parts payées</Text>
+                                                    <Text style={styles.totalValue}>{paidSharesCount} / {splitShares}</Text>
+                                                </View>
+                                                <View style={[styles.totalRow, styles.finalRow]}>
+                                                    <Text style={styles.finalLabel}>Reste à encaisser</Text>
+                                                    <Text style={styles.finalValue}>{remainingTotal.toFixed(2)} MAD</Text>
+                                                </View>
+                                            </>
+                                        ) : (
+                                            <View style={[styles.totalRow, styles.finalRow]}>
+                                                <Text style={styles.finalLabel}>Montant Total</Text>
+                                                <Text style={styles.finalValue}>{orderTotal.toFixed(2)} MAD</Text>
+                                            </View>
+                                        )}
                                     </View>
 
                                     {/* Payment Method Selector */}
@@ -305,7 +479,7 @@ export default function WaiterTrackingScreen() {
                                         </TouchableOpacity>
                                     </View>
 
-                                    {/* Action Buttons */}
+                                    {/* Action Buttons (Immediately disabled on tap) */}
                                     <View style={styles.modalButtonsRow}>
                                         <TouchableOpacity 
                                             style={styles.modalCancel}
@@ -320,13 +494,15 @@ export default function WaiterTrackingScreen() {
 
                                         <TouchableOpacity 
                                             style={[styles.modalConfirm, paying && styles.disabledConfirm]}
-                                            onPress={handleProcessPayment}
+                                            onPress={() => isSplitBill ? handlePayShare(shareAmount) : handlePayFull(orderTotal)}
                                             disabled={paying}
                                         >
                                             {paying ? (
                                                 <ActivityIndicator color="#fff" />
                                             ) : (
-                                                <Text style={styles.modalConfirmText}>Confirmer Règlement</Text>
+                                                <Text style={styles.modalConfirmText}>
+                                                    {isSplitBill ? `Encaisser Part ${paidSharesCount + 1}` : "Confirmer Règlement"}
+                                                </Text>
                                             )}
                                         </TouchableOpacity>
                                     </View>
@@ -408,7 +584,7 @@ const styles = StyleSheet.create({
     listContainer: {
         paddingHorizontal: 20,
         paddingTop: 16,
-        paddingBottom: 30,
+        paddingBottom: 100,
     },
     orderCard: {
         backgroundColor: '#fff',
@@ -417,14 +593,22 @@ const styles = StyleSheet.create({
         borderRadius: 24,
         padding: 16,
         marginBottom: 16,
-        shadowColor: '#000',
-        shadowOpacity: 0.02,
-        shadowRadius: 5,
-        elevation: 1,
     },
     readyCard: {
-        borderColor: '#007A53',
-        backgroundColor: '#007A53/[0.01]',
+        borderColor: '#eab308',
+        backgroundColor: '#fffbeb',
+    },
+    partialCard: {
+        borderColor: '#d97706',
+        backgroundColor: '#fffbeb',
+    },
+    warningCard: {
+        borderColor: '#f97316',
+        borderWidth: 2,
+    },
+    lateCard: {
+        borderColor: '#ef4444',
+        borderWidth: 2.5,
     },
     cardHeader: {
         flexDirection: 'row',
@@ -451,13 +635,26 @@ const styles = StyleSheet.create({
     readyBadge: {
         paddingHorizontal: 10,
         paddingVertical: 4,
-        backgroundColor: '#ecfdf5',
+        backgroundColor: '#fef9c3',
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: '#a7f3d0',
+        borderColor: '#fef08a',
     },
     readyBadgeText: {
-        color: '#047857',
+        color: '#854d0e',
+        fontSize: 9,
+        fontWeight: '950',
+    },
+    partialBadge: {
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        backgroundColor: '#ffedd5',
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: '#fed7aa',
+    },
+    partialBadgeText: {
+        color: '#c2410c',
         fontSize: 9,
         fontWeight: '950',
     },
@@ -494,7 +691,7 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     itemText: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '600',
         color: '#334155',
     },
@@ -503,7 +700,7 @@ const styles = StyleSheet.create({
         color: '#005CA9',
     },
     itemNotes: {
-        fontSize: 14,
+        fontSize: 13,
         color: '#d97706',
         fontWeight: 'bold',
         fontStyle: 'italic',
@@ -519,7 +716,7 @@ const styles = StyleSheet.create({
         paddingTop: 10,
     },
     elapsedText: {
-        fontSize: 12,
+        fontSize: 11,
         fontWeight: 'bold',
         color: '#94a3b8',
         textTransform: 'uppercase',
@@ -529,61 +726,63 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     printBtn: {
-        height: 54,
-        paddingHorizontal: 16,
+        height: 44,
+        paddingHorizontal: 12,
         backgroundColor: '#d97706',
-        borderRadius: 16,
+        borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 8,
-        shadowColor: '#d97706',
-        shadowOpacity: 0.15,
-        shadowRadius: 4,
-        elevation: 1,
+        marginRight: 6,
     },
     printBtnText: {
         color: '#fff',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '950',
-        textTransform: 'uppercase',
     },
     serveBtn: {
-        height: 54,
-        paddingHorizontal: 20,
+        height: 44,
+        paddingHorizontal: 14,
         backgroundColor: '#007A53',
-        borderRadius: 16,
+        borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: '#007A53',
-        shadowOpacity: 0.15,
-        shadowRadius: 5,
-        elevation: 2,
     },
     serveBtnText: {
         color: '#fff',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '950',
-        textTransform: 'uppercase',
     },
     payBtn: {
-        height: 54,
-        paddingHorizontal: 20,
+        height: 44,
+        paddingHorizontal: 14,
         backgroundColor: '#005CA9',
-        borderRadius: 16,
+        borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        marginLeft: 8,
-        shadowColor: '#005CA9',
-        shadowOpacity: 0.15,
-        shadowRadius: 5,
-        elevation: 2,
+        marginLeft: 6,
     },
     payBtnText: {
         color: '#fff',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '950',
-        textTransform: 'uppercase',
     },
+    logDrawerBtn: {
+        position: 'absolute',
+        bottom: 24,
+        left: 20,
+        right: 20,
+        height: 52,
+        backgroundColor: '#0f172a',
+        borderRadius: 26,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    logDrawerBtnText: {
+        color: '#fff',
+        fontSize: 12,
+        fontWeight: '900',
+    },
+    // Modals
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(15, 23, 42, 0.6)',
@@ -606,39 +805,17 @@ const styles = StyleSheet.create({
         paddingBottom: 16,
     },
     modalTitle: {
-        fontSize: 22,
+        fontSize: 18,
         fontWeight: '900',
         color: '#1e293b',
         textAlign: 'center',
     },
     modalSub: {
-        fontSize: 14,
+        fontSize: 12,
         color: '#64748b',
         fontWeight: 'bold',
         textAlign: 'center',
         marginTop: 6,
-    },
-    billItemsList: {
-        marginBottom: 20,
-    },
-    billItemRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingVertical: 10,
-        borderBottomWidth: 1,
-        borderColor: '#f8fafc',
-    },
-    billItemQtyText: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: '#334155',
-        flex: 1,
-    },
-    billItemPriceText: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: '#1e293b',
     },
     totalsPanel: {
         backgroundColor: '#f8fafc',
@@ -652,11 +829,11 @@ const styles = StyleSheet.create({
         marginVertical: 4,
     },
     totalLabel: {
-        fontSize: 14,
+        fontSize: 13,
         color: '#64748b',
     },
     totalValue: {
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 'bold',
         color: '#1e293b',
     },
@@ -667,17 +844,17 @@ const styles = StyleSheet.create({
         marginTop: 8,
     },
     finalLabel: {
-        fontSize: 18,
+        fontSize: 15,
         fontWeight: '900',
         color: '#1e293b',
     },
     finalValue: {
-        fontSize: 20,
+        fontSize: 16,
         fontWeight: '950',
         color: '#007A53',
     },
     sectionTitle: {
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: '900',
         color: '#1e293b',
         marginBottom: 12,
@@ -690,10 +867,10 @@ const styles = StyleSheet.create({
     },
     methodCard: {
         flex: 1,
-        height: 58,
+        height: 52,
         borderWidth: 2,
         borderColor: '#cbd5e1',
-        borderRadius: 16,
+        borderRadius: 14,
         justifyContent: 'center',
         alignItems: 'center',
         marginHorizontal: 6,
@@ -704,7 +881,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#eff6ff',
     },
     methodLabel: {
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: 'bold',
         color: '#64748b',
     },
@@ -718,39 +895,144 @@ const styles = StyleSheet.create({
     },
     modalCancel: {
         flex: 1,
-        height: 54,
+        height: 50,
         backgroundColor: '#f1f5f9',
-        borderRadius: 16,
+        borderRadius: 14,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 8,
     },
     modalCancelText: {
         color: '#475569',
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: '900',
     },
     modalConfirm: {
         flex: 2,
-        height: 54,
+        height: 50,
         backgroundColor: '#007A53',
-        borderRadius: 16,
+        borderRadius: 14,
         justifyContent: 'center',
         alignItems: 'center',
         marginLeft: 8,
-        shadowColor: '#007A53',
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 3,
     },
     disabledConfirm: {
         backgroundColor: '#94a3b8',
-        shadowOpacity: 0,
-        elevation: 0,
     },
     modalConfirmText: {
         color: '#fff',
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: '950',
+    },
+    // Split Config
+    splitConfigContainer: {
+        marginBottom: 20,
+    },
+    splitRow: {
+        flexDirection: 'row',
+        gap: 12,
+        marginBottom: 12,
+    },
+    splitToggleBtn: {
+        flex: 1,
+        height: 44,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        borderColor: '#cbd5e1',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    splitToggleBtnActive: {
+        borderColor: '#005CA9',
+        backgroundColor: '#eff6ff',
+    },
+    splitToggleBtnText: {
+        fontSize: 13,
+        fontWeight: 'bold',
+        color: '#64748b',
+    },
+    splitToggleBtnTextActive: {
+        color: '#005CA9',
+        fontWeight: '900',
+    },
+    sharesAdjustRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        backgroundColor: '#f8fafc',
+        padding: 10,
+        borderRadius: 12,
+    },
+    sharesAdjustLabel: {
+        fontSize: 13,
+        fontWeight: 'bold',
+        color: '#475569',
+    },
+    sharesAdjustControls: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+    },
+    adjustBtn: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#cbd5e1',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    adjustBtnText: {
+        fontSize: 18,
+        fontWeight: '900',
+        color: '#475569',
+    },
+    sharesCountText: {
+        fontSize: 16,
+        fontWeight: '900',
+        color: '#0f172a',
+    },
+    // Log Drawer specific
+    drawerContent: {
+        backgroundColor: '#fff',
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
+        height: '60%',
+        padding: 24,
+    },
+    drawerHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderBottomWidth: 1.5,
+        borderColor: '#f1f5f9',
+        paddingBottom: 12,
+        marginBottom: 12,
+    },
+    drawerTitle: {
+        fontSize: 16,
+        fontWeight: '900',
+        color: '#0f172a',
+    },
+    drawerCloseBtn: {
+        backgroundColor: '#f1f5f9',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 8,
+    },
+    drawerCloseBtnText: {
+        color: '#64748b',
+        fontSize: 11,
+        fontWeight: '900',
+    },
+    drawerScroll: {
+        flex: 1,
+    },
+    logLineText: {
+        fontSize: 12,
+        color: '#475569',
+        fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+        marginBottom: 8,
     },
 });

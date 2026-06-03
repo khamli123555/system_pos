@@ -8,7 +8,8 @@ import {
     ActivityIndicator, 
     SafeAreaView,
     Platform,
-    Alert
+    Alert,
+    Modal
 } from 'react-native';
 import API from '../../config/api';
 import { AuthContext } from '../../contexts/AuthContext';
@@ -22,11 +23,16 @@ export default function WaiterCartScreen() {
         updateCartQuantity, 
         clearMobileCart,
         setCurrentScreen,
+        setSelectedTable,
         setOccupiedTables
     } = useContext(AuthContext);
 
     const [submitting, setSubmitting] = useState(false);
     const [sendError, setSendError] = useState(null);
+    
+    // Table Transfer states
+    const [transferModalOpen, setTransferModalOpen] = useState(false);
+    const [selectedTargetTable, setSelectedTargetTable] = useState('');
 
     const handleSendToKitchen = async () => {
         if (mobileCart.length === 0) {
@@ -34,8 +40,10 @@ export default function WaiterCartScreen() {
             return;
         }
 
+        // Immediately disable the button by marking submitting as true
         setSubmitting(true);
         setSendError(null);
+        
         try {
             const orderPayload = {
                 items: mobileCart.map(item => ({
@@ -47,19 +55,18 @@ export default function WaiterCartScreen() {
                 table_number: orderType === 'takeaway' ? '' : selectedTable,
                 order_type: orderType,
                 status: 'SENT_TO_KITCHEN',
-                notes: "", // general notes
+                notes: "", 
                 payment_method: 'cash',
-                assignee_id: user?.id // Assign to the logged-in waiter
+                assignee_id: user?.id 
             };
 
-            await API.post('/api/orders', orderPayload);
+            const res = await API.post('/api/orders', orderPayload);
             
-            // Instantly mark the table as occupied in the shared state
+            // Instantly mark the table as occupied locally
             if (orderType === 'dine-in' && selectedTable) {
                 setOccupiedTables(prev => [...new Set([...prev, selectedTable.toString()])]);
             }
             
-            // Success alert
             Alert.alert(
                 "Commande Envoyée !", 
                 `La commande pour ${orderType === 'takeaway' ? 'A Emporter' : `Table ${selectedTable}`} a été transmise en cuisine. 🍳`,
@@ -73,16 +80,73 @@ export default function WaiterCartScreen() {
             );
         } catch (err) {
             console.error("Failed to send order:", err);
-            const msg = err.response?.data?.message || "Impossible de joindre le serveur. Veuillez réessayer.";
-            setSendError(msg);
+            
+            // Handle stock-out (86) warning returned by backend validation (🔴 Critical 3)
+            const unavailableId = err.response?.data?.unavailable_product_id;
+            const errMsg = err.response?.data?.message || "Impossible de joindre le serveur.";
+            
+            if (unavailableId) {
+                // Find and remove the unavailable product from the local cart
+                const itemToRemove = mobileCart.find(item => item.product_id === unavailableId);
+                if (itemToRemove) {
+                    updateCartQuantity(itemToRemove.key, -itemToRemove.quantity); // Set qty to 0
+                    Alert.alert(
+                        "Article Épuisé (86)",
+                        `L'article "${itemToRemove.name}" vient de tomber en rupture de stock. Il a été retiré de votre panier. Veuillez renvoyer le reste.`,
+                        [{ text: "OK" }]
+                    );
+                }
+            } else {
+                setSendError(errMsg);
+            }
         } finally {
             setSubmitting(false);
         }
     };
 
+    // Add preset quick tags to item notes (presets for fast kitchen directions)
+    const handleAddPresetTag = (itemKey, currentNotes, tag) => {
+        let newNotes = currentNotes || '';
+        if (newNotes.includes(tag)) return; // Avoid duplicate tags
+        
+        // Remove default tag if customized
+        if (newNotes.includes('(Défaut)')) {
+            newNotes = newNotes.replace('| (Défaut)', '').replace('(Défaut)', '').trim();
+        }
+        
+        newNotes = newNotes ? `${newNotes} | ${tag}` : tag;
+        
+        // Update item notes in cart list
+        const item = mobileCart.find(i => i.key === itemKey);
+        if (item) {
+            item.notes = newNotes;
+            // Force re-render of list
+            updateCartQuantity(itemKey, 0); 
+        }
+    };
+
+    const handleExecuteTableTransfer = () => {
+        if (!selectedTargetTable.trim()) return;
+        
+        // Validate targets
+        const targetStr = selectedTargetTable.trim();
+        if (targetStr === selectedTable) {
+            Alert.alert("Transfert impossible", "La table cible est la même que la table actuelle.");
+            return;
+        }
+
+        // Apply transfer to local state
+        setSelectedTable(targetStr);
+        setTransferModalOpen(false);
+        Alert.alert("Table Modifiée", `Cette commande sera affectée à la Table ${targetStr}.`);
+    };
+
     const subTotal = mobileCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const vat = subTotal * 0.10;
     const total = subTotal + vat;
+
+    const availableTablesToTransfer = Array.from({ length: 15 }, (_, i) => (i + 1).toString())
+        .filter(t => t !== selectedTable);
 
     return (
         <SafeAreaView style={styles.safeArea}>
@@ -114,50 +178,97 @@ export default function WaiterCartScreen() {
                         data={mobileCart}
                         keyExtractor={(item) => item.key}
                         contentContainerStyle={styles.cartList}
-                        renderItem={({ item }) => (
-                            <View style={styles.cartCard}>
-                                <View style={styles.cartHeader}>
-                                    <Text style={styles.itemName}>{item.name}</Text>
-                                    <Text style={styles.itemTotal}>{(item.price * item.quantity).toFixed(2)} MAD</Text>
-                                </View>
-                                
-                                {item.notes ? (
-                                    <View style={styles.badgesContainer}>
-                                        {item.notes.split(' | ').map((note, noteIdx) => (
-                                            <View key={noteIdx} style={styles.badgeTag}>
-                                                <Text style={styles.badgeTagText}>{note}</Text>
-                                            </View>
-                                        ))}
+                        renderItem={({ item }) => {
+                            const isDefault = item.notes?.includes('(Défaut)');
+                            
+                            return (
+                                <View style={styles.cartCard}>
+                                    <View style={styles.cartHeader}>
+                                        <View style={{ flex: 1 }}>
+                                            <Text style={styles.itemName}>{item.name}</Text>
+                                            {isDefault && (
+                                                <View style={styles.defaultWarningBadge}>
+                                                    <Text style={styles.defaultWarningText}>⚙️ Configuration par défaut</Text>
+                                                </View>
+                                            )}
+                                        </View>
+                                        <Text style={styles.itemTotal}>{(item.price * item.quantity).toFixed(2)} MAD</Text>
                                     </View>
-                                ) : null}
-
-                                <View style={styles.quantityControls}>
-                                    <Text style={styles.itemPrice}>{item.price.toFixed(2)} MAD / u</Text>
                                     
-                                    <View style={styles.buttonsRow}>
+                                    {/* Display Note Tags */}
+                                    {item.notes ? (
+                                        <View style={styles.badgesContainer}>
+                                            {item.notes.split(' | ').map((note, noteIdx) => (
+                                                <View key={noteIdx} style={styles.badgeTag}>
+                                                    <Text style={styles.badgeTagText}>{note}</Text>
+                                                </View>
+                                            ))}
+                                        </View>
+                                    ) : null}
+
+                                    {/* Preset Note Quick Tags */}
+                                    <View style={styles.presetTagsRow}>
                                         <TouchableOpacity 
-                                            style={styles.controlBtn}
-                                            onPress={() => updateCartQuantity(item.key, -1)}
+                                            style={styles.presetTagBtn}
+                                            onPress={() => handleAddPresetTag(item.key, item.notes, 'Bien cuit')}
                                         >
-                                            <Text style={styles.controlBtnText}>-</Text>
+                                            <Text style={styles.presetTagBtnText}>🔥 Bien cuit</Text>
                                         </TouchableOpacity>
-                                        
-                                        <Text style={styles.quantityValue}>{item.quantity}</Text>
-                                        
                                         <TouchableOpacity 
-                                            style={styles.controlBtn}
-                                            onPress={() => updateCartQuantity(item.key, 1)}
+                                            style={styles.presetTagBtn}
+                                            onPress={() => handleAddPresetTag(item.key, item.notes, 'Sans sel')}
                                         >
-                                            <Text style={styles.controlBtnText}>+</Text>
+                                            <Text style={styles.presetTagBtnText}>🧂 Sans sel</Text>
+                                        </TouchableOpacity>
+                                        <TouchableOpacity 
+                                            style={styles.presetTagBtn}
+                                            onPress={() => handleAddPresetTag(item.key, item.notes, 'Sauce à part')}
+                                        >
+                                            <Text style={styles.presetTagBtnText}>🥫 Sauce à part</Text>
                                         </TouchableOpacity>
                                     </View>
+
+                                    <View style={styles.quantityControls}>
+                                        <Text style={styles.itemPrice}>{item.price.toFixed(2)} MAD / u</Text>
+                                        
+                                        <View style={styles.buttonsRow}>
+                                            <TouchableOpacity 
+                                                style={styles.controlBtn}
+                                                onPress={() => updateCartQuantity(item.key, -1)}
+                                            >
+                                                <Text style={styles.controlBtnText}>-</Text>
+                                            </TouchableOpacity>
+                                            
+                                            <Text style={styles.quantityValue}>{item.quantity}</Text>
+                                            
+                                            <TouchableOpacity 
+                                                style={styles.controlBtn}
+                                                onPress={() => updateCartQuantity(item.key, 1)}
+                                            >
+                                                <Text style={styles.controlBtnText}>+</Text>
+                                            </TouchableOpacity>
+                                        </View>
+                                    </View>
                                 </View>
-                            </View>
-                        )}
+                            );
+                        }}
                     />
 
                     {/* Totals Panel */}
                     <View style={styles.totalsPanel}>
+                        {/* Table Transfer Utility */}
+                        {orderType === 'dine-in' && (
+                            <View style={styles.transferRow}>
+                                <Text style={styles.transferLabel}>Assigné à : Table {selectedTable}</Text>
+                                <TouchableOpacity 
+                                    style={styles.transferActionBtn}
+                                    onPress={() => setTransferModalOpen(true)}
+                                >
+                                    <Text style={styles.transferActionBtnText}>🔄 Changer de table</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+
                         <View style={styles.totalRow}>
                             <Text style={styles.totalLabel}>Sous-Total</Text>
                             <Text style={styles.totalValue}>{subTotal.toFixed(2)} MAD</Text>
@@ -184,7 +295,7 @@ export default function WaiterCartScreen() {
                             </View>
                         )}
 
-                        {/* Submit Button */}
+                        {/* Submit Button (Immediately disabled on submit tap) */}
                         <TouchableOpacity 
                             style={[
                                 styles.submitBtn,
@@ -206,6 +317,59 @@ export default function WaiterCartScreen() {
                     </View>
                 </>
             )}
+
+            {/* Table Selector Modal for quick table changes */}
+            <Modal
+                visible={transferModalOpen}
+                animationType="fade"
+                transparent={true}
+                onRequestClose={() => setTransferModalOpen(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.transferModalContent}>
+                        <Text style={styles.transferModalTitle}>Sélectionner la nouvelle table</Text>
+                        
+                        <View style={styles.transferGrid}>
+                            {availableTablesToTransfer.map(tNum => (
+                                <TouchableOpacity
+                                    key={tNum}
+                                    style={[
+                                        styles.transferGridCard,
+                                        selectedTargetTable === tNum && styles.activeTransferGridCard
+                                    ]}
+                                    onPress={() => setSelectedTargetTable(tNum)}
+                                >
+                                    <Text style={[
+                                        styles.transferGridCardText,
+                                        selectedTargetTable === tNum && styles.activeTransferGridCardText
+                                    ]}>
+                                        T. {tNum}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+
+                        <View style={styles.modalButtonsRow}>
+                            <TouchableOpacity 
+                                style={styles.modalCancel}
+                                onPress={() => {
+                                    setTransferModalOpen(false);
+                                    setSelectedTargetTable('');
+                                }}
+                            >
+                                <Text style={styles.modalCancelText}>Annuler</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity 
+                                style={styles.modalConfirm}
+                                onPress={handleExecuteTableTransfer}
+                            >
+                                <Text style={styles.modalConfirmText}>Valider</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 }
@@ -268,7 +432,7 @@ const styles = StyleSheet.create({
     },
     menuBtnText: {
         color: '#fff',
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: '900',
         textTransform: 'uppercase',
     },
@@ -284,10 +448,6 @@ const styles = StyleSheet.create({
         borderRadius: 24,
         padding: 16,
         marginBottom: 12,
-        shadowColor: '#000',
-        shadowOpacity: 0.01,
-        shadowRadius: 5,
-        elevation: 1,
     },
     cartHeader: {
         flexDirection: 'row',
@@ -295,29 +455,30 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     itemName: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '900',
         color: '#1e293b',
         textTransform: 'uppercase',
-        flex: 1,
-        paddingRight: 10,
+    },
+    defaultWarningBadge: {
+        backgroundColor: '#fff7ed',
+        borderWidth: 1,
+        borderColor: '#ffedd5',
+        borderRadius: 6,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        marginTop: 4,
+        alignSelf: 'flex-start',
+    },
+    defaultWarningText: {
+        color: '#ea580c',
+        fontSize: 9,
+        fontWeight: '900',
     },
     itemTotal: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '950',
         color: '#007A53',
-    },
-    itemNotes: {
-        fontSize: 12,
-        color: '#d97706',
-        fontWeight: 'bold',
-        fontStyle: 'italic',
-        marginTop: 6,
-        backgroundColor: '#fffbeb',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8,
-        alignSelf: 'flex-start',
     },
     quantityControls: {
         flexDirection: 'row',
@@ -329,7 +490,7 @@ const styles = StyleSheet.create({
         paddingTop: 8,
     },
     itemPrice: {
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 'bold',
         color: '#64748b',
     },
@@ -339,23 +500,23 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     controlBtn: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+        width: 36,
+        height: 36,
+        borderRadius: 18,
         backgroundColor: '#f1f5f9',
         borderWidth: 1,
         borderColor: '#e2e8f0',
         alignItems: 'center',
         justifyContent: 'center',
     },
+
     controlBtnText: {
-        fontSize: 22,
+        fontSize: 18,
         fontWeight: '900',
         color: '#475569',
-        lineHeight: 24,
     },
     quantityValue: {
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: '900',
         color: '#0f172a',
     },
@@ -366,10 +527,33 @@ const styles = StyleSheet.create({
         padding: 24,
         borderTopLeftRadius: 36,
         borderTopRightRadius: 36,
-        shadowColor: '#000',
-        shadowOpacity: 0.05,
-        shadowRadius: 10,
-        elevation: 6,
+    },
+    transferRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        backgroundColor: '#f8fafc',
+        padding: 10,
+        borderRadius: 12,
+        marginBottom: 12,
+        borderWidth: 1,
+        borderColor: '#cbd5e1',
+    },
+    transferLabel: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#475569',
+    },
+    transferActionBtn: {
+        backgroundColor: '#005CA9',
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 8,
+    },
+    transferActionBtnText: {
+        color: '#fff',
+        fontSize: 10,
+        fontWeight: '900',
     },
     totalRow: {
         flexDirection: 'row',
@@ -377,13 +561,13 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     totalLabel: {
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 'bold',
         color: '#64748b',
         textTransform: 'uppercase',
     },
     totalValue: {
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '900',
         color: '#334155',
     },
@@ -394,36 +578,31 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     finalLabel: {
-        fontSize: 18,
+        fontSize: 16,
         fontWeight: '950',
         color: '#005CA9',
         textTransform: 'uppercase',
     },
     finalValue: {
-        fontSize: 18,
+        fontSize: 16,
         fontWeight: '950',
         color: '#007A53',
     },
     submitBtn: {
-        height: 54,
+        height: 50,
         backgroundColor: '#007A53',
-        borderRadius: 16,
+        borderRadius: 14,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#007A53',
-        shadowOpacity: 0.2,
-        shadowRadius: 10,
-        elevation: 5,
     },
     submitBtnText: {
         color: '#fff',
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: '950',
-        letterSpacing: 1.5,
+        letterSpacing: 1,
     },
     submitErrorBtn: {
         backgroundColor: '#ef4444',
-        shadowColor: '#ef4444',
     },
     submitDisabledBtn: {
         opacity: 0.6,
@@ -441,22 +620,22 @@ const styles = StyleSheet.create({
     },
     errorBannerText: {
         color: '#b91c1c',
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: 'bold',
         flex: 1,
         marginRight: 8,
     },
     retryBtn: {
         backgroundColor: '#ef4444',
-        paddingHorizontal: 16,
-        height: 44,
-        borderRadius: 12,
+        paddingHorizontal: 12,
+        height: 36,
+        borderRadius: 8,
         justifyContent: 'center',
         alignItems: 'center',
     },
     retryBtnText: {
         color: '#fff',
-        fontSize: 14,
+        fontSize: 12,
         fontWeight: '900',
         textTransform: 'uppercase',
     },
@@ -464,7 +643,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 6,
-        marginTop: 8,
+        marginTop: 6,
     },
     badgeTag: {
         backgroundColor: '#fffbeb',
@@ -475,8 +654,109 @@ const styles = StyleSheet.create({
         paddingVertical: 3,
     },
     badgeTagText: {
-        fontSize: 12,
+        fontSize: 11,
         fontWeight: 'bold',
         color: '#b45309',
+    },
+    presetTagsRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 6,
+        marginTop: 10,
+    },
+    presetTagBtn: {
+        backgroundColor: '#f1f5f9',
+        borderWidth: 1,
+        borderColor: '#cbd5e1',
+        borderRadius: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+    },
+    presetTagBtnText: {
+        fontSize: 11,
+        fontWeight: 'bold',
+        color: '#475569',
+    },
+    // Selector Modals
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(15, 23, 42, 0.6)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    transferModalContent: {
+        width: '85%',
+        backgroundColor: '#fff',
+        borderRadius: 24,
+        padding: 24,
+    },
+    transferModalTitle: {
+        fontSize: 16,
+        fontWeight: '900',
+        color: '#005CA9',
+        marginBottom: 16,
+        textAlign: 'center',
+        textTransform: 'uppercase',
+    },
+    transferGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        justifyContent: 'center',
+        marginBottom: 20,
+    },
+    transferGridCard: {
+        width: '28%',
+        height: 48,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        borderColor: '#cbd5e1',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#fff',
+    },
+    activeTransferGridCard: {
+        borderColor: '#005CA9',
+        backgroundColor: '#eff6ff',
+    },
+    transferGridCardText: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#64748b',
+    },
+    activeTransferGridCardText: {
+        color: '#005CA9',
+        fontWeight: '900',
+    },
+    modalButtonsRow: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    modalCancel: {
+        flex: 1,
+        height: 46,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        borderColor: '#cbd5e1',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalCancelText: {
+        fontSize: 13,
+        fontWeight: '900',
+        color: '#64748b',
+    },
+    modalConfirm: {
+        flex: 1.5,
+        height: 46,
+        backgroundColor: '#007A53',
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalConfirmText: {
+        color: '#fff',
+        fontSize: 13,
+        fontWeight: '900',
     },
 });
