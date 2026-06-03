@@ -11,12 +11,119 @@ import toast from 'react-hot-toast';
 import { AuthContext } from '../contexts/AuthContext';
 import { PERMISSIONS } from '../config/roles';
 
+// Moroccan Cobalt/Emerald Modernized Category SVG Logos
+const ZellijAllIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:rotate-45'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z" fill={active ? "rgba(255,255,255,0.25)" : "none"} />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+    </svg>
+);
+
+const StartersIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:scale-105'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 12C2 17 6 20 12 20C18 20 22 17 22 12H2Z" fill={active ? "rgba(255,255,255,0.2)" : "none"} />
+        <path d="M12 3V6M8 4C8.5 5 7.5 7 8 8M16 4C16.5 5 15.5 7 16 8" />
+        <path d="M6 12H18" strokeDasharray="1.5 1.5" />
+    </svg>
+);
+
+const TaginesIcon = ({ active }) => (
+    <svg className={`w-7 h-7 transition-all duration-300 ${active ? 'scale-115' : 'group-hover:-translate-y-0.5'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3.5C12 3.5 17 11 18 13C19.5 15.5 19 16.5 19 17.5H5C5 16.5 4.5 15.5 6 13C7 11 12 3.5 12 3.5Z" fill={active ? "rgba(255,255,255,0.25)" : "none"} />
+        <path d="M3 19C3 19 5 17.5 12 17.5C19 17.5 21 19 21 19C21 20.5 18 21.5 12 21.5C6 21.5 3 20.5 3 19Z" fill={active ? "currentColor" : "none"} fillOpacity={active ? "0.2" : "0"} />
+        <circle cx="12" cy="3.5" r="1.5" fill="currentColor" />
+    </svg>
+);
+
+const CouscousIcon = ({ active }) => (
+    <svg className={`w-7 h-7 transition-all duration-300 ${active ? 'scale-115' : 'group-hover:scale-105'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 12C8 9.5 10 7.5 12 7.5C14 7.5 16 9.5 18 12H6Z" fill={active ? "rgba(255,255,255,0.4)" : "none"} />
+        <path d="M10 2.5C10.5 4 9.5 5 10 6M14 2.5C14.5 4 13.5 5 14 6" />
+        <path d="M4 12C4 16.5 7 19.5 12 19.5C17 19.5 20 16.5 20 12H4Z" fill={active ? "rgba(255,255,255,0.2)" : "none"} />
+    </svg>
+);
+
+const DessertsIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:bounce'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2.5C10 2.5 8 4.5 8 7C8 9.5 10 11 12 11C14 11 16 9.5 16 7C16 4.5 14 2.5 12 2.5Z" fill={active ? "rgba(255,255,255,0.3)" : "none"} />
+        <path d="M6 12L8 20.5C8.2 21.4 9 22 10 22H14C15 22 15.8 21.4 16 20.5L18 12H6Z" fill={active ? "rgba(255,255,255,0.15)" : "none"} />
+        <circle cx="12" cy="2.5" r="1" fill="currentColor" />
+    </svg>
+);
+
+const DrinksIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:rotate-6'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 3.5H18L16 20C15.8 21 15 22 14 22H10C9 22 8.2 21 8 20L6 3.5Z" fill={active ? "rgba(255,255,255,0.2)" : "none"} />
+        <path d="M7 11.5H17" strokeDasharray="2 2" />
+        <path d="M15 2L10 15" />
+        <path d="M12 5.5C11.5 6.5 9.5 6.5 9.5 8C9.5 9.5 11 9.5 11 9.5" />
+    </svg>
+);
+
+const FastFoodIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:scale-105'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="11.5" width="18" height="4" rx="2" fill={active ? "rgba(255,255,255,0.3)" : "none"} />
+        <path d="M4 11.5C4 7.5 7 4.5 12 4.5C17 4.5 20 7.5 20 11.5H4Z" />
+        <path d="M5 15.5C5 18.5 8 20.5 12 20.5C16 20.5 19 18.5 19 15.5" />
+    </svg>
+);
+
+const GrillIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:scale-105'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2.5C12 2.5 16 6.5 16 9.5C16 13.5 12 16.5 12 16.5C12 16.5 8 13.5 8 9.5C8 6.5 12 2.5 12 2.5Z" fill={active ? "rgba(255,255,255,0.3)" : "none"} />
+        <path d="M4 17.5H20" strokeWidth="2" />
+        <path d="M7 17.5V21.5M12 17.5V22.5M17 17.5V21.5" />
+    </svg>
+);
+
+const SaladIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110' : 'group-hover:scale-105'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 11.5C3 16.5 7 19.5 12 19.5C17 19.5 21 16.5 21 11.5H3Z" fill={active ? "rgba(255,255,255,0.2)" : "none"} />
+        <path d="M12 4.5C10.5 6 8.5 6.5 7 7M12 4.5C13.5 6 15.5 6.5 17 7M12 4.5V11.5" />
+        <path d="M5 11.5C6.5 9.5 9.5 8.5 12 8.5C14.5 8.5 17.5 9.5 19 11.5" />
+    </svg>
+);
+
+const TransactionsIcon = ({ active }) => (
+    <svg className={`w-6 h-6 transition-all duration-300 ${active ? 'scale-110 rotate-12' : 'group-hover:-rotate-12'}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" fill={active ? "rgba(255,255,255,0.2)" : "none"} />
+        <path d="M14 2V8H20" />
+        <path d="M16 13H8M16 17H8M10 9H8" />
+    </svg>
+);
+
+const getCategoryIconComponent = (name, active) => {
+    const nameLower = (name || '').toLowerCase();
+    if (nameLower.includes('starter') || nameLower.includes('entrée')) {
+        return <StartersIcon active={active} />;
+    } else if (nameLower.includes('tagine')) {
+        return <TaginesIcon active={active} />;
+    } else if (nameLower.includes('couscous')) {
+        return <CouscousIcon active={active} />;
+    } else if (nameLower.includes('dessert')) {
+        return <DessertsIcon active={active} />;
+    } else if (nameLower.includes('drink') || nameLower.includes('boisson')) {
+        return <DrinksIcon active={active} />;
+    } else if (nameLower.includes('fast') || nameLower.includes('burger') || nameLower.includes('tacos')) {
+        return <FastFoodIcon active={active} />;
+    } else if (nameLower.includes('grill') || nameLower.includes('chwa') || nameLower.includes('brochette')) {
+        return <GrillIcon active={active} />;
+    } else if (nameLower.includes('salad')) {
+        return <SaladIcon active={active} />;
+    } else {
+        return <StartersIcon active={active} />;
+    }
+};
+
 const POS = () => {
     const [categories, setCategories] = useState([]);
     const [products, setProducts] = useState([]);
     const [sauces, setSauces] = useState([]);
     const [cart, setCart] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [allOrdersList, setAllOrdersList] = useState([]);
+    const [txStatusFilter, setTxStatusFilter] = useState('ALL');
+    const [txSearchQuery, setTxSearchQuery] = useState('');
     const { user, hasPermission, logout } = useContext(AuthContext); // Get user context
 
     // Customization Modal states
@@ -25,6 +132,7 @@ const POS = () => {
     const [selectedSauces, setSelectedSauces] = useState([]);
     const [selectedOption, setSelectedOption] = useState('');
     const [selectedTemp, setSelectedTemp] = useState('');
+    const [selectedSugar, setSelectedSugar] = useState('');
     const [selectedExtras, setSelectedExtras] = useState([]);
     const [customNote, setCustomNote] = useState('');
 
@@ -174,9 +282,32 @@ const POS = () => {
                 (!user || user.role !== 'waiter' || o.user_id === user.id)
             );
             setActiveOrders(waiterActive);
+            setAllOrdersList(allOrders);
         } catch (err) {
             toast.error("Erreur lors de la mise à jour");
         }
+    };
+
+    const handleLoadOrder = (order) => {
+        if (!order) return;
+        setActiveOrderId(order.id);
+        setOrderType(order.table_number ? 'dine-in' : 'takeaway');
+        setTableNumber(order.table_number || '');
+        
+        const items = order.OrderItems.map(item => ({
+            product_id: item.product_id,
+            name: item.Product?.name || 'Produit',
+            price: parseFloat(item.price_at_time || item.price || 0),
+            quantity: item.quantity,
+            notes: item.notes || '',
+            existing: true
+        }));
+        
+        setCart(items);
+        setSelectedCategory(null); // Switch to products view
+        toast.success(`Commande #${order.id} chargée dans le panier ! 🛒`, {
+            style: { background: '#005CA9', color: '#fff', fontWeight: 'bold' }
+        });
     };
 
     // Polling for Ready Orders (Notification)
@@ -192,6 +323,7 @@ const POS = () => {
                     (!user || user.role !== 'waiter' || o.user_id === user.id)
                 );
                 setActiveOrders(waiterActive);
+                setAllOrdersList(allOrders);
 
                 const readyOrders = allOrders.filter(o => o.status === 'READY');
                 const notifiedKey = 'notified_orders';
@@ -298,11 +430,21 @@ const POS = () => {
         }
         
         if (selectedOption) {
+            const prodNameLower = customizerProduct.name.toLowerCase();
+            const isCoffee = prodNameLower.includes('café') || prodNameLower.includes('cafe') || prodNameLower.includes('coffee');
+            
             if (type === 'tacos') parts.push(`Viande: ${selectedOption}`);
             else if (type === 'burger') parts.push(`Format: ${selectedOption}`);
             else if (type === 'sandwich') parts.push(`Pain: ${selectedOption}`);
-            else if (type === 'drink') parts.push(`Sucre: ${selectedOption}`);
+            else if (type === 'drink') {
+                if (isCoffee) parts.push(`Type: ${selectedOption}`);
+                else parts.push(`Sucre: ${selectedOption}`);
+            }
             else parts.push(`Option: ${selectedOption}`);
+        }
+        
+        if (selectedSugar) {
+            parts.push(`Sucre: ${selectedSugar}`);
         }
         
         if (type === 'drink' && selectedTemp) {
@@ -329,6 +471,7 @@ const POS = () => {
             setSelectedSauces([]);
             setSelectedOption('');
             setSelectedTemp('');
+            setSelectedSugar('');
             setSelectedExtras([]);
             setCustomNote('');
             setCustomizerOpen(true);
@@ -798,98 +941,365 @@ const POS = () => {
                 <div className="flex-1 overflow-hidden flex flex-col bg-white dark:bg-slate-950 transition-colors duration-300">
                     {/* Categories Bar */}
                     <div className="p-4 md:p-6 pb-2 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 overflow-x-auto no-scrollbar transition-colors select-none">
-                        <div className="flex gap-3 pb-1 min-w-max">
+                        <div className="flex gap-4 pb-1 min-w-max px-2">
                             <button
                                 onClick={() => setSelectedCategory(null)}
-                                className={`px-5 py-2.5 rounded-full text-[10px] font-black transition-all transform active:scale-95 flex items-center gap-2 uppercase tracking-widest ${selectedCategory === null
-                                    ? 'bg-[#005CA9] text-white shadow-md'
-                                    : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#005CA9] border border-slate-200 dark:border-slate-750'
+                                className={`group px-6 py-4.5 rounded-[1.75rem] font-sans font-black text-xs uppercase tracking-widest transition-all duration-300 transform active:scale-95 flex flex-col items-center justify-center gap-2 min-w-[100px] border-2 shadow-sm cursor-pointer ${
+                                    selectedCategory === null
+                                        ? 'bg-[#005CA9] border-[#005CA9] text-white shadow-lg shadow-[#005CA9]/30 translate-y-[-2px]'
+                                        : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#005CA9] hover:border-[#005CA9]/30'
                                 }`}
                             >
-                                <LayoutGrid size={12} /> Tout
+                                <ZellijAllIcon active={selectedCategory === null} />
+                                <span className="text-[9px] font-black tracking-widest mt-1">Tout</span>
                             </button>
-                            {categories.map(cat => (
-                                <button
-                                    key={cat.id}
-                                    onClick={() => setSelectedCategory(cat.id)}
-                                    className={`px-5 py-2.5 rounded-full text-[10px] font-black transition-all transform active:scale-95 uppercase tracking-widest whitespace-nowrap ${selectedCategory === cat.id
-                                        ? 'bg-[#005CA9] text-white shadow-md'
-                                        : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#005CA9] border border-slate-200 dark:border-slate-750'
-                                    }`}
-                                >
-                                    {cat.name}
-                                </button>
-                            ))}
+                            
+                            {categories.map(cat => {
+                                const isSel = selectedCategory === cat.id;
+                                return (
+                                    <button
+                                        key={cat.id}
+                                        onClick={() => setSelectedCategory(cat.id)}
+                                        className={`group px-6 py-4.5 rounded-[1.75rem] font-sans font-black text-xs uppercase tracking-widest transition-all duration-300 transform active:scale-95 flex flex-col items-center justify-center gap-2 min-w-[100px] border-2 shadow-sm cursor-pointer ${
+                                            isSel
+                                                ? 'bg-[#007A53] border-[#007A53] text-white shadow-lg shadow-[#007A53]/30 translate-y-[-2px]'
+                                                : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#007A53] hover:border-[#007A53]/30'
+                                        }`}
+                                    >
+                                        {getCategoryIconComponent(cat.name, isSel)}
+                                        <span className="text-[9px] font-black tracking-widest mt-1 whitespace-nowrap">{cat.name}</span>
+                                    </button>
+                                );
+                            })}
+
+                            <button
+                                onClick={() => setSelectedCategory('transactions')}
+                                className={`group px-6 py-4.5 rounded-[1.75rem] font-sans font-black text-xs uppercase tracking-widest transition-all duration-300 transform active:scale-95 flex flex-col items-center justify-center gap-2 min-w-[100px] border-2 shadow-sm cursor-pointer ${
+                                    selectedCategory === 'transactions'
+                                        ? 'bg-[#d97706] border-[#d97706] text-white shadow-lg shadow-amber-600/30 translate-y-[-2px]'
+                                        : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-amber-600 hover:border-amber-500/30'
+                                }`}
+                            >
+                                <TransactionsIcon active={selectedCategory === 'transactions'} />
+                                <span className="text-[9px] font-black tracking-widest mt-1">Transactions</span>
+                            </button>
                         </div>
+                        {/* Bottom zellij border line to match the second screenshot perfectly */}
+                        <div className="h-2.5 w-full bg-zellij mt-4 rounded-full opacity-95 shadow-inner" />
                     </div>
 
                     {/* Product Viewport Container with Moorish Tile Watermark */}
                     <div className="flex-1 overflow-y-auto p-4 md:p-8 pt-16 no-scrollbar relative w-full mb-20 lg:mb-0 bg-moroccan-watermark dark:bg-none dark:bg-slate-950 select-none">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-10 pt-4">
-                            {filteredProducts.map(product => (
-                                <div
-                                    key={product.id}
-                                    onClick={() => addToCart(product)}
-                                    className="group relative cursor-pointer flex flex-col rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 pt-16 transition-all duration-300 hover:border-[#005CA9]/70 dark:hover:border-[#005CA9] hover:shadow-xl active:scale-98 shadow-md mt-10 w-full text-center"
-                                >
-                                    {/* Traditional Moorish Arch Backdrop Accent */}
-                                    <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#e0eff9]/50 dark:from-[#005CA9]/10 to-transparent flex items-center justify-center rounded-t-[1.375rem] overflow-hidden z-0">
-                                        <svg className="w-full h-full text-[#005CA9]/15" viewBox="0 0 100 40" preserveAspectRatio="none">
-                                            <path d="M0,40 C30,40 40,0 50,0 C60,0 70,40 100,40 Z" fill="currentColor"/>
-                                        </svg>
-                                    </div>
-
-                                    {/* Overlapping circular food thumbnail */}
-                                    <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-lg bg-white dark:bg-slate-900 flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-105">
-                                        {product.image_url ? (
-                                            <img
-                                                src={getImageUrl(product.image_url)}
-                                                alt={product.name}
-                                                loading="lazy"
-                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                            />
-                                        ) : (
-                                            <div className="flex items-center justify-center w-full h-full bg-slate-50 dark:bg-slate-800 text-[#005CA9]/40">
-                                                <svg className="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                    <path d="M8 48 C8 44, 16 42, 32 42 C48 42, 56 44, 56 48 C56 52, 48 54, 32 54 C16 54, 8 52, 8 48 Z" />
-                                                    <path d="M14 43 L32 16 L50 43" />
-                                                    <circle cx="32" cy="12" r="3" />
-                                                    <path d="M28 6 Q30 8 28 10" opacity="0.6" />
-                                                    <path d="M34 6 Q36 8 34 10" opacity="0.6" />
-                                                </svg>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Item Content details */}
-                                    <div className="flex-1 flex flex-col items-center z-10 relative mt-4">
-                                        <h3 className="font-sans font-black text-sm text-slate-800 dark:text-slate-100 line-clamp-1 mb-1 transition-colors group-hover:text-[#005CA9] uppercase tracking-tight">
-                                            {product.name}
-                                        </h3>
-                                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold italic line-clamp-2 h-7 mb-4 max-w-[190px] leading-tight">
-                                            {product.description || "Spécialités de Tétouan mijotées aux épices locales."}
+                        {selectedCategory === 'transactions' ? (
+                            <div className="space-y-6 max-w-7xl mx-auto pt-4 animate-fade-in">
+                                {/* Transactions Header & Stats bar */}
+                                <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-3xl p-6 border-2 border-slate-200 dark:border-slate-800 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                    <div>
+                                        <h2 className="font-serif text-2xl font-black text-[#005CA9] dark:text-white uppercase tracking-wider">
+                                            Journal des Transactions
+                                        </h2>
+                                        <p className="text-xs font-bold text-slate-450 mt-1 uppercase tracking-widest">
+                                            Suivi en temps réel des commandes du restaurant
                                         </p>
+                                    </div>
+                                    
+                                    {/* Stats grid */}
+                                    <div className="grid grid-cols-3 gap-4 shrink-0">
+                                        <div className="bg-[#005CA9]/5 p-3 rounded-2xl border border-[#005CA9]/10 text-center">
+                                            <span className="block text-lg font-black text-[#005CA9]">
+                                                {allOrdersList.filter(o => ['SENT_TO_KITCHEN', 'PREPARING'].includes(o.status)).length}
+                                            </span>
+                                            <span className="text-[9px] uppercase font-bold text-slate-500">En cuisine</span>
+                                        </div>
+                                        <div className="bg-emerald-500/5 p-3 rounded-2xl border border-emerald-500/10 text-center">
+                                            <span className="block text-lg font-black text-[#007A53] animate-pulse">
+                                                {allOrdersList.filter(o => o.status === 'READY').length}
+                                            </span>
+                                            <span className="text-[9px] uppercase font-bold text-slate-500">Prêtes</span>
+                                        </div>
+                                        <div className="bg-amber-500/5 p-3 rounded-2xl border border-amber-500/10 text-center">
+                                            <span className="block text-lg font-black text-amber-600">
+                                                {allOrdersList.filter(o => o.status === 'SERVED' || o.status === 'COMPLETED').length}
+                                            </span>
+                                            <span className="text-[9px] uppercase font-bold text-slate-500">Servies</span>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                        {/* Lighter, brighter Price tag */}
-                                        <div className="text-xs font-black text-[#007A53] dark:text-[#007A53] mb-5 tracking-wider bg-slate-50 dark:bg-slate-800 px-3.5 py-1.5 rounded-full border-2 border-slate-200 dark:border-slate-700">
-                                            {parseFloat(product.price).toFixed(2)} MAD
+                                {/* Filters & Search Toolbar */}
+                                <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-md rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                    {/* Status filter buttons */}
+                                    <div className="flex gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                                        {[
+                                            { id: 'ALL', label: 'Toutes' },
+                                            { id: 'SENT_TO_KITCHEN', label: 'En Cuisine' },
+                                            { id: 'READY', label: 'Prêtes' },
+                                            { id: 'SERVED', label: 'Servies' },
+                                            { id: 'COMPLETED', label: 'Payées' }
+                                        ].map(f => (
+                                            <button
+                                                type="button"
+                                                key={f.id}
+                                                onClick={() => setTxStatusFilter(f.id)}
+                                                className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                                                    txStatusFilter === f.id
+                                                        ? 'bg-[#005CA9] text-white shadow-md'
+                                                        : 'bg-white dark:bg-slate-800 text-slate-650 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+                                                }`}
+                                            >
+                                                {f.label}
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    {/* Search input */}
+                                    <div className="relative w-full sm:w-72">
+                                        <input
+                                            type="text"
+                                            placeholder="Rechercher #ID, Table, Serveur..."
+                                            value={txSearchQuery}
+                                            onChange={(e) => setTxSearchQuery(e.target.value)}
+                                            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-850 text-xs font-semibold focus:outline-none focus:border-[#005CA9] dark:focus:border-[#005CA9] dark:text-white transition-all shadow-inner"
+                                        />
+                                        <div className="absolute left-3 top-3.5 w-4 h-4 text-slate-450 flex items-center justify-center">
+                                            <Search size={14} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Orders Cards Grid */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pt-2">
+                                    {(() => {
+                                        let list = [...allOrdersList];
+                                        
+                                        // Status filter
+                                        if (txStatusFilter !== 'ALL') {
+                                            if (txStatusFilter === 'COMPLETED') {
+                                                list = list.filter(o => o.status === 'COMPLETED');
+                                            } else if (txStatusFilter === 'SENT_TO_KITCHEN') {
+                                                list = list.filter(o => o.status === 'SENT_TO_KITCHEN' || o.status === 'PREPARING');
+                                            } else {
+                                                list = list.filter(o => o.status === txStatusFilter);
+                                            }
+                                        }
+
+                                        // Search query filter
+                                        if (txSearchQuery.trim()) {
+                                            const query = txSearchQuery.toLowerCase().trim();
+                                            list = list.filter(o => 
+                                                o.id.toString().includes(query) ||
+                                                (o.table_number && o.table_number.toLowerCase().includes(query)) ||
+                                                (o.User?.username && o.User.username.toLowerCase().includes(query))
+                                            );
+                                        }
+
+                                        if (list.length === 0) {
+                                            return (
+                                                <div className="col-span-full py-16 text-center bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+                                                    <p className="text-sm font-bold text-slate-400 italic">
+                                                        Aucune transaction trouvée.
+                                                    </p>
+                                                </div>
+                                            );
+                                        }
+
+                                        return list.map(order => (
+                                            <div 
+                                                key={order.id} 
+                                                className="group bg-white dark:bg-slate-900 rounded-[2rem] border-2 border-slate-200 dark:border-slate-800 hover:border-[#005CA9]/60 dark:hover:border-[#005CA9]/60 p-5 shadow-lg hover:shadow-xl transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
+                                            >
+                                                {/* Card Accent Top Arch Background */}
+                                                <div className="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-slate-50 dark:from-slate-850 to-transparent flex items-center justify-between px-6 z-0">
+                                                    <div className="h-1 w-full bg-zellij absolute top-0 left-0 right-0" />
+                                                </div>
+
+                                                <div className="relative z-10 pt-2 flex-1 flex flex-col justify-between">
+                                                    {/* Card Header Info */}
+                                                    <div className="flex justify-between items-start mb-4">
+                                                        <div>
+                                                            <div className="flex items-center gap-2">
+                                                                <h3 className="font-serif text-sm font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">
+                                                                    Commande #{order.id}
+                                                                </h3>
+                                                                {order.status === 'READY' && (
+                                                                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                                                                )}
+                                                            </div>
+                                                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#005CA9] mt-0.5 block">
+                                                                {order.table_number ? `🍽️ Table ${order.table_number}` : '🛍️ À Emporter'}
+                                                            </span>
+                                                        </div>
+
+                                                        {/* Status Badge */}
+                                                        {order.status === 'READY' ? (
+                                                            <span className="px-3 py-1 rounded-full text-[8px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-[#007A53] border border-emerald-200 dark:border-emerald-900/30 uppercase tracking-widest animate-pulse shadow-sm">
+                                                                Prêt ! 🔔
+                                                            </span>
+                                                        ) : order.status === 'PREPARING' || order.status === 'SENT_TO_KITCHEN' ? (
+                                                            <span className="px-3 py-1 rounded-full text-[8px] font-black bg-blue-50 dark:bg-blue-950/40 text-[#005CA9] border border-blue-200 dark:border-blue-900/30 uppercase tracking-widest flex items-center gap-1">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-[#005CA9] animate-bounce" /> Cuisine
+                                                            </span>
+                                                        ) : order.status === 'SERVED' ? (
+                                                            <span className="px-3 py-1 rounded-full text-[8px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border border-emerald-200 dark:border-emerald-900/30 uppercase tracking-widest">
+                                                                Servi
+                                                            </span>
+                                                        ) : (
+                                                            <span className="px-3 py-1 rounded-full text-[8px] font-black bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 uppercase tracking-widest">
+                                                                Complétée
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Items list */}
+                                                    <div className="border-t border-slate-150 dark:border-slate-800 py-3 space-y-2 max-h-40 overflow-y-auto scrollbar-thin">
+                                                        {order.OrderItems?.map((item, idx) => (
+                                                            <div key={idx} className="text-xs font-semibold text-slate-750 dark:text-slate-350">
+                                                                <div className="flex justify-between">
+                                                                    <span>
+                                                                        <span className="font-bold text-[#005CA9]">{item.quantity}x</span> {item.Product?.name}
+                                                                    </span>
+                                                                    <span className="font-bold text-slate-550 dark:text-slate-400">{parseFloat(item.price_at_time || item.price || 0).toFixed(2)} MAD</span>
+                                                                </div>
+                                                                {item.notes && (
+                                                                    <p className="text-[10px] text-amber-600 dark:text-amber-500 italic mt-0.5 bg-amber-500/5 px-2 py-0.5 rounded-md border border-amber-500/10">
+                                                                        ↳ {item.notes}
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+
+                                                    {/* Total and Meta */}
+                                                    <div className="border-t border-slate-150 dark:border-slate-800 pt-3 flex justify-between items-center mb-4">
+                                                        <div>
+                                                            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 block">
+                                                                {new Date(order.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} • par {order.User?.username || 'Serveur'}
+                                                            </span>
+                                                        </div>
+                                                        <div className="text-right">
+                                                            <span className="text-sm font-black text-[#007A53] dark:text-[#007A53] tracking-tight block">
+                                                                {parseFloat(order.total_amount).toFixed(2)} MAD
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Premium Card Actions */}
+                                                <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-150 dark:border-slate-800 relative z-10">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setReceiptData({
+                                                                orderId: order.id,
+                                                                cart: order.OrderItems.map(item => ({
+                                                                    product_id: item.product_id,
+                                                                    name: item.Product?.name || 'Produit',
+                                                                    price: parseFloat(item.price_at_time || item.price || 0),
+                                                                    quantity: item.quantity,
+                                                                    notes: item.notes
+                                                                })),
+                                                                tableNumber: order.table_number || '',
+                                                                paymentMethod: order.status === 'COMPLETED' ? 'Carte' : 'Espèces',
+                                                                total: parseFloat(order.total_amount)
+                                                            });
+                                                            setShowReceipt(true);
+                                                        }}
+                                                        className="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-[10px] font-black uppercase tracking-wider text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer"
+                                                    >
+                                                        <Printer size={12} />
+                                                        Reçu
+                                                    </button>
+                                                    
+                                                    {order.status === 'READY' ? (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleMarkAsServed(order.id)}
+                                                            className="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-emerald-600/20"
+                                                        >
+                                                            Servir
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleLoadOrder(order)}
+                                                            className="py-2.5 rounded-xl bg-[#005CA9] hover:bg-[#007FCD] text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-[#005CA9]/20"
+                                                        >
+                                                            Modifier
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ));
+                                    })()}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8 md:gap-10 pt-4">
+                                {filteredProducts.map(product => (
+                                    <div
+                                        key={product.id}
+                                        onClick={() => addToCart(product)}
+                                        className="group relative cursor-pointer flex flex-col rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 pt-16 transition-all duration-300 hover:border-[#005CA9]/70 dark:hover:border-[#005CA9] hover:shadow-xl active:scale-98 shadow-md mt-10 w-full text-center"
+                                    >
+                                        {/* Traditional Moorish Arch Backdrop Accent */}
+                                        <div className="absolute top-0 left-0 right-0 h-16 bg-gradient-to-b from-[#e0eff9]/50 dark:from-[#005CA9]/10 to-transparent flex items-center justify-center rounded-t-[1.375rem] overflow-hidden z-0">
+                                            <svg className="w-full h-full text-[#005CA9]/15" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                                <path d="M0,40 C30,40 40,0 50,0 C60,0 70,40 100,40 Z" fill="currentColor"/>
+                                            </svg>
                                         </div>
 
-                                        {/* Beautiful pill Ajouter button */}
-                                        <div className="w-full mt-auto">
-                                            <div
-                                                className="w-full bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-[#005CA9] font-black text-[9px] uppercase tracking-widest py-2.5 px-4 rounded-full flex items-center justify-between transition-all border-2 border-[#005CA9]/20 hover:border-[#005CA9] shadow-sm group-hover:shadow-md active:scale-95 select-none"
-                                            >
-                                                <span className="pl-2">Ajouter</span>
-                                                <div className="w-6 h-6 bg-[#005CA9] rounded-full flex items-center justify-center text-white">
-                                                    <Plus size={12} strokeWidth={4} />
+                                        {/* Overlapping circular food thumbnail */}
+                                        <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-lg bg-white dark:bg-slate-900 flex items-center justify-center z-10 transition-transform duration-300 group-hover:scale-105">
+                                            {product.image_url ? (
+                                                <img
+                                                    src={getImageUrl(product.image_url)}
+                                                    alt={product.name}
+                                                    loading="lazy"
+                                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                                />
+                                            ) : (
+                                                <div className="flex items-center justify-center w-full h-full bg-slate-50 dark:bg-slate-800 text-[#005CA9]/40">
+                                                    <svg className="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                        <path d="M8 48 C8 44, 16 42, 32 42 C48 42, 56 44, 56 48 C56 52, 48 54, 32 54 C16 54, 8 52, 8 48 Z" />
+                                                        <path d="M14 43 L32 16 L50 43" />
+                                                        <circle cx="32" cy="12" r="3" />
+                                                        <path d="M28 6 Q30 8 28 10" opacity="0.6" />
+                                                        <path d="M34 6 Q36 8 34 10" opacity="0.6" />
+                                                    </svg>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Item Content details */}
+                                        <div className="flex-1 flex flex-col items-center z-10 relative mt-4">
+                                            <h3 className="font-sans font-black text-sm text-slate-800 dark:text-slate-100 line-clamp-1 mb-1 transition-colors group-hover:text-[#005CA9] uppercase tracking-tight">
+                                                {product.name}
+                                            </h3>
+                                            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold italic line-clamp-2 h-7 mb-4 max-w-[190px] leading-tight">
+                                                {product.description || "Spécialités de Tétouan mijotées aux épices locales."}
+                                            </p>
+
+                                            {/* Lighter, brighter Price tag */}
+                                            <div className="text-xs font-black text-[#007A53] dark:text-[#007A53] mb-5 tracking-wider bg-slate-50 dark:bg-slate-800 px-3.5 py-1.5 rounded-full border-2 border-slate-200 dark:border-slate-700">
+                                                {parseFloat(product.price).toFixed(2)} MAD
+                                            </div>
+
+                                            {/* Beautiful pill Ajouter button */}
+                                            <div className="w-full mt-auto">
+                                                <div
+                                                    className="w-full bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-[#005CA9] font-black text-[9px] uppercase tracking-widest py-2.5 px-4 rounded-full flex items-center justify-between transition-all border-2 border-[#005CA9]/20 hover:border-[#005CA9] shadow-sm group-hover:shadow-md active:scale-95 select-none"
+                                                >
+                                                    <span className="pl-2">Ajouter</span>
+                                                    <div className="w-6 h-6 bg-[#005CA9] rounded-full flex items-center justify-center text-white">
+                                                        <Plus size={12} strokeWidth={4} />
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -1316,61 +1726,122 @@ const POS = () => {
                                     </div>
                                 )}
 
-                                {/* Drink Sweetness selection */}
-                                {type === 'drink' && (
-                                    <div>
-                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
-                                            Dosage du Sucre
-                                        </h4>
-                                        <div className="grid grid-cols-4 gap-2">
-                                            {['Sans Sucre', 'Peu Sucré', 'Normal', 'Sucré'].map((opt) => {
-                                                const isSelected = selectedOption === opt;
-                                                return (
-                                                    <button
-                                                        key={opt}
-                                                        type="button"
-                                                        onClick={() => setSelectedOption(opt)}
-                                                        className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
-                                                            isSelected
-                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
-                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
-                                                        }`}
-                                                    >
-                                                        {opt}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
+                                {/* Drink Customization Options */}
+                                {type === 'drink' && (() => {
+                                    const isCoffee = prodName.includes('café') || prodName.includes('cafe') || prodName.includes('coffee') || prodName.includes('espresso');
+                                    
+                                    return (
+                                        <>
+                                            {isCoffee ? (
+                                                <>
+                                                    {/* Popular Moroccan Coffee Types */}
+                                                    <div>
+                                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                                            Type de Café (Marocain Populaire)
+                                                        </h4>
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            {['Café Noir', 'Café au Lait (Nss-Nss)', 'Espresso (Normal)', 'Café Américain', 'Cortado'].map((opt) => {
+                                                                const isSelected = selectedOption === opt;
+                                                                return (
+                                                                    <button
+                                                                        key={opt}
+                                                                        type="button"
+                                                                        onClick={() => setSelectedOption(opt)}
+                                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                            isSelected
+                                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                                        }`}
+                                                                    >
+                                                                        {opt}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
 
-                                {/* Drink Temp selection */}
-                                {type === 'drink' && (
-                                    <div>
-                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
-                                            Température
-                                        </h4>
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {['Frais (Glaçons)', 'Sans Glaçons', 'Chaud (Thé/Café)'].map((opt) => {
-                                                const isSelected = selectedTemp === opt;
-                                                return (
-                                                    <button
-                                                        key={opt}
-                                                        type="button"
-                                                        onClick={() => setSelectedTemp(opt)}
-                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
-                                                            isSelected
-                                                                ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
-                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
-                                                        }`}
-                                                    >
-                                                        {opt}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
+                                                    {/* Sugar level for Coffee */}
+                                                    <div>
+                                                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                                            Dosage du Sucre
+                                                        </h4>
+                                                        <div className="grid grid-cols-4 gap-2">
+                                                            {['Sans Sucre', 'Peu Sucré', 'Normal', 'Sucré'].map((opt) => {
+                                                                const isSelected = selectedSugar === opt;
+                                                                return (
+                                                                    <button
+                                                                        key={opt}
+                                                                        type="button"
+                                                                        onClick={() => setSelectedSugar(opt)}
+                                                                        className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                            isSelected
+                                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                                        }`}
+                                                                    >
+                                                                        {opt}
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                /* Standard Sugar Sweetness for Tea & other drinks */
+                                                <div>
+                                                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                                        Dosage du Sucre
+                                                    </h4>
+                                                    <div className="grid grid-cols-4 gap-2">
+                                                        {['Sans Sucre', 'Peu Sucré', 'Normal', 'Sucré'].map((opt) => {
+                                                            const isSelected = selectedOption === opt;
+                                                            return (
+                                                                <button
+                                                                    key={opt}
+                                                                    type="button"
+                                                                    onClick={() => setSelectedOption(opt)}
+                                                                    className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                        isSelected
+                                                                            ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                            : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                                    }`}
+                                                                >
+                                                                    {opt}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* Temperature selection */}
+                                            <div>
+                                                <h4 className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-gray-400 mb-3">
+                                                    Température
+                                                </h4>
+                                                <div className="grid grid-cols-3 gap-2">
+                                                    {['Frais (Glaçons)', 'Sans Glaçons', 'Chaud (Thé/Café)'].map((opt) => {
+                                                        const isSelected = selectedTemp === opt;
+                                                        return (
+                                                            <button
+                                                                key={opt}
+                                                                type="button"
+                                                                onClick={() => setSelectedTemp(opt)}
+                                                                className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                    isSelected
+                                                                        ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                                        : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
+                                                                }`}
+                                                            >
+                                                                {opt}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        </>
+                                    );
+                                })()}
 
                                 {/* Dynamic Suppléments / Extras Cards */}
                                 <div>

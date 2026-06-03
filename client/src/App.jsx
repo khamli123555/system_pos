@@ -19,7 +19,7 @@ const AppContent = () => {
   const showSidebar = user && (user.role === 'admin' || user.role === 'cashier');
 
   return (
-    <div className="flex min-h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden">
+    <div className="flex h-screen max-h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden">
       <Toaster position="top-right" toastOptions={{
         style: {
           background: '#064e3b',
@@ -29,7 +29,7 @@ const AppContent = () => {
 
       {showSidebar && <Sidebar />}
 
-      <div className={`flex-1 h-screen overflow-y-auto w-full ${!showSidebar ? 'pb-20 lg:pb-20' : 'pb-20 lg:pb-0'}`}>
+      <div className="flex-1 h-full overflow-hidden w-full">
         <Routes>
           <Route path="/login" element={<Login />} />
 

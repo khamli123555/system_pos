@@ -7,6 +7,7 @@ const OrderItem = require('./OrderItem');
 const Payment = require('./Payment');
 const CashierSession = require('./CashierSession');
 const Sauce = require('./Sauce');
+const AuditLog = require('./AuditLog');
 
 // Associations
 
@@ -38,6 +39,13 @@ CashierSession.belongsTo(User, { foreignKey: 'cashierId' });
 CashierSession.hasMany(Payment, { foreignKey: 'sessionId' });
 Payment.belongsTo(CashierSession, { foreignKey: 'sessionId' });
 
+// AuditLogs associations
+User.hasMany(AuditLog, { foreignKey: 'user_id' });
+AuditLog.belongsTo(User, { foreignKey: 'user_id' });
+
+Order.hasMany(AuditLog, { foreignKey: 'order_id' });
+AuditLog.belongsTo(Order, { foreignKey: 'order_id' });
+
 module.exports = {
     sequelize,
     User,
@@ -47,5 +55,7 @@ module.exports = {
     OrderItem,
     Payment,
     CashierSession,
-    Sauce
+    Sauce,
+    AuditLog
 };
+

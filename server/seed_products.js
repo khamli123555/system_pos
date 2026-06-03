@@ -5,7 +5,8 @@ const seedProducts = async () => {
     try {
         await sequelize.authenticate();
         console.log('Database connected.');
-        await sequelize.sync({ alter: true }); // Apply model changes
+        await sequelize.sync({ force: true }); // Clean slate schema sync
+
 
         // Clear existing data (optional, but good for clean slate dev)
         await Product.destroy({ where: {} });
@@ -66,6 +67,7 @@ const seedProducts = async () => {
         await User.create({ username: 'admin', password_hash, role: 'admin' });
         await User.create({ username: 'waiter1', password_hash, role: 'waiter' });
         await User.create({ username: 'cashier1', password_hash, role: 'cashier' });
+        await User.create({ username: 'kitchen1', password_hash, role: 'kitchen' });
 
         // Seed Sauces
         await Sauce.destroy({ where: {} });

@@ -38,7 +38,8 @@ app.get('/', (req, res) => {
 const { sequelize } = require('./models');
 
 // Sync Database
-sequelize.sync({ alter: true }).then(() => {
+sequelize.sync().then(() => {
+
     console.log('Database synced');
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
