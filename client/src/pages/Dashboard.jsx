@@ -15,6 +15,7 @@ const Dashboard = () => {
     const [sauces, setSauces] = useState([]);
     const [activeTab, setActiveTab] = useState('products');
     const [loading, setLoading] = useState(true);
+    const [selectedCategory, setSelectedCategory] = useState(null);
 
     const getImageUrl = (url) => {
         if (!url) return '';
@@ -264,7 +265,7 @@ const Dashboard = () => {
     }
 
     return (
-        <div className="min-h-screen bg-moroccan-watermark dark:bg-slate-950 text-slate-800 dark:text-gray-150 p-8 font-sans overflow-x-hidden relative transition-colors duration-300">
+        <div className="h-full overflow-y-auto bg-moroccan-watermark dark:bg-slate-950 text-slate-800 dark:text-gray-150 p-8 font-sans relative transition-colors duration-300">
             {/* Top Zellij Accent Line */}
             <div className="absolute top-0 left-0 right-0 h-3 bg-zellij"></div>
 
@@ -345,14 +346,43 @@ const Dashboard = () => {
             {activeTab === 'products' && (
                 <div className="space-y-6 animate-slide-up">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-serif font-black uppercase tracking-widest text-primary-500 dark:text-white">Produits ({products.length})</h2>
-                        <button onClick={() => openProductModal()} className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-95">
+                        <h2 className="text-xl font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white">Produits ({products.length})</h2>
+                        <button onClick={() => openProductModal()} className="flex items-center gap-2 bg-[#005CA9] hover:bg-opacity-95 text-white px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-95">
                             <Plus size={18} /> Ajouter
                         </button>
                     </div>
 
+                    {/* Category Selector Pills */}
+                    <div className="flex gap-2 flex-wrap bg-slate-50 dark:bg-slate-900 p-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-850 transition-colors">
+                        <button
+                            onClick={() => setSelectedCategory(null)}
+                            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer ${
+                                selectedCategory === null
+                                    ? 'bg-[#005CA9] text-white shadow-sm'
+                                    : 'text-slate-600 dark:text-gray-400 hover:bg-white/60 dark:hover:bg-white/5'
+                            }`}
+                        >
+                            Tout
+                        </button>
+                        {categories.map(cat => (
+                            <button
+                                key={cat.id}
+                                onClick={() => setSelectedCategory(cat.id)}
+                                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer ${
+                                    selectedCategory !== null && String(selectedCategory) === String(cat.id)
+                                        ? 'bg-[#007A53] text-white shadow-sm'
+                                        : 'text-slate-600 dark:text-gray-400 hover:bg-white/60 dark:hover:bg-white/5'
+                                }`}
+                            >
+                                {cat.name}
+                            </button>
+                        ))}
+                    </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
-                        {products.map(product => (
+                        {products
+                            .filter(product => selectedCategory === null || String(product.category_id) === String(selectedCategory))
+                            .map(product => (
                             <div key={product.id} className="bg-white dark:bg-dark-900/50 border-2 border-clair-border dark:border-dark-800 rounded-3xl p-4 flex gap-4 hover:border-primary-500 dark:hover:border-primary-500 transition-all group shadow-sm hover:shadow-md">
                                 <div className="w-16 h-16 rounded-full overflow-hidden bg-clair-cream dark:bg-dark-950 flex-shrink-0 border-2 border-clair-border dark:border-dark-800 transition-colors">
                                     {product.image_url ? (

@@ -13,6 +13,7 @@ import {
     ScrollView
 } from 'react-native';
 import API from '../../config/api';
+import { createSocket } from '../../config/socket';
 import { AuthContext } from '../../contexts/AuthContext';
 
 export default function WaiterTrackingScreen() {
@@ -56,9 +57,16 @@ export default function WaiterTrackingScreen() {
         setLoading(true);
         fetchWaiterOrders().finally(() => setLoading(false));
 
-        // Real-time polling
-        const interval = setInterval(fetchWaiterOrders, 8000);
-        return () => clearInterval(interval);
+        // Real-time Socket.io updates + fallback polling
+        const socket = createSocket();
+        socket.on('order:created', fetchWaiterOrders);
+        socket.on('order:updated', fetchWaiterOrders);
+
+        const interval = setInterval(fetchWaiterOrders, 15000);
+        return () => {
+            clearInterval(interval);
+            socket.disconnect();
+        };
     }, []);
 
     const addLog = (msg) => {

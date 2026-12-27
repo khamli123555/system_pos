@@ -99,7 +99,7 @@ const Reports = () => {
     };
 
     return (
-        <div className="min-h-screen bg-moroccan-watermark dark:bg-slate-950 text-slate-800 dark:text-gray-100 p-8 font-sans relative transition-colors duration-300">
+        <div className="h-full overflow-y-auto bg-moroccan-watermark dark:bg-slate-950 text-slate-800 dark:text-gray-100 p-8 font-sans relative transition-colors duration-300">
             {/* Top Zellij Accent Line */}
             <div className="absolute top-0 left-0 right-0 h-3 bg-zellij z-30"></div>
 

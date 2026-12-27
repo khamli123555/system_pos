@@ -1,12 +1,19 @@
 import { useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../contexts/AuthContext';
-import { Utensils, ShieldCheck, User, ChefHat } from 'lucide-react';
+import { UtensilsCrossed, ShieldCheck, User, ChefHat, Wallet, ArrowRight, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ThemeToggle } from '../components/ThemeToggle';
 
+const ROLES = [
+    { id: 'waiter', label: 'Serveur', user: 'waiter1', icon: User },
+    { id: 'kitchen', label: 'Cuisine', user: 'kitchen', icon: ChefHat },
+    { id: 'cashier', label: 'Caissier', user: 'cashier1', icon: Wallet },
+    { id: 'admin', label: 'Admin', user: 'admin', icon: ShieldCheck },
+];
+
 const Login = () => {
-    const [role, setRole] = useState('waiter'); // 'waiter' | 'admin' | 'kitchen' | 'cashier'
+    const [role, setRole] = useState('waiter');
     const [username, setUsername] = useState('waiter1');
     const [password, setPassword] = useState('password123');
     const [loading, setLoading] = useState(false);
@@ -14,19 +21,10 @@ const Login = () => {
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    // Auto-fill suggested credentials
     useEffect(() => {
-        if (role === 'admin') {
-            setUsername('admin');
-            setPassword('password123');
-        } else if (role === 'kitchen') {
-            setUsername('kitchen');
-            setPassword('password123');
-        } else if (role === 'cashier') {
-            setUsername('cashier1');
-            setPassword('password123');
-        } else {
-            setUsername('waiter1');
+        const selected = ROLES.find((r) => r.id === role);
+        if (selected) {
+            setUsername(selected.user);
             setPassword('password123');
         }
     }, [role]);
@@ -38,21 +36,10 @@ const Login = () => {
             const user = await login(username, password);
             toast.success(`Bienvenue, ${username} !`);
 
-            // Redirect based on role
-            // Note: login function doesn't always return user immediately if context updates async.
-            // But we can check username or just let implicit redirect happen if logic exists, 
-            // but explicit is better. 
-            // Better to rely on the role we just selected if credentials match.
-
-            if (user.role === 'kitchen') {
-                navigate('/kitchen');
-            } else if (user.role === 'admin') {
-                navigate('/dashboard');
-            } else if (user.role === 'cashier') {
-                navigate('/cashier');
-            } else {
-                navigate('/pos');
-            }
+            if (user.role === 'kitchen') navigate('/kitchen');
+            else if (user.role === 'admin') navigate('/dashboard');
+            else if (user.role === 'cashier') navigate('/cashier');
+            else navigate('/pos');
         } catch (err) {
             toast.error('Identifiants incorrects');
             console.error(err);
@@ -62,117 +49,134 @@ const Login = () => {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-moroccan-watermark dark:bg-dark-950 px-4 py-12 relative overflow-hidden transition-colors duration-300">
-            {/* Theme Toggle in top right */}
+        <div className="relative flex min-h-screen w-full bg-[#F7F5F0] dark:bg-[#0B0C0E] text-[#141413] dark:text-[#F4F3EF] transition-colors duration-300 overflow-hidden">
+            {/* Ambient 2027 radial glows */}
+            <div className="pointer-events-none absolute -top-40 -left-40 h-96 w-96 rounded-full bg-amber-500/15 blur-[120px]" />
+            <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-emerald-500/15 blur-[120px]" />
+
+            {/* Top-right Theme Toggle */}
             <div className="absolute top-6 right-6 z-50">
                 <ThemeToggle />
             </div>
 
-            <div className="w-full max-w-2xl space-y-8 rounded-[2.5rem] bg-white/90 dark:bg-dark-900/90 backdrop-blur-xl border-2 border-clair-border dark:border-slate-800 p-12 shadow-2xl relative z-10 overflow-hidden transition-all">
-                {/* Top Zellij Accent Line */}
-                <div className="absolute top-0 left-0 right-0 h-3 bg-zellij rounded-t-[2.5rem]"></div>
+            {/* Left Editorial / Heritage Panel (Desktop) */}
+            <div className="hidden lg:flex lg:w-[46%] relative flex-col justify-between p-12 bg-[#14161B] text-[#F4F3EF] border-r border-white/10 overflow-hidden">
+                <div className="absolute inset-0 bg-moroccan-watermark opacity-60 pointer-events-none" />
+                <div className="absolute top-0 left-0 right-0 h-1.5 bg-zellij" />
 
-                {/* Header */}
-                <div className="flex flex-col items-center pt-4">
-                    <div className="rounded-full bg-primary-50/80 dark:bg-primary-950/40 p-4 border border-clair-border dark:border-slate-800 shadow-sm mb-4">
-                        <Utensils className="h-10 w-10 text-primary-500" />
+                <div className="relative z-10 flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+                        <UtensilsCrossed size={22} />
                     </div>
-                    <h2 className="text-center text-4xl font-serif font-black text-primary-500 dark:text-white uppercase tracking-widest">Resto Tetouan</h2>
-                    <p className="mt-3 text-center text-xs text-slate-600 dark:text-gray-455 font-bold uppercase tracking-widest italic">L'élégance de la cuisine de Tétouan à votre service</p>
+                    <div>
+                        <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-400">Tetouan Hospitality</span>
+                        <p className="text-[11px] text-zinc-400">Suite POS &amp; Cuisine</p>
+                    </div>
                 </div>
 
-                {/* Role Selector */}
-                <div className="grid grid-cols-4 gap-4 mt-8">
-                    <button
-                        type="button"
-                        onClick={() => setRole('waiter')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'waiter'
-                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <User size={28} strokeWidth={role === 'waiter' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Serveur</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setRole('kitchen')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'kitchen'
-                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <ChefHat size={28} strokeWidth={role === 'kitchen' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Cuisine</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setRole('cashier')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'cashier'
-                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <ShieldCheck size={28} strokeWidth={role === 'cashier' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Caissier</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setRole('admin')}
-                        className={`flex flex-col items-center justify-center gap-3 p-5 rounded-2xl border-2 transition-all duration-300 hover:-translate-y-1 ${role === 'admin'
-                            ? 'bg-primary-500 dark:bg-primary-600 border-primary-500 dark:border-primary-500 text-white shadow-xl scale-[1.02]'
-                            : 'bg-slate-55 dark:bg-dark-950/50 border-clair-border dark:border-dark-800 text-gray-500 dark:text-gray-400 hover:bg-white dark:hover:bg-dark-950 hover:text-primary-500 dark:hover:text-gray-300'
-                            }`}
-                    >
-                        <ShieldCheck size={28} strokeWidth={role === 'admin' ? 3 : 2} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Admin</span>
-                    </button>
+                <div className="relative z-10 space-y-6 max-w-md">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-amber-300 backdrop-blur-md">
+                        <Sparkles size={13} />
+                        <span>Service Intelligent • Temps Réel</span>
+                    </div>
+                    <h1 className="font-serif text-5xl xl:text-6xl font-semibold leading-[1.08] tracking-tight text-white">
+                        L&apos;art culinaire de <span className="italic text-amber-400">Tétouan</span>, orchestré avec précision.
+                    </h1>
+                    <p className="text-sm leading-relaxed text-zinc-400">
+                        Prise de commande tactile, synchronisation cuisine instantanée et encaissement fluide dans une interface pensée pour le service moderne.
+                    </p>
                 </div>
 
-                {/* Login Form */}
-                <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-                    <div className="space-y-4">
-                        <div className="relative group">
+                <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-6 text-xs text-zinc-500">
+                    <span>&copy; 2027 Resto Tetouan</span>
+                    <span className="font-medium text-emerald-400 flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                        Système Opérationnel
+                    </span>
+                </div>
+            </div>
+
+            {/* Right Login Form Panel */}
+            <div className="flex flex-1 flex-col items-center justify-center p-6 sm:p-12 relative z-10">
+                <div className="w-full max-w-md space-y-8 animate-slide-up">
+                    {/* Mobile Brand Header */}
+                    <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+                        <div className="lg:hidden mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400">
+                            <UtensilsCrossed size={24} />
+                        </div>
+                        <h2 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">
+                            Connexion Équipe
+                        </h2>
+                        <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+                            Sélectionnez votre poste pour accéder à votre espace de travail.
+                        </p>
+                    </div>
+
+                    {/* Role Selector Pills */}
+                    <div className="grid grid-cols-4 gap-2.5 p-1.5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.06]">
+                        {ROLES.map((item) => {
+                            const Icon = item.icon;
+                            const active = role === item.id;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => setRole(item.id)}
+                                    className={`flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                                        active
+                                            ? 'bg-white dark:bg-[#1C1F26] text-[#141413] dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10'
+                                            : 'text-zinc-500 dark:text-zinc-400 hover:text-[#141413] dark:hover:text-white'
+                                    }`}
+                                >
+                                    <Icon size={18} className={active ? 'text-amber-500' : ''} />
+                                    <span>{item.label}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Form */}
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                Identifiant
+                            </label>
                             <input
                                 type="text"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-2xl border-2 border-clair-border dark:border-dark-800 bg-white/80 dark:bg-dark-950/80 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-450 dark:placeholder-gray-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed font-medium"
-                                placeholder={`Identifiant ${role === 'waiter' ? 'Serveur' : role === 'kitchen' ? 'Cuisine' : role === 'cashier' ? 'Caissier' : 'Admin'}`}
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
+                                placeholder="Nom d'utilisateur"
+                                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#14161B] px-4 py-3.5 text-sm font-medium placeholder-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-all disabled:opacity-50"
                             />
                         </div>
-                        <div className="relative group">
+
+                        <div className="space-y-1.5">
+                            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                Mot de passe
+                            </label>
                             <input
                                 type="password"
                                 required
                                 disabled={loading}
-                                className="block w-full rounded-2xl border-2 border-clair-border dark:border-dark-800 bg-white/80 dark:bg-dark-950/80 px-5 py-4 text-clair-dark dark:text-white placeholder-gray-450 dark:placeholder-gray-500 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed font-medium"
-                                placeholder="Mot de passe"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
+                                placeholder="••••••••"
+                                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#14161B] px-4 py-3.5 text-sm font-medium placeholder-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-all disabled:opacity-50"
                             />
                         </div>
-                    </div>
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className={`w-full flex justify-center py-4 px-4 border border-transparent rounded-full text-lg font-black uppercase tracking-widest text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all transform active:scale-95 ${loading ? 'bg-gray-600 cursor-not-allowed' : 'bg-primary-500 hover:bg-primary-600 shadow-primary-500/20'
-                            }`}
-                    >
-                        {loading ? 'Connexion...' : 'Se Connecter'}
-                    </button>
-                </form>
-            </div>
-
-            {/* Footer / Copyright */}
-            <div className="absolute bottom-6 text-center w-full text-slate-600 dark:text-slate-400 text-xs font-bold uppercase tracking-widest opacity-80">
-                &copy; 2026 Restro Tetouan POS v2.0
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="mt-2 w-full flex items-center justify-center gap-2 rounded-xl bg-[#141413] dark:bg-amber-500 text-white dark:text-[#0B0C0E] py-3.5 px-5 text-sm font-bold tracking-wide shadow-lg shadow-amber-500/10 hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <span>{loading ? 'Connexion en cours...' : 'Accéder au poste'}</span>
+                            {!loading && <ArrowRight size={16} />}
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     );

@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Default to live production URL, but allow changing in local dev
-export let API_BASE_URL = 'https://systempos-production-bacf.up.railway.app';
+// Default to EXPO_PUBLIC_API_URL if set, otherwise fallback to production URL
+export let API_BASE_URL =
+    process.env.EXPO_PUBLIC_API_URL || 'https://systempos-production-bacf.up.railway.app';
 
 const API = axios.create({
     baseURL: API_BASE_URL,

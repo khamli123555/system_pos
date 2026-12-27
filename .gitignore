@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+server/.env
+mobile/.env
+client/.env
+
+# Database & Logs
+*.sqlite
+*.log
+hs_err_pid*
+replay_pid*
+
+# Build & Cache
+dist/
+build/
+.expo/
+.vite/

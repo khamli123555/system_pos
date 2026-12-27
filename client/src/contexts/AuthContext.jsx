@@ -16,7 +16,7 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const fetchUser = async () => {
-            if (token) {
+            if (token && !user) {
                 try {
                     // Fetch fresh profile from /api/auth/me
                     const res = await API.get('/api/auth/me');
@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
                     console.error("Auth check failed", error);
                     logout();
                 }
-            } else {
+            } else if (!token) {
                 setUser(null);
             }
             setLoading(false);

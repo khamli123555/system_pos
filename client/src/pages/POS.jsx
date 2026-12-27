@@ -533,7 +533,9 @@ const POS = () => {
     const total = subtotal;
 
     const filteredProducts = products.filter(p => {
-        const matchesCategory = selectedCategory ? p.category_id === selectedCategory : true;
+        const matchesCategory = (selectedCategory && selectedCategory !== 'transactions') 
+            ? Number(p.category_id) === Number(selectedCategory) 
+            : true;
         const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCategory && matchesSearch;
     });
@@ -955,7 +957,7 @@ const POS = () => {
                             </button>
                             
                             {categories.map(cat => {
-                                const isSel = selectedCategory === cat.id;
+                                const isSel = selectedCategory !== null && String(selectedCategory) === String(cat.id);
                                 return (
                                     <button
                                         key={cat.id}
@@ -1591,13 +1593,34 @@ const POS = () => {
                             {/* Top Zellij Accent Line */}
                             <div className="h-3 bg-zellij"></div>
 
+                            {/* Product Banner Image */}
+                            <div className="relative h-44 w-full bg-slate-100 dark:bg-slate-800 shrink-0 overflow-hidden">
+                                {customizerProduct.image_url ? (
+                                    <img
+                                        src={getImageUrl(customizerProduct.image_url)}
+                                        alt={customizerProduct.name}
+                                        className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                                    />
+                                ) : (
+                                    <div className="flex items-center justify-center w-full h-full bg-[#005CA9]/10 text-[#005CA9]/40">
+                                        <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M8 48 C8 44, 16 42, 32 42 C48 42, 56 44, 56 48 C56 52, 48 54, 32 54 C16 54, 8 52, 8 48 Z" />
+                                            <path d="M14 43 L32 16 L50 43" />
+                                            <circle cx="32" cy="12" r="3" />
+                                        </svg>
+                                    </div>
+                                )}
+                                {/* Moroccan Arch Design Overlay at bottom of image */}
+                                <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white dark:from-slate-900 to-transparent" />
+                            </div>
+
                             {/* Modal Header */}
-                            <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-850">
-                                <h3 className="text-xl font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white">
-                                    Personnaliser
+                            <div className="px-6 pb-4 pt-2 border-b border-slate-100 dark:border-slate-850 shrink-0">
+                                <h3 className="text-lg font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white leading-tight">
+                                    {customizerProduct.name}
                                 </h3>
-                                <p className="text-xs text-[#007A53] dark:text-gray-400 font-bold uppercase tracking-widest mt-1">
-                                    {customizerProduct.name} - {parseFloat(customizerProduct.price).toFixed(0)} MAD
+                                <p className="text-xs text-[#007A53] dark:text-emerald-400 font-bold uppercase tracking-widest mt-1">
+                                    Personnalisation • {parseFloat(customizerProduct.price).toFixed(2)} MAD
                                 </p>
                             </div>
 
@@ -1627,9 +1650,9 @@ const POS = () => {
                                                                     setSelectedSauces([...selectedSauces, sauce.name]);
                                                                 }
                                                             }}
-                                                            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 border ${
+                                                            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border cursor-pointer ${
                                                                 isSelected
-                                                                    ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                                    ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-md shadow-[#005CA9]/20'
                                                                     : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                             }`}
                                                         >
@@ -1656,9 +1679,9 @@ const POS = () => {
                                                         key={meat}
                                                         type="button"
                                                         onClick={() => setSelectedOption(meat)}
-                                                        className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                        className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                             isSelected
-                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-md shadow-emerald-600/20'
                                                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                         }`}
                                                     >
@@ -1684,9 +1707,9 @@ const POS = () => {
                                                         key={opt}
                                                         type="button"
                                                         onClick={() => setSelectedOption(opt)}
-                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                             isSelected
-                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-md shadow-emerald-600/20'
                                                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                         }`}
                                                     >
@@ -1712,9 +1735,9 @@ const POS = () => {
                                                         key={opt}
                                                         type="button"
                                                         onClick={() => setSelectedOption(opt)}
-                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                             isSelected
-                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-md shadow-emerald-600/20'
                                                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                         }`}
                                                     >
@@ -1747,9 +1770,9 @@ const POS = () => {
                                                                         key={opt}
                                                                         type="button"
                                                                         onClick={() => setSelectedOption(opt)}
-                                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                        className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                                             isSelected
-                                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-md shadow-emerald-600/20'
                                                                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                                         }`}
                                                                     >
@@ -1773,9 +1796,9 @@ const POS = () => {
                                                                         key={opt}
                                                                         type="button"
                                                                         onClick={() => setSelectedSugar(opt)}
-                                                                        className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                        className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                                             isSelected
-                                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                                ? 'bg-[#007A53] text-white border-[#007A53] shadow-md shadow-emerald-600/20'
                                                                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                                         }`}
                                                                     >
@@ -1800,9 +1823,9 @@ const POS = () => {
                                                                     key={opt}
                                                                     type="button"
                                                                     onClick={() => setSelectedOption(opt)}
-                                                                    className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                    className={`px-2 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                                         isSelected
-                                                                            ? 'bg-[#007A53] text-white border-[#007A53] shadow-sm'
+                                                                            ? 'bg-[#007A53] text-white border-[#007A53] shadow-md shadow-emerald-600/20'
                                                                             : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                                     }`}
                                                                 >
@@ -1827,9 +1850,9 @@ const POS = () => {
                                                                 key={opt}
                                                                 type="button"
                                                                 onClick={() => setSelectedTemp(opt)}
-                                                                className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                                className={`px-3 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                                     isSelected
-                                                                        ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                                        ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-md shadow-[#005CA9]/20'
                                                                         : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                                 }`}
                                                             >
@@ -1871,9 +1894,9 @@ const POS = () => {
                                                             setSelectedExtras([...selectedExtras, extra]);
                                                         }
                                                     }}
-                                                    className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-150 border text-center ${
+                                                    className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 transform active:scale-95 hover:scale-[1.02] border text-center cursor-pointer ${
                                                         isSelected
-                                                            ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-sm'
+                                                            ? 'bg-[#005CA9] text-white border-[#005CA9] shadow-md shadow-[#005CA9]/20'
                                                             : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-750'
                                                     }`}
                                                 >

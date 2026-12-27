@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import API from '../../config/api';
+import { createSocket } from '../../config/socket';
 import { AuthContext } from '../../contexts/AuthContext';
 
 export default function KitchenKdsScreen() {
@@ -77,9 +78,16 @@ export default function KitchenKdsScreen() {
         setLoading(true);
         fetchKitchenOrders().finally(() => setLoading(false));
 
-        // Quick polling every 5s for rapid service updates
-        const interval = setInterval(fetchKitchenOrders, 5000);
-        return () => clearInterval(interval);
+        // Real-time Socket.io updates + fallback polling
+        const socket = createSocket();
+        socket.on('order:created', fetchKitchenOrders);
+        socket.on('order:updated', fetchKitchenOrders);
+
+        const interval = setInterval(fetchKitchenOrders, 15000);
+        return () => {
+            clearInterval(interval);
+            socket.disconnect();
+        };
     }, [prevOrderCount]);
 
     const handleUpdateStatus = async (orderId, currentStatus, isRecalled = false) => {

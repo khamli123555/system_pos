@@ -445,6 +445,21 @@ export default function WaiterMenuScreen() {
                             const type = getProductType(customProduct);
                             return (
                                 <ScrollView contentContainerStyle={styles.modalScroll} bounces={false}>
+                                    {/* Product Banner Image */}
+                                    <View style={styles.modalImageContainer}>
+                                        {customProduct.image_url ? (
+                                            <Image 
+                                                source={{ uri: customProduct.image_url }} 
+                                                style={styles.modalProductImage} 
+                                                resizeMode="cover"
+                                            />
+                                        ) : (
+                                            <View style={[styles.modalImagePlaceholder, { backgroundColor: getCategoryBgColor(customProduct.category_id) }]}>
+                                                <Text style={styles.modalPlaceholderEmoji}>{getProductEmoji(customProduct.name)}</Text>
+                                            </View>
+                                        )}
+                                    </View>
+
                                     {/* Header */}
                                     <View style={styles.modalHeader}>
                                         <Text style={styles.modalTitle}>{customProduct.name}</Text>
@@ -938,6 +953,29 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 36,
         maxHeight: '85%',
         paddingBottom: Platform.OS === 'ios' ? 34 : 20,
+    },
+    modalImageContainer: {
+        width: '100%',
+        height: 150,
+        borderRadius: 24,
+        overflow: 'hidden',
+        marginBottom: 16,
+        backgroundColor: '#f1f5f9',
+        borderWidth: 1.5,
+        borderColor: '#e2e8f0',
+    },
+    modalProductImage: {
+        width: '100%',
+        height: '100%',
+    },
+    modalImagePlaceholder: {
+        width: '100%',
+        height: '100%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalPlaceholderEmoji: {
+        fontSize: 56,
     },
     modalScroll: {
         padding: 24,

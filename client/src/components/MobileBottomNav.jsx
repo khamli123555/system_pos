@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChefHat, ShoppingCart, LogOut, Clock, ListOrdered, UtensilsCrossed } from 'lucide-react';
+import { ChefHat, LogOut, ListOrdered, UtensilsCrossed } from 'lucide-react';
 import { AuthContext } from '../contexts/AuthContext';
 
 const MobileBottomNav = () => {
@@ -8,7 +8,6 @@ const MobileBottomNav = () => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Do not show on login page or for admin/cashier
     if (!user || user.role === 'admin' || user.role === 'cashier' || location.pathname === '/login') {
         return null;
     }
@@ -22,23 +21,35 @@ const MobileBottomNav = () => {
     const isWaiter = user.role === 'waiter';
 
     return (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-dark-900 border-t border-clair-border dark:border-dark-800 flex items-center justify-around px-2 py-2 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.3)] z-50">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-[#111317]/95 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-around px-3 py-2 z-50">
             {isWaiter && (
                 <>
                     <NavLink
                         to="/pos"
-                        className={({ isActive }) => `flex flex-col items-center justify-center w-20 h-14 rounded-xl transition-all ${isActive ? 'text-orange-600 dark:text-emerald-500 bg-orange-50 dark:bg-emerald-500/10 font-black' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        className={({ isActive }) =>
+                            `flex flex-col items-center justify-center w-24 py-2 rounded-xl transition-all text-[11px] font-semibold ${
+                                isActive
+                                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                    : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5'
+                            }`
+                        }
                     >
-                        <UtensilsCrossed size={22} className="mb-1" />
-                        <span className="text-[10px] uppercase tracking-wider">Commander</span>
+                        <UtensilsCrossed size={20} className="mb-1" />
+                        <span>Commander</span>
                     </NavLink>
 
                     <NavLink
                         to="/kitchen"
-                        className={({ isActive }) => `flex flex-col items-center justify-center w-20 h-14 rounded-xl transition-all ${isActive ? 'text-orange-600 dark:text-emerald-500 bg-orange-50 dark:bg-emerald-500/10 font-black' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        className={({ isActive }) =>
+                            `flex flex-col items-center justify-center w-24 py-2 rounded-xl transition-all text-[11px] font-semibold ${
+                                isActive
+                                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                    : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5'
+                            }`
+                        }
                     >
-                        <ListOrdered size={22} className="mb-1" />
-                        <span className="text-[10px] uppercase tracking-wider">Mes Env.</span>
+                        <ListOrdered size={20} className="mb-1" />
+                        <span>Suivi</span>
                     </NavLink>
                 </>
             )}
@@ -46,19 +57,25 @@ const MobileBottomNav = () => {
             {isKitchen && (
                 <NavLink
                     to="/kitchen"
-                    className={({ isActive }) => `flex flex-col items-center justify-center w-24 h-14 rounded-xl transition-all ${isActive ? 'text-orange-600 dark:text-emerald-500 bg-orange-50 dark:bg-emerald-500/10 font-black' : 'text-gray-500 dark:text-gray-400 font-bold hover:bg-black/5 dark:hover:bg-white/5'}`}
+                    className={({ isActive }) =>
+                        `flex flex-col items-center justify-center w-28 py-2 rounded-xl transition-all text-[11px] font-semibold ${
+                            isActive
+                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/5'
+                        }`
+                    }
                 >
-                    <ChefHat size={22} className="mb-1" />
-                    <span className="text-[10px] uppercase tracking-wider">Cuisine</span>
+                    <ChefHat size={20} className="mb-1" />
+                    <span>Cuisine</span>
                 </NavLink>
             )}
 
             <button
                 onClick={handleLogout}
-                className="flex flex-col items-center justify-center w-20 h-14 rounded-xl text-red-500 dark:text-red-400 font-bold hover:bg-red-50 dark:hover:bg-red-500/10 transition-all"
+                className="flex flex-col items-center justify-center w-24 py-2 rounded-xl text-red-500 dark:text-red-400 text-[11px] font-semibold hover:bg-red-500/10 transition-all"
             >
-                <LogOut size={22} className="mb-1" />
-                <span className="text-[10px] uppercase tracking-wider">Quitter</span>
+                <LogOut size={20} className="mb-1" />
+                <span>Quitter</span>
             </button>
         </div>
     );

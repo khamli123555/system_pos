@@ -19,11 +19,13 @@ const AppContent = () => {
   const showSidebar = user && (user.role === 'admin' || user.role === 'cashier');
 
   return (
-    <div className="flex h-screen max-h-screen bg-dark-950 font-sans text-gray-100 overflow-hidden">
+    <div className="flex h-screen max-h-screen bg-[#F7F5F0] dark:bg-[#0B0C0E] font-sans text-[#141413] dark:text-[#F4F3EF] overflow-hidden transition-colors duration-300">
       <Toaster position="top-right" toastOptions={{
+        className: 'font-sans text-sm font-semibold rounded-2xl shadow-xl border border-black/5 dark:border-white/10',
         style: {
-          background: '#064e3b',
-          color: '#fff',
+          background: '#14161B',
+          color: '#F4F3EF',
+          padding: '12px 16px',
         },
       }} />
 

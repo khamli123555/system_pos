@@ -142,6 +142,9 @@ exports.createOrder = async (req, res) => {
             include: [{ model: OrderItem, include: [Product] }]
         });
 
+        const io = req.app.get('io');
+        if (io) io.emit('order:created', fullOrder);
+
         res.status(201).json(fullOrder);
     } catch (error) {
         await t.rollback();
@@ -169,7 +172,7 @@ exports.getAllOrders = async (req, res) => {
                 model: OrderItem,
                 include: [{
                     model: Product,
-                    include: ['Category']
+                    include: [Category]
                 }]
             }],
             order: [['createdAt', 'DESC']]
@@ -272,6 +275,9 @@ exports.updateOrderStatus = async (req, res) => {
             details: `Statut mis à jour de "${oldStatus}" à "${status || oldStatus}"`
         });
 
+        const io = req.app.get('io');
+        if (io) io.emit('order:updated', order);
+
         res.json(order);
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
@@ -359,6 +365,9 @@ exports.getActiveOrderByTable = async (req, res) => {
             include: [{ model: OrderItem, include: [Product] }]
         });
         if (!order) return res.status(404).json({ message: 'No active order' });
+        const io = req.app.get('io');
+        if (io) io.emit('order:updated', order);
+
         res.json(order);
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message });
