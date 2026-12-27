@@ -1,0 +1,331 @@
+Analyzing document structure for image placements...
+
+[P #9] Heading [Titre1]: "Dédicase"
+----------------------------------------
+[P #11] Heading [Titre1]: "Je dédie ce travail à Allah le Tout-Puissant, pour Sa grâce et Sa bienveillance."
+----------------------------------------
+[P #12] Heading [Titre1]: "À la mémoire de mon cher père, mon éternelle fierté, dont le souvenir guide chacun de mes pas, et à ma très chère mère, pilier de ma vie, pour son amour inconditionnel, ses sacrifices et ses prières quotidiennes. Que Dieu l'accueille dans Son vaste paradis et te préserve."
+----------------------------------------
+[P #13] Heading [Titre1]: "À ma famille pour leur soutien inestimable, ainsi qu'à mes fidèles amis avec qui j'ai partagé des moments inoubliables. J'adresse une pensée particulière à Oussama ElKhamlichi pour son accompagnement et ses efforts partagés."
+----------------------------------------
+[P #14] Heading [Titre1]: "Je vous dédie ce fruit de mes efforts avec toute ma gratitude."
+----------------------------------------
+[P #15] Heading [Titre1]: "Hasnae Saddiki"
+----------------------------------------
+[P #27] Heading [Titre1]: "Remerciements"
+----------------------------------------
+[P #47] Heading [Titre1]: "1. Présentation du Projet ManarMobile"
+----------------------------------------
+[P #49] Heading [Titre2]: "1.1 Contexte Général"
+----------------------------------------
+[P #52] Heading [Titre2]: "1.2 Objectifs du Projet"
+----------------------------------------
+[P #63] Heading [Titre2]: "1.3 Périmètre de la Contribution — Hamza Mechaal"
+----------------------------------------
+[P #79] Heading [Titre2]: "1.4 Périmètre de la Contribution — Hasnae Saddiki"
+----------------------------------------
+[P #95] Heading [Titre2]: "1.6 Équipe et Répartition du Travail"
+----------------------------------------
+[P #112] Heading [Titre1]: "2. Architecture Technique du Système"
+----------------------------------------
+[P #114] Heading [Titre2]: "2.1 Vue d'Ensemble"
+----------------------------------------
+[P #135] Heading [Titre2]: "2.2 Multi-Tenancy avec Stancl Tenancy"
+----------------------------------------
+[P #162] Heading [Titre2]: "2.3 Stack Technologique &amp; Benchmarking"
+----------------------------------------
+[P #217] Heading [Titre1]: "3. Analyse des Besoins"
+----------------------------------------
+[P #219] Heading [Titre2]: "3.1 Cahier des Charges"
+----------------------------------------
+[P #221] Heading [Titre3]: "3.1.1 Exigences Fonctionnelles — Module QR Code"
+----------------------------------------
+[P #288] Heading [Titre2]: "3.2 Backlog Produit— User Stories"
+----------------------------------------
+[P #376] Heading [Titre2]: "3.3 Diagrammes de Séquence UML"
+----------------------------------------
+[P #377] Heading [Titre3]: "3.3.1 Séquence : Configuration par QR Code"
+----------------------------------------
+[P #395] Heading [Titre3]: "3.3.2 Séquence : Authentification Sanctum"
+----------------------------------------
+[P #412] Heading [Titre3]: "3.3.3 Séquence : Envoi et Réception de Message (Chat)"
+----------------------------------------
+[P #430] Heading [Titre3]: "3.3.4 Séquence : Affichage du Tableau de Bord (Accueil)"
+----------------------------------------
+[P #455] Heading [Titre3]: "3.3.4 Séquence : Télechargement de Cours et Rendu de Devoir(LMS)"
+----------------------------------------
+[P #501] Heading [Titre1]: "4. Réalisation — Développement des Modules"
+----------------------------------------
+[P #503] Heading [Titre2]: "4.1 Module QR Code — Configuration Dynamique du Tenant"
+----------------------------------------
+[P #504] Heading [Titre3]: "4.1.1 Problématique et Solution"
+----------------------------------------
+[P #522] Heading [Titre3]: "4.1.3 Formats d'Entrée Supportés"
+----------------------------------------
+[P #543] Heading [Titre3]: "4.1.4 Flux Technique Détaillé — Chaîne de Responsabilités"
+----------------------------------------
+[P #551] Heading [Titre3]: "4.2.1 Choix de Laravel Sanctum"
+----------------------------------------
+[P #583] Heading [Titre3]: "4.2.2 Mécanisme d'Authentification Détaillé"
+----------------------------------------
+[P #616] Heading [Titre3]: "4.2.3 Gestion du Changement d'Établissement"
+----------------------------------------
+[P #624] Heading [Titre2]: "3.4 Module Tableau de Bord (Accueil)"
+----------------------------------------
+[P #625] Heading [Titre3]: "Description fonctionnelle"
+----------------------------------------
+[P #626] Heading [Titre3]: "Le Tableau de Bord d'Accueil constitue le point névralgique et l'interface principale affichée à l'étudiant immédiatement après une authentification réussie. Conçu selon des critères ergonomiques rigoureux, ce module a pour objectif d'offrir une vue d'ensemble instantanée, centralisée et synthétique sur la scolarité globale de l'utilisateur à travers un ensemble d'indicateurs clés de performance (KPIs)."
+----------------------------------------
+[P #627] Heading [Titre3]: "L'interface se structure autour des éléments dynamiques suivants :"
+----------------------------------------
+[P #628] Heading [Titre3]: "Message de bienvenue personnalisé : Exploite de manière réactive le profil de l'étudiant connecté pour afficher son nom ou un pseudonyme nettoyé."
+----------------------------------------
+[P #629] Heading [Titre3]: "Cartes de synthèse de performance : Affichage en temps réel de la moyenne générale calculée pour la période en cours."
+----------------------------------------
+[P #630] Heading [Titre3]: "Compteurs de suivi académique : Indicateurs visuels mettant en exergue le nombre de leçons/cours disponibles, le volume de devoirs en attente de soumission et le cumul des absences ou retards enregistrés."
+----------------------------------------
+[P #631] Heading [Titre3]: "Bloc d'EDT prédictif : Section affichant l'emploi du temps spécifique à la journée en cours."
+----------------------------------------
+[P #632] Heading [Titre3]: "Architecture et flux technique"
+----------------------------------------
+[P #658] Heading [Titre3]: "Chaque requête réseau émise par le client Dio intègre de manière systématique les en-têtes d'isolation multi-tenant configurés en amont par la classe globale ApiConfig :"
+----------------------------------------
+[P #660] Heading [Titre3]: "Origin (Origine TCP du serveur Laravel)"
+----------------------------------------
+[P #661] Heading [Titre3]: "Host (Identification du tenant par Stancl)"
+----------------------------------------
+[P #662] Heading [Titre3]: "X-Tenant-Id (Identifiant explicite du sous-domaine de l'établissement)"
+----------------------------------------
+[P #663] Heading [Titre3]: "Authorization (Token Bearer Sanctum propre au contexte du tenant)"
+----------------------------------------
+[P #664] Heading [Titre3]: "⚠️ Gestion du Changement de Profil (Multi-User / Parent) : En cas de changement de profil au sein de l'application (par exemple, un parent d'élève disposant d'un compte tuteur qui bascule dynamiquement l'affichage d'un enfant à un autre), le mécanisme invalide immédiatement l'ensemble des caches des providers statsProvider et timetableProvider. Cette invalidation force une relance instantanée des requêtes HTTP vers les endpoints du backend afin de mettre à jour les compteurs de l'Accueil sans persistance de données croisées."
+----------------------------------------
+[P #666] Heading [Titre3]: "Points forts du code"
+----------------------------------------
+[P #667] Heading [Titre3]: "Afin de pallier les comportements asynchrones instables et d'éviter l'affichage transitoire de valeurs par défaut erronées ou incohérentes (telles que le pseudonyme temporaire générique 'Élève' ou une note moyenne initialisée à blanc ou à zéro), le widget implémente un garde de chargement réactif (Reactive Loading Guard). Ce composant intercepte les états intermédiaires de Riverpod (AsyncLoading) pour afficher un Shimmer Effect fluide avant le rendu final des données."
+----------------------------------------
+[P #668] Heading [Titre3]: "De plus, une logique de nettoyage des chaînes de caractères (Data Sanitization) est exécutée sur le nom de l'étudiant : si le nom complet est absent ou non renseigné dans le token JWT retourné, le système déploie un mécanisme de repli (fallback) basé sur le fractionnement de l'adresse e-mail via l'instruction split('@')[0], isolant ainsi une identité textuelle propre et exploitable."
+----------------------------------------
+[P #669] Heading [Titre3]: "Enfin, l'architecture s'appuie sur l'utilisation fine de StateNotifierProvider, ce qui garantit une mutation d'état fluide et atomique. Ce choix technique élimine de manière définitive le phénomène de scintillement de l'interface (Flicker Effect) fréquemment observé lors des phases critiques de changement d'établissement ou de permutation de profils scolaires."
+----------------------------------------
+[P #670] Heading [Titre2]: "3.5 Module Espace Savoir (Cours &amp; Ressources)"
+----------------------------------------
+[P #671] Heading [Titre3]: "Description fonctionnelle"
+----------------------------------------
+[P #674] Heading [Titre3]: "Arborescence dynamique de fichiers: Au sein de chaque matière, l'étudiant navigue de façon fluide à travers une structure hiérarchique de dossiers et sous-dossiers pédagogiques, calquée sur l'organisation interne de l'établissement."
+----------------------------------------
+[P #675] Heading [Titre3]: "Consultation native multi-format: Le système intègre des lecteurs multimédias capables d'ouvrir et d'afficher directement dans l'application les ressources de cours : documents PDF via une visionneuse dédiée, vidéos YouTube encapsulées, enregistrements audios de cours magistraux, ainsi que diverses pièces jointes complémentaires."
+----------------------------------------
+[P #676] Heading [Titre3]: "Moteur de téléchargement (Mode Hors-ligne): Pour pallier les contraintes de connectivité ou de réseau instable, un mécanisme permet de rapatrier et sauvegarder localement les documents afin d'assurer une continuité d'apprentissage hors-ligne (Offline Read)."
+----------------------------------------
+[P #677] Heading [Titre3]: "Architecture et flux technique"
+----------------------------------------
+[P #704] Heading [Titre3]: "Chaque ressource téléchargée (notamment les fichiers PDF) fait l'objet d'une routine de persistance locale minutieusement sécurisée :Origin (Origine TCP du serveur Laravel)"
+----------------------------------------
+[P #705] Heading [Titre3]: "Extraction binaire : Le protocole LmsDownloadService.downloadFile intercepte la ressource sous forme d'octets bruts pour optimiser la bande passante et éviter les corruptions de fichiers"
+----------------------------------------
+[P #706] Heading [Titre3]: "Écriture sandboxée : Grâce aux fonctionnalités du package path_provider, le flux binaire est écrit directement dans l'espace de stockage isolé et privé de l'application via la commande getApplicationDocumentsDirectory()."
+----------------------------------------
+[P #707] Heading [Titre3]: "Résolution des contraintes Android 13+ : Cette approche d'écriture interne (dans le répertoire sécurisé de l'application) garantit un accès permanent en lecture/écriture. Elle élimine de manière définitive le besoin d'invoquer des permissions de stockage externes globales (Runtime Permissions), évitant ainsi les exceptions récurrentes de type Permission Denied introduites par les dernières versions d'Android."
+----------------------------------------
+[P #708] Heading [Titre3]: "Rendu sécurisé : Une fois le fichier localisé en local, il est poussé vers le composant LmsNetworkPdfViewer à l'aide de requêtes HTTP authentifiées pour un affichage fluide et protégé."
+----------------------------------------
+[P #709] Heading [Titre3]: "Points forts du code"
+----------------------------------------
+[P #710] Heading [Titre3]: "L'implémentation de ce module met en évidence la résolution de deux problématiques techniques complexes liées à l'environnement de développement LAN et à l'ergonomie de défilement (User UX) :"
+----------------------------------------
+[P #711] Heading [Titre3]: "🛠️ Contournement des Restrictions SSL en Environnement LAN :"
+----------------------------------------
+[P #712] Heading [Titre3]: "Lors des phases de tests intensifs sur le réseau local (LAN) via des adresses IP directes ou des tunnels de communication temporaires (comme ngrok), les restrictions de sécurité SSL de Flutter bloquent nativement les requêtes non certifiées. Pour résoudre ce problème, le service de téléchargement intègre un client HTTP personnalisé baptisé TenantAwareClient, configuré explicitement avec la propriété badCertificateCallback = true. Ce mécanisme critique permet de contourner la vérification stricte des certificats en mode debug, autorisant le rapatriement transparent des cours et des fichiers binaires sans altérer l'infrastructure de production."
+----------------------------------------
+[P #713] Heading [Titre3]: "🧠 Persistance de l'état de l'UI via PageStorageKey :"
+----------------------------------------
+[P #714] Heading [Titre3]: "Lors d'une navigation profonde au sein d'une arborescence complexe de sous-dossiers, le fait de revenir à l'écran précédent réinitialisait systématiquement la position de défilement (Scroll Position) de l'étudiant, dégradant le confort d'utilisation. Pour y remédier, l'arborescence des dossiers utilise de manière stratégique une PageStorageKey. Cette clé technique force le framework Flutter à mémoriser dynamiquement en mémoire vive les coordonnées exactes du scroll. Ainsi, lors des retours en arrière, l'état visuel est instantanément restauré, offrant une navigation d'une fluidité absolue."
+----------------------------------------
+[P #716] Heading [Titre2]: "3.6 Module Espace Interactif (Devoirs &amp; Annotations PDF)"
+----------------------------------------
+[P #717] Heading [Titre3]: "Description fonctionnelle"
+----------------------------------------
+[P #724] Heading [Titre3]: "Architecture et flux technique"
+----------------------------------------
+[P #765] Heading [Titre3]: "La fonction `fetchMediaBytesRobust` résout les plantages réseau en appliquant une logique de tolérance aux pannes : si la première requête avec en-têtes d'authentification complets échoue (ex: jeton expiré ou profil parent tuteur bloqué), elle tente immédiatement une requête anonyme sur l'URL publique du stockage Laravel. Si cela échoue à nouveau, elle instancie un client `HttpClient` natif équipé d'un contournement des certificats SSL pour forcer le téléchargement des octets du PDF. Cela élimine tout risque d'affichage de l'écran d'erreur rouge lors de l'accès au canevas de dessin."
+----------------------------------------
+[P #767] Heading [Titre3]: "Points forts du code"
+----------------------------------------
+[P #770] Heading [Titre2]: "4.3 Module Chat — Messagerie en Temps Réel"
+----------------------------------------
+[P #771] Heading [Titre3]: "4.3.1 Contexte et Objectifs"
+----------------------------------------
+[P #804] Heading [Titre1]: "Cette structuration en couches du module Chat permet de découpler strictement la logique métier de la présentation visuelle. En séparant la récupération des données historiques (Service REST) de la gestion des flux en temps réel (WebSocket), l'application garantit une maintenance simplifiée et une réutilisabilité optimale des composants UI. La centralisation de l'état global via Riverpod assure une synchronisation fluide et prévisible des données à travers l'ensemble des écrans du module."
+----------------------------------------
+[P #806] Heading [Titre3]: "Points forts:"
+----------------------------------------
+[P #807] Heading [Titre1]: "Séparation stricte des responsabilités (SoC) : L'UI (ChatDetailScreen, MessageBubble) se contente d'afficher les données sans se soucier des protocoles réseau sous-jacents (Dio ou Reverb)."
+----------------------------------------
+[P #808] Heading [Titre1]: "Réactivité et Performance : L'utilisation de Riverpod StateNotifier couplée à une ListView inversée optimise le rendu graphique et réduit la consommation de mémoire, même lors de la réception massive de messages."
+----------------------------------------
+[P #809] Heading [Titre1]: "Résilience du Temps Réel : Le service ReverbService intègre nativement la gestion des canaux privés sécurisés et le mécanisme de heartbeat pour maintenir une connexion stable et sécurisée."
+----------------------------------------
+[P #810] Heading [Titre1]: "Extensibilité du code : Grâce au typage fort des modèles (Message, Conversation), l'ajout de nouvelles fonctionnalités (comme l'envoi de fichiers médias ou les réactions) peut se faire sans impacter le reste du système."
+----------------------------------------
+[P #812] Heading [Titre1]: "5. Tests et Validation"
+----------------------------------------
+[P #814] Heading [Titre2]: "5.1 Stratégie de Tests"
+----------------------------------------
+[P #840] Heading [Titre2]: "5.3 Tests de Fumée sur Appareil Réel"
+----------------------------------------
+[P #893] Heading [Titre1]: "6. Manuel d'Utilisateur"
+----------------------------------------
+[P #895] Heading [Titre2]: "6.1 Prérequis"
+----------------------------------------
+[P #900] Heading [Titre2]: "6.2 Diagramme de Navigation"
+----------------------------------------
+[P #931] Heading [Titre2]: "6.3 Guide d'Utilisation Pas à Pas"
+----------------------------------------
+[P #932] Heading [Titre3]: "6.3.1 Configuration &amp; Authentification"
+----------------------------------------
+[P #958] Heading [Titre2]: "6.4 Écrans Finaux"
+----------------------------------------
+[P #959] Heading [Titre3]: "Écran 1 — QR Code Scanner"
+----------------------------------------
+[P #961] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image1.jpeg
+----------------------------------------
+[P #962] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image2.jpeg
+----------------------------------------
+[P #991] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image3.jpeg
+----------------------------------------
+[P #1016] Heading [Titre3]: "Écran 2 — Confirmation de l'établissement"
+----------------------------------------
+[P #1020] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image4.jpeg
+----------------------------------------
+[P #1045] Heading [Titre3]: "Écran 3 — Connexion"
+----------------------------------------
+[P #1048] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image5.jpeg
+----------------------------------------
+[P #1049] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image6.jpeg
+----------------------------------------
+[P #1074] Heading [Titre3]: "Écran 4— Accueil"
+----------------------------------------
+[P #1075] Heading [Titre3]: "L'interface d'Accueil présente un tableau de bord épuré et intuitif pour l'étudiant. Elle regroupe un message de bienvenue personnalisé, des indicateurs clés dynamiques (nombre de cours, moyenne générale, devoirs en cours et absences cumulées) ainsi qu'un aperçu en temps réel des prochains cours programmés pour la journée."
+----------------------------------------
+[P #1077] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image7.jpeg
+----------------------------------------
+[P #1102] Heading [Titre3]: "Écran 5—LMS-Espace Savoir"
+----------------------------------------
+[P #1103] Heading [Titre3]: "Cette interface dédiée à l’Espace Savoir se divise en deux étapes fluides. À gauche, l'étudiant accède au catalogue complet de ses matières sous forme de cartes interactives. À droite, après sélection d’une matière (ex: Frontend Development), l’écran affiche une arborescence structurée par catégories (Cours, Multimédia, Information, Article) avec des filtres rapides pour faciliter l’accès aux ressources pédagogiques."
+----------------------------------------
+[P #1105] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image8.jpeg
+----------------------------------------
+[P #1106] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image9.jpeg
+----------------------------------------
+[P #1129] Heading [Titre3]: "Écran 5—LMS-Espace Savoir"
+----------------------------------------
+[P #1130] Heading [Titre3]: "Cette interface met en avant la gestion détaillée des contenus pédagogiques et des annonces. À gauche, l’étudiant accède au suivi des devoirs d'une matière avec leur statut (ex: Corrigé, En attente) ainsi qu'aux ressources multimédias associées, comme les vidéos YouTube intégrées. À droite, l’écran illustre la section des annonces institutionnelles, affichant des alertes administratives urgentes et ciblées pour optimiser la communication interne."
+----------------------------------------
+[P #1131] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image10.jpeg
+  -> IMAGE: media/image11.jpeg
+----------------------------------------
+[P #1156] Heading [Titre3]: "Écran 6— LMS-Espace Interactif"
+----------------------------------------
+[P #1157] Heading [Titre3]: "Cette interface illustre la gestion de l'Espace Interactif dédié aux évaluations. À gauche, l'étudiant consulte la liste centralisée de ses devoirs par matière avec des indicateurs d'état (ex: Terminé). À droite, l’écran affiche le détail complet d'un devoir spécifique, mettant en évidence les informations clés telles que les consignes, l'auteur, la date limite, ainsi qu'une alerte visuelle réactive en cas d'échéance dépassée ou de session verrouillée."
+----------------------------------------
+[P #1158] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image12.jpeg
+  -> IMAGE: media/image13.png
+----------------------------------------
+[P #1183] Heading [Titre3]: "Écran 6— LMS-Espace Interactif"
+----------------------------------------
+[P #1184] Heading [Titre3]: "Cette interface se focalise sur le processus de soumission d'un devoir actif (ex: Devoir - API REST Testing). À gauche, l’écran affiche un compte à rebours dynamique avant l'échéance ainsi que des actions contextuelles comme la demande de délai ou l'accès à l'annotation PDF. À droite, la boîte de dialogue native (Rendre le devoir) permet à l’étudiant de téléverser ses fichiers supports (PDF, images, zip, audio) ou de saisir un texte avant l'envoi finalisé."
+----------------------------------------
+[P #1185] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image14.jpeg
+----------------------------------------
+[P #1186] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image15.jpeg
+----------------------------------------
+[P #1210] Heading [Titre3]: "Écran 6— LMS-Espace Interactif"
+----------------------------------------
+[P #1211] Heading [Titre3]: "CCette interface présente les fonctionnalités collaboratives et de flexibilité liées aux évaluations. À gauche, la boîte de dialogue (Demander un délai) permet à l'étudiant de soumettre une demande de prolongation en saisissant un motif et une nouvelle date souhaitée. À droite, le volet (Espace de discussion) offre un canal d'échange textuel dédié à chaque devoir pour permettre aux étudiants de partager leurs avis ou de poser des questions."
+----------------------------------------
+[P #1212] Text: ""
+  -> Style: Titre3
+  -> IMAGE: media/image16.jpeg
+  -> IMAGE: media/image17.jpeg
+----------------------------------------
+[P #1237] Heading [Titre3]: "Écran 7 — Chat (Inbox &amp; Conversation)"
+----------------------------------------
+[P #1242] Text: ""
+  -> IMAGE: media/image18.jpeg
+----------------------------------------
+[P #1243] Text: ""
+  -> IMAGE: media/image19.jpeg
+----------------------------------------
+[P #1279] Text: ""
+  -> IMAGE: media/image20.jpeg
+----------------------------------------
+[P #1280] Text: ""
+  -> IMAGE: media/image21.jpeg
+----------------------------------------
+[P #1314] Heading [Titre2]: "7.1 Environnement d'Exécution"
+----------------------------------------
+[P #1337] Heading [Titre2]: "7.2 Méthode de Déploiement"
+----------------------------------------
+[P #1338] Heading [Titre3]: "Backend Laravel (développement LAN)"
+----------------------------------------
+[P #1344] Heading [Titre3]: "Application Flutter (développement LAN)"
+----------------------------------------
+[P #1352] Heading [Titre3]: "Build de production (APK Android)"
+----------------------------------------
+[P #1356] Heading [Titre2]: "7.3 Comptes de Démonstration (Tenant : eve)"
+----------------------------------------
+[P #1394] Heading [Titre3]: "Configuration de la base de données tenant"
+----------------------------------------
+[P #1416] Heading [Titre1]: "8. Points Forts, Difficultés et Perspectives"
+----------------------------------------
+[P #1418] Heading [Titre2]: "8.1 Points Forts du Code"
+----------------------------------------
+[P #1419] Heading [Titre3]: "8.1.1 Robustesse du SchoolQrParser"
+----------------------------------------
+[P #1420] Heading [Titre3]: "Le SchoolQrParser adopte une programmation défensive en gérant automatiquement quatre formats d'entrée. L'usage d'exceptions typées (SchoolQrParseException) assure des messages d'erreur précis pour l'utilisateur."
+----------------------------------------
+[P #1421] Heading [Titre3]: "8.1.2 Architecture Auth Découplée"
+----------------------------------------
+[P #1422] Heading [Titre3]: "L'injection de l' AuthService via Riverpod isole complètement la logique d'authentification des widgets Flutter. Ce découplage simplifie les tests unitaires et permet de changer de mécanisme de sécurité sans impacter l'UI."
+----------------------------------------
+[P #1423] Heading [Titre3]: "8.1.3 Gestion d'État et Performance (Accueil &amp; LMS)"
+----------------------------------------
+[P #1424] Heading [Titre3]: "Les providers Riverpod (Course / Dashboard) assurent une mise à jour réactive des écrans d'accueil et du LMS. L'intégration d'un cache local performant offre un accès instantané aux cours, même en mode hors-ligne."
+----------------------------------------
+[P #1425] Heading [Titre3]: "8.1.4 Dualité REST + WebSocket dans ChatProvider"
+----------------------------------------
+[P #1426] Heading [Titre2]: "Le ChatProvider centralise et synchronise efficacement l'historique REST et les flux WebSocket temps réel. Un mécanisme de déduplication par ID garantit l'absence absolue de doublons lors de la réception des messages."
+----------------------------------------
+[P #1427] Heading [Titre2]: "8.2 Difficultés Rencontrées et Solutions"
+----------------------------------------
+[P #1449] Heading [Titre2]: "8.3 Pistes d'Amélioration"
+----------------------------------------
+[P #1474] Heading [Titre1]: "Conclusion"
+----------------------------------------

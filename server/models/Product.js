@@ -18,7 +18,12 @@ const Product = sequelize.define('Product', {
     image_url: {
         type: DataTypes.STRING,
         allowNull: true,
+    },
+    is_available: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true,
     }
 });
 
 module.exports = Product;
+

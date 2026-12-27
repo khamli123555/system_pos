@@ -15,5 +15,8 @@ router.get('/tables/occupied', verifyToken, hasPermission(PERMISSIONS.VIEW_TABLE
 router.get('/table/:tableNumber/active', verifyToken, hasPermission(PERMISSIONS.VIEW_TABLES), orderController.getActiveOrderByTable);
 router.post('/:id/items', verifyToken, hasPermission(PERMISSIONS.MODIFY_ORDERS), orderController.addItemsToOrder);
 router.put('/:id/cancel', verifyToken, hasPermission(PERMISSIONS.MODIFY_ORDERS), orderController.cancelOrder);
+router.put('/:id/transfer', verifyToken, hasPermission(PERMISSIONS.MODIFY_ORDERS), orderController.transferTable);
+router.post('/:id/print', verifyToken, orderController.printOrderReceipt);
+
 
 module.exports = router;

@@ -104,7 +104,7 @@ const Reports = () => {
                 startY: 75,
                 theme: 'grid',
                 styles: { fontSize: 8 },
-                headStyles: { fillColor: [16, 185, 129] } // Emerald-500
+                headStyles: { fillColor: [0, 92, 169] } // Tetouan Blue #005CA9
             });
 
             doc.save(`rapport_ventes_${startDate}_${endDate}.pdf`);
@@ -147,19 +147,28 @@ const Reports = () => {
     };
 
     return (
-        <div className="min-h-screen bg-clair-cream dark:bg-dark-950 text-clair-dark dark:text-gray-100 p-8 font-sans transition-colors duration-300">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 bg-white dark:bg-dark-900/30 p-5 rounded-2xl border border-clair-border dark:border-dark-800 backdrop-blur-md shadow-sm dark:shadow-2xl transition-colors">
+        <div className="h-full overflow-y-auto bg-moroccan-watermark dark:bg-slate-950 text-slate-800 dark:text-gray-100 p-8 font-sans relative transition-colors duration-300">
+            {/* Top Zellij Accent Line */}
+            <div className="absolute top-0 left-0 right-0 h-3 bg-zellij z-30"></div>
+
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-10 mt-4 bg-white dark:bg-slate-900 px-6 py-5 rounded-[2.5rem] border-2 border-slate-200 dark:border-slate-800 shadow-lg transition-colors gap-4">
                 <div className="flex items-center gap-4">
+<<<<<<< HEAD
                     <div className="bg-orange-100 dark:bg-emerald-800 p-3 rounded-xl uppercase">
                         <BarChartIcon className="text-orange-500 dark:text-orange-400" />
+=======
+                    <div className="bg-[#005CA9]/10 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-[#005CA9]">
+                        <BarChart className="text-[#005CA9]" />
+>>>>>>> fec5016
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black uppercase tracking-widest text-orange-600 dark:text-emerald-400">Rapports de Vente</h1>
-                        <p className="text-xs text-orange-400 dark:text-emerald-500 font-bold uppercase tracking-tighter italic">Analyse journalière</p>
+                        <h1 className="text-2xl font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white">Rapports de Vente</h1>
+                        <p className="text-xs text-[#007A53] dark:text-[#007A53] font-bold uppercase tracking-widest mt-1">Analyse journalière</p>
                     </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-4 md:mt-0">
+<<<<<<< HEAD
                     <div className="flex gap-2">
                         <button
                             onClick={exportToPDF}
@@ -177,21 +186,32 @@ const Reports = () => {
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-clair-card dark:bg-emerald-900/60 p-2 rounded-xl border border-clair-border dark:border-dark-800 transition-colors w-full sm:w-auto">
                         <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-dark-900/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors flex-1">
                             <span className="text-[10px] font-bold text-orange-500 dark:text-emerald-500 uppercase">Du</span>
+=======
+                    <button
+                        onClick={exportToPDF}
+                        className="flex items-center justify-center gap-2 bg-[#005CA9] hover:bg-[#004a8a] text-white px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest transition-all shadow-md active:scale-95"
+                    >
+                        <Download size={18} /> <span className="sm:hidden">PDF</span><span className="hidden sm:inline">Exporter PDF</span>
+                    </button>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-50 dark:bg-slate-950 p-1.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 transition-colors w-full sm:w-auto">
+                        <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-slate-900/50 px-3 py-1.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-[#005CA9] transition-colors flex-1">
+                            <span className="text-[9px] font-black text-[#005CA9] uppercase">Du</span>
+>>>>>>> fec5016
                             <input
                                 type="date"
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
-                                className="bg-transparent text-xs font-bold uppercase text-clair-dark dark:text-white outline-none cursor-pointer w-full text-right sm:text-left [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
+                                className="bg-transparent text-xs font-black uppercase text-slate-800 dark:text-white outline-none cursor-pointer w-full text-right sm:text-left [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
                             />
                         </div>
-                        <span className="hidden sm:inline text-orange-500 dark:text-emerald-500 font-bold">-</span>
-                        <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-emerald-950/50 px-3 py-2 rounded-lg border border-clair-border dark:border-dark-800 hover:border-orange-300 dark:hover:border-emerald-500/50 transition-colors flex-1">
-                            <span className="text-[10px] font-bold text-orange-500 dark:text-emerald-500 uppercase">Au</span>
+                        <span className="hidden sm:inline text-[#005CA9] font-black">-</span>
+                        <div className="flex items-center justify-between sm:justify-start gap-2 bg-white dark:bg-slate-900/50 px-3 py-1.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-[#005CA9] transition-colors flex-1">
+                            <span className="text-[9px] font-black text-[#005CA9] uppercase">Au</span>
                             <input
                                 type="date"
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
-                                className="bg-transparent text-xs font-bold uppercase text-clair-dark dark:text-white outline-none cursor-pointer w-full text-right sm:text-left [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
+                                className="bg-transparent text-xs font-black uppercase text-slate-800 dark:text-white outline-none cursor-pointer w-full text-right sm:text-left [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100 dark:[&::-webkit-calendar-picker-indicator]:invert"
                             />
                         </div>
                     </div>
@@ -199,42 +219,41 @@ const Reports = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-10">
-                <div className="rounded-2xl bg-white dark:bg-emerald-900/20 border border-clair-border dark:border-dark-800 p-6 shadow-md dark:shadow-xl relative overflow-hidden group transition-colors">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 dark:opacity-5 group-hover:scale-125 transition-transform duration-500">
-                        <DollarSign size={80} className="text-orange-400 dark:text-orange-500" />
+                <div className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 shadow-md dark:shadow-xl relative overflow-hidden group transition-all hover:shadow-lg hover:-translate-y-1 duration-300">
+                    <div className="absolute top-4 right-4 p-4 rounded-full bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 text-[#005CA9] opacity-80 group-hover:scale-110 transition-all">
+                        <DollarSign size={24} />
                     </div>
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="bg-orange-100 dark:bg-orange-500/10 p-2 rounded-lg text-orange-600 dark:text-orange-500"><DollarSign size={20} /></div>
-                        <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-500 flex items-center gap-1 bg-emerald-100 dark:bg-emerald-500/10 px-2 py-1 rounded-full"><ArrowUpRight size={10} /> +12%</span>
-                    </div>
-                    <p className="text-gray-500 dark:text-emerald-600 text-[10px] font-black uppercase tracking-widest">Revenu Total</p>
-                    <p className="text-3xl font-black text-clair-dark dark:text-white italic mt-1">{totalRevenue.toFixed(0)} <span className="text-sm">MAD</span></p>
+                    <p className="text-slate-500 dark:text-gray-400 text-[10px] font-black uppercase tracking-widest mb-2">Revenu Total</p>
+                    <p className="text-3xl font-serif font-black text-[#005CA9] dark:text-white mt-1">
+                        {totalRevenue.toFixed(0)}{' '}
+                        <span className="text-sm font-serif font-black text-[#007A53]">MAD</span>
+                    </p>
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-emerald-900/20 border border-clair-border dark:border-dark-800 p-6 shadow-md dark:shadow-xl relative overflow-hidden group transition-colors">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 dark:opacity-5 group-hover:scale-125 transition-transform duration-500">
-                        <TrendingUp size={80} className="text-emerald-200 dark:text-emerald-500" />
+                <div className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 shadow-md dark:shadow-xl relative overflow-hidden group transition-all hover:shadow-lg hover:-translate-y-1 duration-300">
+                    <div className="absolute top-4 right-4 p-4 rounded-full bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 text-[#007A53] opacity-80 group-hover:scale-110 transition-all">
+                        <TrendingUp size={24} />
                     </div>
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="bg-emerald-100 dark:bg-emerald-500/10 p-2 rounded-lg text-emerald-600 dark:text-emerald-500"><Package size={20} /></div>
-                        <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-500 flex items-center gap-1 bg-emerald-100 dark:bg-emerald-500/10 px-2 py-1 rounded-full"><ArrowUpRight size={10} /> +5%</span>
-                    </div>
-                    <p className="text-gray-500 dark:text-emerald-600 text-[10px] font-black uppercase tracking-widest">Nombre de Commandes</p>
-                    <p className="text-3xl font-black text-clair-dark dark:text-white italic mt-1">{paidOrders.length} <span className="text-sm uppercase not-italic opacity-50 font-bold tracking-tighter">Commandes</span></p>
+                    <p className="text-slate-500 dark:text-gray-400 text-[10px] font-black uppercase tracking-widest mb-2">Nombre de Commandes</p>
+                    <p className="text-3xl font-serif font-black text-[#007A53] dark:text-white mt-1">
+                        {paidOrders.length}{' '}
+                        <span className="text-xs font-sans font-black uppercase tracking-widest opacity-60">Commandes</span>
+                    </p>
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-emerald-900/20 border border-clair-border dark:border-dark-800 p-6 shadow-md dark:shadow-xl relative overflow-hidden group transition-colors">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 dark:opacity-5 group-hover:scale-125 transition-transform duration-500">
-                        <Receipt size={80} className="text-blue-200 dark:text-emerald-500" />
+                <div className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 shadow-md dark:shadow-xl relative overflow-hidden group transition-all hover:shadow-lg hover:-translate-y-1 duration-300">
+                    <div className="absolute top-4 right-4 p-4 rounded-full bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 text-[#005CA9] opacity-80 group-hover:scale-110 transition-all">
+                        <Receipt size={24} />
                     </div>
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="bg-blue-100 dark:bg-emerald-800 p-2 rounded-lg text-blue-600 dark:text-emerald-300"><Receipt size={20} /></div>
-                    </div>
-                    <p className="text-gray-500 dark:text-emerald-600 text-[10px] font-black uppercase tracking-widest">Panier Moyen</p>
-                    <p className="text-3xl font-black text-clair-dark dark:text-white italic mt-1">{paidOrders.length > 0 ? (totalRevenue / paidOrders.length).toFixed(0) : 0} <span className="text-sm">MAD</span></p>
+                    <p className="text-slate-500 dark:text-gray-400 text-[10px] font-black uppercase tracking-widest mb-2">Panier Moyen</p>
+                    <p className="text-3xl font-serif font-black text-[#005CA9] dark:text-white mt-1">
+                        {paidOrders.length > 0 ? (totalRevenue / paidOrders.length).toFixed(0) : 0}{' '}
+                        <span className="text-sm font-serif font-black text-[#007A53]">MAD</span>
+                    </p>
                 </div>
             </div>
 
+<<<<<<< HEAD
             {/* Ventes par Catégorie Chart */}
             <div className="mb-10 rounded-2xl bg-white dark:bg-emerald-900/10 border border-clair-border dark:border-dark-800 p-6 shadow-md dark:shadow-2xl">
                 <h2 className="text-lg font-black uppercase tracking-widest text-clair-dark dark:text-white mb-6">Ventes par Catégorie</h2>
@@ -262,11 +281,16 @@ const Reports = () => {
             <div className="rounded-2xl bg-white dark:bg-emerald-900/20 border border-clair-border dark:border-dark-800 overflow-hidden shadow-md dark:shadow-2xl transition-colors">
                 <div className="p-6 border-b border-clair-border dark:border-dark-800 bg-clair-card dark:bg-emerald-900/10 transition-colors">
                     <h2 className="text-lg font-black uppercase tracking-widest text-clair-dark dark:text-white">Transactions Récentes</h2>
+=======
+            <div className="rounded-[2.5rem] bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 overflow-hidden shadow-lg transition-colors">
+                <div className="p-6 border-b-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/30 transition-colors">
+                    <h2 className="text-lg font-serif font-black uppercase tracking-widest text-[#005CA9] dark:text-white">Transactions Récentes</h2>
+>>>>>>> fec5016
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left min-w-[700px]">
                         <thead>
-                            <tr className="bg-clair-card dark:bg-emerald-900/40 text-orange-600 dark:text-emerald-500 text-[10px] font-black uppercase tracking-widest border-b border-clair-border dark:border-dark-800 transition-colors">
+                            <tr className="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-[#007A53] text-[10px] font-black uppercase tracking-widest border-b-2 border-slate-200 dark:border-slate-800 transition-colors">
                                 <th className="px-8 py-5">ID Commande</th>
                                 <th className="px-8 py-5">Date & Heure</th>
                                 <th className="px-8 py-5">Table</th>
@@ -275,18 +299,18 @@ const Reports = () => {
                                 <th className="px-8 py-5">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-clair-border/50 dark:divide-emerald-800/20 transition-colors">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 transition-colors">
                             {paidOrders.map(order => (
-                                <tr key={order.id} className="hover:bg-orange-50 dark:hover:bg-emerald-800/10 transition-colors group">
-                                    <td className="px-8 py-5 font-black text-orange-600 dark:text-emerald-400 italic tracking-widest">#{order.id}</td>
+                                <tr key={order.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/20 transition-colors group">
+                                    <td className="px-8 py-5 font-serif font-black text-[#005CA9] dark:text-[#005CA9] italic tracking-widest">#{order.id}</td>
                                     <td className="px-8 py-5 text-gray-500 dark:text-gray-400 font-bold text-xs">{new Date(order.createdAt).toLocaleString()}</td>
-                                    <td className="px-8 py-5 text-clair-dark dark:text-gray-200 font-bold uppercase text-xs">Table {order.table_number}</td>
+                                    <td className="px-8 py-5 text-slate-800 dark:text-gray-200 font-bold uppercase text-xs">Table {order.table_number}</td>
                                     <td className="px-8 py-5">
-                                        <span className="bg-orange-100 dark:bg-emerald-950 p-1.5 rounded text-[10px] font-black uppercase text-orange-600 dark:text-emerald-600 border border-orange-200 dark:border-emerald-900 transition-colors">{order.order_type}</span>
+                                        <span className="bg-slate-50 dark:bg-slate-800 p-1.5 rounded-full text-[9px] font-black uppercase text-[#007A53] border border-slate-200 dark:border-slate-700 transition-colors">{order.order_type === 'takeaway' ? 'A Emporter' : 'Sur Place'}</span>
                                     </td>
-                                    <td className="px-8 py-5 font-black text-clair-dark dark:text-white italic">{parseFloat(order.total_amount).toFixed(0)} <span className="text-[10px]">MAD</span></td>
+                                    <td className="px-8 py-5 font-serif font-black text-[#005CA9] dark:text-white italic">{parseFloat(order.total_amount).toFixed(0)} <span className="text-[10px] text-[#007A53] font-black">MAD</span></td>
                                     <td className="px-8 py-5">
-                                        <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/10 px-3 py-1 text-[10px] font-black text-emerald-600 dark:text-emerald-500 uppercase flex items-center gap-1.5 w-fit transition-colors">
+                                        <span className="rounded-full bg-slate-50 dark:bg-slate-800 px-3 py-1 text-[10px] font-black text-[#007A53] dark:text-[#007A53] border border-slate-200 dark:border-slate-700 uppercase flex items-center gap-1.5 w-fit transition-colors">
                                             <CheckCircle size={10} /> Validé
                                         </span>
                                     </td>

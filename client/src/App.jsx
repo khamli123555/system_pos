@@ -21,12 +21,23 @@ const AppContent = () => {
   const showNav = user && location.pathname !== '/login' && location.pathname !== '/' && !location.pathname.startsWith('/menu');
 
   return (
+<<<<<<< HEAD
     <div className="flex h-screen bg-light-bg dark:bg-dark-900 font-sans text-light-text dark:text-white overflow-hidden transition-colors duration-200">
+=======
+    <div className="flex h-screen max-h-screen bg-[#F7F5F0] dark:bg-[#0B0C0E] font-sans text-[#141413] dark:text-[#F4F3EF] overflow-hidden transition-colors duration-300">
+>>>>>>> fec5016
       <Toaster position="top-right" toastOptions={{
+        className: 'font-sans text-sm font-semibold rounded-2xl shadow-xl border border-black/5 dark:border-white/10',
         style: {
+<<<<<<< HEAD
           background: '#1E2130',
           color: '#fff',
           border: '1px solid rgba(255,255,255,0.1)',
+=======
+          background: '#14161B',
+          color: '#F4F3EF',
+          padding: '12px 16px',
+>>>>>>> fec5016
         },
       }} />
       <GlobalNotifications />
@@ -34,8 +45,12 @@ const AppContent = () => {
       {/* Left sidebar nav — only when logged in */}
       <GlobalBottomNav />
 
+<<<<<<< HEAD
       {/* Main content area — offset by sidebar width when nav is shown */}
       <div className={`flex-1 overflow-hidden flex flex-col ${showNav ? 'ml-[72px]' : ''}`}>
+=======
+      <div className="flex-1 h-full overflow-hidden w-full">
+>>>>>>> fec5016
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />

@@ -18,7 +18,13 @@ const Payment = sequelize.define('Payment', {
     status: {
         type: DataTypes.ENUM('paid', 'refunded', 'failed'),
         defaultValue: 'paid',
+    },
+    payment_idempotency_key: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        unique: true,
     }
 });
 
 module.exports = Payment;
+

@@ -16,4 +16,10 @@ router.post('/products', verifyToken, isAdmin, upload.single('image'), menuContr
 router.put('/products/:id', verifyToken, isAdmin, upload.single('image'), menuController.updateProduct);
 router.delete('/products/:id', verifyToken, isAdmin, menuController.deleteProduct);
 
+// Sauces
+router.get('/sauces', menuController.getAllSauces); // Public
+router.post('/sauces', verifyToken, isAdmin, menuController.createSauce);
+router.put('/sauces/:id', verifyToken, isAdmin, menuController.updateSauce);
+router.delete('/sauces/:id', verifyToken, isAdmin, menuController.deleteSauce);
+
 module.exports = router;

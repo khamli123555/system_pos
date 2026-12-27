@@ -34,7 +34,7 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                             <p className="uppercase font-bold text-clair-dark dark:text-gray-200">Reçu Client</p>
                             <p className="text-gray-600 dark:text-gray-400">Date: {new Date().toLocaleString()}</p>
                             <p className="text-gray-600 dark:text-gray-400">Table: {tableNumber || 'Takeaway'}</p>
-                            <p className="text-gray-600 dark:text-gray-400">Order ID: #ORD-{Math.floor(1000 + Math.random() * 9000)}</p>
+                            <p className="text-gray-600 dark:text-gray-400">Order ID: #ORD-{order?.id || order?.orderId || 'N/A'}</p>
                         </div>
                     </div>
 
@@ -51,6 +51,11 @@ const ReceiptModal = ({ isOpen, onClose, order, cart, tableNumber, autoPrint, pa
                                 <div className="flex-1 pr-4">
                                     <p className="font-bold uppercase tracking-tight text-clair-dark dark:text-gray-200">{item.name}</p>
                                     <p className="text-[10px] text-gray-500 dark:text-gray-400">Unit: {parseFloat(item.price).toFixed(2)} MAD</p>
+                                    {item.notes && (
+                                        <p className="text-[9px] font-semibold text-[#007A53] mt-0.5 border-l border-emerald-500/30 pl-1.5 leading-normal">
+                                            {item.notes}
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="flex space-x-8 tabular-nums text-clair-dark dark:text-white">
                                     <span>{item.quantity}</span>

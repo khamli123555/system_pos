@@ -16,19 +16,19 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const fetchUser = async () => {
-            if (token) {
+            if (token && !user) {
                 try {
-                    // Decode token or fetch user profile if endpoint exists
-                    // For now, assuming token is valid, or validation happens on usage.
-                    // Ideally we have a /me endpoint.
-                    // Let's decode or simulate:
-                    const storedUser = JSON.parse(localStorage.getItem('user'));
-                    if (storedUser) setUser(storedUser);
-
+                    // Fetch fresh profile from /api/auth/me
+                    const res = await API.get('/api/auth/me');
+                    const freshUser = res.data;
+                    setUser(freshUser);
+                    localStorage.setItem('user', JSON.stringify(freshUser));
                 } catch (error) {
                     console.error("Auth check failed", error);
                     logout();
                 }
+            } else if (!token) {
+                setUser(null);
             }
             setLoading(false);
         };

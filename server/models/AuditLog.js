@@ -7,6 +7,7 @@ const AuditLog = sequelize.define('AuditLog', {
         autoIncrement: true,
         primaryKey: true,
     },
+<<<<<<< HEAD
     userId: {
         type: DataTypes.INTEGER,
         allowNull: true,
@@ -36,6 +37,24 @@ const AuditLog = sequelize.define('AuditLog', {
 }, {
     timestamps: true,
     updatedAt: false,
+=======
+    action: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+    },
+    order_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+    },
+    details: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+    }
+>>>>>>> fec5016
 });
 
 module.exports = AuditLog;

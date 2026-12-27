@@ -1,0 +1,1940 @@
+RAPPORT DE STAGE — CONTRIBUTION DE HAMZA MECHAAL – HASNAE SADDIKI
+
+Application Mobile ManarMobile — Manar Ultimate
+
+Modules réalisés : QR Code &amp; Configuration  ·  Authentification  ·  Chat en temps réel
+
+Tableau de Bord (Accueil)  ·  Écosystème LMS (Espace Savoir &amp; Espace Interactif)
+
+Dédicase
+
+Je dédie ce travail à Allah le Tout-Puissant, pour Sa grâce et Sa bienveillance.
+
+À la mémoire de mon cher père, mon éternelle fierté, dont le souvenir guide chacun de mes pas, et à ma très chère mère, pilier de ma vie, pour son amour inconditionnel, ses sacrifices et ses prières quotidiennes. Que Dieu l'accueille dans Son vaste paradis et te préserve.
+
+À ma famille pour leur soutien inestimable, ainsi qu'à mes fidèles amis avec qui j'ai partagé des moments inoubliables. J'adresse une pensée particulière à Oussama ElKhamlichi pour son accompagnement et ses efforts partagés.
+
+Je vous dédie ce fruit de mes efforts avec toute ma gratitude.
+
+       Hasnae Saddiki      
+
+Remerciements
+
+1. Présentation du Projet ManarMobile
+
+1.1 Contexte Général
+
+ManarMobile est l’application mobile officielle de la plateforme Manar Ultimate, un système intégré de gestion scolaire développé par l’entreprise Paperless. Conçue spécifiquement pour moderniser les établissements scolaires marocains, elle centralise la gestion de la scolarité, les emplois du temps, la pédagogie en ligne et la communication interne.
+
+Accessible sur Android et iOS, l'application offre aux étudiants et aux enseignants un accès fluide et réactif à leurs ressources, même sous des conditions de connectivité variables. Sur le plan technique, son déploiement s'appuie sur une architecture multi-tenant robuste, garantissant à chaque établissement une instance indépendante et sécurisée. Enfin, le projet a été mené selon la méthodologie Agile, structuré en sprints hebdomadaires pour assurer un développement parallèle et rigoureux des différents modules.
+
+1.2 Objectifs du Projet
+
+Le projet ManarMobile répond à plusieurs objectifs stratégiques et techniques. Sur le plan fonctionnel, l'application vise à offrir une expérience utilisateur fluide et intuitive pour l'ensemble des acteurs de l'établissement scolaire. Sur le plan technique, elle pose les fondations d'une architecture extensible, sécurisée et maintenable à long terme.
+
+Les objectifs principaux se regroupent selon les axes suivants :
+
+Accessibilité : permettre à chaque utilisateur d'accéder aux informations de son établissement depuis son smartphone, sans contrainte matérielle ni connaissance technique particulière.
+
+Isolation des données : garantir que les données d'un établissement ne sont jamais accessibles depuis l'application d'un autre établissement, grâce à une architecture multi-tenant rigoureuse.
+
+Configuration dynamique : éliminer toute configuration manuelle en permettant la découverte automatique de l'établissement via un simple scan de QR Code — aucune URL à saisir.
+
+Communication en temps réel : offrir un module de messagerie instantanée performant, basé sur les WebSockets, pour faciliter la communication entre étudiants et enseignants.
+
+Sécurité : implémenter un système d'authentification robuste reposant sur Laravel Sanctum, avec gestion des tokens scopés au tenant et protection CSRF intégrée.
+
+Maintenabilité : adopter une architecture en couches respectant les principes SOLID, avec injection de dépendances via Riverpod, facilitant l'évolution et la maintenance du code.
+
+Performance : garantir une expérience fluide sur des appareils Android et iOS d'entrée et de milieu de gamme, courants dans le milieu scolaire marocain.
+
+1.3 Périmètre de la Contribution — Hamza Mechaal
+
+Dans le cadre de ce stage chez Paperless, Hamza Mechaal a été responsable du développement de trois modules fondamentaux de l'application ManarMobile. Ces modules constituent le socle technique de l'application, car ils conditionnent l'accès à l'ensemble des autres fonctionnalités développées par l'équipe. Sans une configuration QR Code correcte, sans authentification sécurisée et sans messagerie temps réel, aucun autre module ne serait pleinement utilisable.
+
+Module
+
+Description synthétique
+
+Importance pour le projet
+
+QR Code &amp; Configuration
+
+Découverte et configuration automatique du tenant via scan du QR Code du portail web
+
+Condition préalable à tout usage de l'application — porte d'entrée universelle
+
+Authentification
+
+Login sécurisé via Laravel Sanctum, gestion des sessions tenant-scopées
+
+Condition d'accès à tous les modules de l'application
+
+Chat Temps Réel
+
+Messagerie instantanée via WebSocket (Laravel Reverb), historique REST
+
+Fonctionnalité de communication centrale, attendue par tous les utilisateurs
+
+1.4 Périmètre de la Contribution — Hasnae Saddiki
+
+Dans le cadre de ce stage chez Paperless, Hasnae Saddiki a été responsable du développement et de l'optimisation de l'expérience utilisateur (UX/UI) à travers des modules clés de l'application ManarMobile. Ces composants sont essentiels pour fluidifier le parcours pédagogique de l'étudiant, en lui offrant un accès centralisé à ses performances, un espace structuré pour ses cours et ressources, ainsi qu'un système interactif et flexible pour la gestion et le rendu de ses devoirs.
+
+Module
+
+Description synthétique
+
+Importance pour le projet
+
+Tableau de Bord &amp; Accueil
+
+Interface d’accueil dynamique centralisant les indicateurs clés (cours, moyenne, devoirs, absences) et les prochains cours.
+
+Offre une vue d'ensemble immédiate et intuitive dès l'ouverture de l'application pour guider l'étudiant.
+
+LMS — Espace Savoir
+
+Catalogue des matières sous forme de cartes avec une arborescence structurée des ressources (cours, multimédia, annonces).
+
+Centralise le savoir et facilite l'accès direct aux supports pédagogiques et aux alertes administratives.
+
+LMS — Espace Interactif
+
+Système de suivi des évaluations, détail des consignes, compte à rebours avant échéance et boîte de dépôt de fichiers.
+
+Permet une gestion fluide des devoirs, offre de la flexibilité (demande de délai) et encourage la collaboration via l'espace de discussion.
+
+1.6 Équipe et Répartition du Travail
+
+Le développement de ManarMobile a été mené par une équipe pluridisciplinaire de stagiaires, chacun responsable d'un ou plusieurs modules de l'application. L'organisation du travail a suivi une méthodologie Agile, avec des points quotidiens de synchronisation (stand-ups) et des revues de sprint hebdomadaires avec l'encadrant technique.
+
+Membre de l'équipe
+
+Modules développés
+
+Technologies principales
+
+Hamza Mechaal
+
+QR Code &amp; Configuration Tenant, Authentification, Chat en temps réel
+
+Flutter, Riverpod, Laravel Sanctum, Laravel Reverb, Dio
+
+Hasnae
+
+LMS (Learning Management System), Accueil et tableau de bord
+
+Flutter, Riverpod, API REST Laravel
+
+Chahd
+
+Scolarité, Emploi du temps, Profil utilisateur
+
+Flutter, Riverpod, API REST Laravel
+
+2. Architecture Technique du Système
+
+2.1 Vue d'Ensemble
+
+ManarMobile repose sur une architecture client-serveur moderne, organisée autour du paradigme multi-tenant avec isolation complète par base de données. Le terme « multi-tenant » désigne une architecture logicielle dans laquelle une seule instance d'une application sert plusieurs clients indépendants (les « tenants »), tout en maintenant une isolation stricte entre leurs données. Dans le contexte de ManarMobile, chaque établissement scolaire constitue un tenant distinct disposant de sa propre base de données MySQL.
+
+L'architecture se décompose en deux grandes parties : le client Flutter (l'application mobile) et le serveur Laravel (l'API backend). La communication entre ces deux composants s'effectue via des requêtes HTTP/HTTPS enrichies de métadonnées d'identification du tenant, et via des connexions WebSocket pour la messagerie en temps réel.
+
+Schéma d'architecture général — ManarMobile
+
+  ┌───────────────────────────────────────────────────────────────────┐
+
+  │                   APPLICATION MOBILE FLUTTER                      │
+
+  │  QrScannerScreen → AuthService → ChatScreen → LMS → Scolarité   │
+
+  │         ApiConfig (Origin + Host + X-Tenant-Id + Bearer)         │
+
+  └──────────────────────────┬────────────────────────────────────────┘
+
+                             │  HTTP/HTTPS + WebSocket (Reverb)
+
+  ┌──────────────────────────▼────────────────────────────────────────┐
+
+  │              SERVEUR LARAVEL (API Backend)                        │
+
+  │   Stancl Tenancy Middleware → Résolution du tenant par Host       │
+
+  │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐             │
+
+  │  │  Tenant eve  │ │ Tenant ecole │ │  Tenant ...  │   ...       │
+
+  │  │  DB tenanteve│ │ DB tenanteco │ │  DB tenant.. │             │
+
+  │  └──────────────┘ └──────────────┘ └──────────────┘             │
+
+  └───────────────────────────────────────────────────────────────────┘
+
+2.2 Multi-Tenancy avec Stancl Tenancy
+
+La bibliothèque Stancl Tenancy pour Laravel implémente le pattern multi-tenant avec isolation complète par base de données. Contrairement à l'approche par « row-level tenancy » (toutes les données dans une seule base avec une colonne tenant_id), l'approche par base de données dédiée offre une isolation maximale : les données d'un établissement ne partagent aucune table avec celles d'un autre.
+
+Chaque requête HTTP émise par l'application mobile inclut obligatoirement trois éléments d'identification du tenant, traités par le middleware Stancl Tenancy avant que la requête n'atteigne les contrôleurs Laravel :
+
+En-tête / Élément
+
+Valeur exemple
+
+Rôle technique
+
+Host
+
+eve.manar.com
+
+Identifie le tenant par son sous-domaine — résolu par Stancl Tenancy
+
+X-Tenant-Id
+
+eve
+
+Identifiant explicite du tenant (fallback si Host insuffisant)
+
+Origin
+
+http://192.168.1.42:8000
+
+Adresse TCP du serveur Laravel ciblé
+
+Authorization
+
+Bearer &lt;sanctum_token&gt;
+
+Token d'authentification scopé à la base de données du tenant
+
+Cette architecture multi-tenant présente plusieurs avantages critiques pour une application scolaire :
+
+Sécurité maximale : une faille SQL sur un tenant ne peut pas exposer les données d'un autre tenant.
+
+Performances individuelles : chaque base de données peut être indexée et optimisée selon la taille de l'établissement.
+
+Facilité de sauvegarde : les données de chaque établissement peuvent être sauvegardées et restaurées indépendamment.
+
+Conformité RGPD : l'isolation physique des données facilite le respect des obligations légales de protection des données personnelles des élèves.
+
+Scalabilité : de nouveaux établissements peuvent être onboardés sans modifier le schéma de base de données ni l'application mobile.
+
+2.3 Stack Technologique &amp; Benchmarking
+
+Le choix des technologies a été guidé par les contraintes du projet : architecture multi-tenant, performance mobile native, communication temps réel et sécurité des sessions isolées. Chaque technologie a été évaluée par rapport à ses alternatives avant d'être retenue.
+
+Technologie
+
+Version
+
+Rôle
+
+Alternative(s) écartée(s)
+
+Justification
+
+Flutter / Dart
+
+≥3
+
+Framework mobile multiplateforme (iOS &amp; Android)
+
+React Native, Kotlin/Swift natif
+
+Un seul codebase, performances near-native, hot reload, écosystème riche.
+
+Riverpod
+
+2.x
+
+Gestion d'état globale et injection de dépendances
+
+Provider, BLoC, GetX
+
+Type-safe à la compilation, testable sans contexte Flutter, pas de BuildContext requis.
+
+Laravel 10
+
+10.x
+
+Backend API RESTful, logique métier
+
+Node.js/Express, Django
+
+Écosystème mature, Sanctum/Reverb natifs, Stancl Tenancy disponible et maintenu.
+
+Stancl Tenancy
+
+3.x
+
+Multi-tenancy par base de données dédiée
+
+Row-level, schema-level tenancy
+
+Isolation maximale des données — critique pour la confidentialité des données scolaires.
+
+Laravel Sanctum
+
+3.x
+
+Authentification CSRF + Bearer token
+
+Passport (OAuth2), tymon/JWT
+
+Légère, native Laravel, adaptée aux SPA/mobile sans OAuth2 complet.
+
+Laravel Reverb
+
+1.x
+
+Serveur WebSocket temps réel auto-hébergé
+
+Pusher (payant), Soketi
+
+Officiel Laravel, gratuit, auto-hébergé, intégré nativement au Broadcasting.
+
+Dio (Dart)
+
+5.x
+
+Client HTTP avec intercepteurs avancés
+
+http package, Chopper
+
+Intercepteurs, retry, gestion d'erreurs, support multipart — bien plus complet que http.
+
+mobile_scanner
+
+5.x
+
+Lecture QR Code caméra temps réel
+
+qr_code_scanner (abandonné)
+
+Activement maintenu, performances temps réel, support iOS et Android.
+
+MySQL 8.0
+
+8.0
+
+Base de données relationnelle par tenant
+
+PostgreSQL, MongoDB
+
+InnoDB 8.0 : transactions ACID, clés étrangères, JSON natif. Compatible XAMPP/Laragon.
+
+3. Analyse des Besoins
+
+3.1 Cahier des Charges
+
+Le cahier des charges définit l'ensemble des exigences fonctionnelles et non-fonctionnelles des trois modules développés. Ces exigences ont été établies lors de la phase d'analyse initiale du projet, en concertation avec l'encadrant technique de l'entreprise Paperless, et validées avant le début du développement.
+
+3.1.1 Exigences Fonctionnelles — Module QR Code
+
+Configuration par Scan/Code : Paramétrage automatique via scan QR Code (multi-formats) ou saisie manuelle d'un code à 6 chiffres en cas d'échec.
+
+Validation &amp; Persistance locale : Extraction des données clés (API, tenant, logo) avec sauvegarde locale sécurisée et option de réinitialisation via les paramètres.
+
+3.1.2 Exigences Fonctionnelles — Module Authentification
+
+Authentification Sécurisée (Sanctum) : Connexion par identifiants (token chiffré) avec injection automatique via l'intercepteur Dio pour sécuriser les requêtes API.
+
+Gestion de Session &amp; Nettoyage : Invalidation complète (locale/serveur) lors de la déconnexion et réinitialisation automatique en cas de changement de tenant.
+
+3.1. 4Exigences Fonctionnelles — Module Accueil
+
+Tableau de Bord Dynamique : Centralisation et affichage en temps réel des indicateurs clés de l'étudiant (moyenne générale, devoirs à rendre, alertes d'absences et planning du jour).
+
+Navigation &amp; Raccourcis Intuifs : Accès direct aux fonctionnalités majeures (LMS, messagerie, notifications) et actualisation fluide des données via des requêtes API optimisées au démarrage.
+
+3.1.5 Exigences Fonctionnelles — LMS Espace Savoir
+
+Organisation &amp; Catalogue des Matières : Affichage structuré des cours sous forme de cartes (Cards) et navigation intuitive dans l'arborescence des chapitres et ressources pédagogiques.
+
+Accès aux Contenus &amp; Alertes : Consultation fluide des supports (documents, fichiers multimédias) et intégration directe des annonces ou alertes administratives liées à chaque matière.
+
+3.1.6 Exigences Fonctionnelles — LMS Espace Interactif
+
+Gestion &amp; Rendu des Devoirs : Suivi des évaluations avec compte à rebours avant échéance, boîte de dépôt sécurisée pour les fichiers, et option de demande d'extension de délai.
+
+Suivi &amp; Collaboration : Consultation des détails et consignes des évaluations, suivi des notes obtenues, et espace de discussion intégré pour échanger avec les enseignants ou les camarades.
+
+3.1.7 Exigences Fonctionnelles — Module Chat
+
+Messagerie en Temps Réel (WebSocket) : Réception instantanée des messages, distinction visuelle (bulles/alignement) et reconnexion automatique avec récupération de l'historique via l'API REST en cas de coupure.
+
+Gestion de l'Interface &amp; Thèmes : Liste des conversations avec détails (dernier message, heure, nom), support des thèmes clair/sombre et chargement initial via l'API.
+
+3.1.8 Exigences Non-Fonctionnelles
+
+Catégorie
+
+Exigence
+
+Critère de mesure
+
+Performance
+
+Temps de réponse API
+
+&lt; 500ms pour 95% des requêtes en réseau LAN
+
+Performance
+
+Démarrage de l'application
+
+&lt; 3 secondes sur un appareil Android milieu de gamme
+
+Sécurité
+
+Stockage des tokens
+
+Flutter Secure Storage (Keychain iOS / Keystore Android)
+
+Sécurité
+
+Isolation des tenants
+
+Impossibilité technique d'accéder aux données d'un autre tenant
+
+Sécurité
+
+Protection CSRF
+
+Cookie XSRF-TOKEN requis pour toute requête POST
+
+Fiabilité
+
+Reconnexion WebSocket
+
+Tentatives automatiques avec backoff exponentiel (1s → 30s max)
+
+Maintenabilité
+
+Architecture
+
+Couches séparées : Modèle / Service / Provider / UI
+
+Compatibilité
+
+Android minimum
+
+Android 8.0 (API level 26)
+
+Compatibilité
+
+iOS minimum
+
+iOS 13.0
+
+Performance
+
+Chargement du Tableau de bord (Accueil)
+
+&lt; 1.5 seconde pour l'affichage complet des indicateurs clés après authentification.
+
+Performance
+
+Téléchargement des cours (LMS)
+
+Support du téléchargement en arrière-plan des fichiers (PDF/Multimédia) sans bloquer l'UI.
+
+Sécurité
+
+Accès aux ressources pédagogiques
+
+Vérification systématique des droits d'accès (Tokens/Roles) avant le téléchargement de tout document LMS.
+
+Fiabilité
+
+Mode déconnecté (Offline) du LMS
+
+Accessibilité aux cours et documents déjà consultés (Cache local) même en l'absence totale de réseau.
+
+Fiabilité
+
+Soumission des devoirs (LMS Interactif)
+
+Mécanisme de reprise automatique du dépôt de fichier en cas de micro-coupure réseau pendant le téléversement.
+
+3.2 Backlog Produit— User Stories
+
+Le backlog produit rassemble l'ensemble des user stories des trois modules. Chaque story suit le format Agile standard : « En tant que [rôle], je veux [fonctionnalité], afin de [bénéfice] ». Les stories sont priorisées selon la méthode MoSCoW (Must Have, Should Have, Could Have).
+
+ID
+
+En tant que...
+
+Je veux...
+
+Priorité
+
+US-01
+
+Utilisateur (1ère utilisation)
+
+Scanner le QR Code de l'établissement pour configurer automatiquement l'application.
+
+Haute
+
+US-02
+
+Utilisateur
+
+Saisir un code de jumelage à 6 chiffres si je n'ai pas accès au QR Code.
+
+Haute
+
+US-03
+
+Utilisateur
+
+Voir le nom et le logo de mon établissement confirmés avant de me connecter.
+
+Haute
+
+US-04
+
+Utilisateur
+
+Être redirigé vers l'écran de connexion après la configuration du tenant.
+
+Haute
+
+US-05
+
+Étudiant / Personnel
+
+Me connecter avec mon identifiant et mot de passe (Sanctum bearer + CSRF).
+
+Haute
+
+US-06
+
+Utilisateur connecté
+
+Que ma session soit isolée à mon établissement (tenant-scoped).
+
+Haute
+
+US-07
+
+Utilisateur connecté
+
+Envoyer et recevoir des messages en temps réel via le module Chat.
+
+Haute
+
+US-08
+
+Utilisateur connecté
+
+Consulter l'historique de mes conversations.
+
+Moyenne
+
+US-09
+
+Utilisateur connecté
+
+Être notifié d'un nouveau message en temps réel (Laravel Reverb).
+
+Moyenne
+
+US-10
+
+Utilisateur
+
+Changer d'établissement depuis 'Mes écoles' avec réinitialisation de session.
+
+Moyenne
+
+US-11
+
+Utilisateur connecté
+
+Consulter mon tableau de bord (Accueil) et mes indicateurs clés.
+
+Haute
+
+US-12
+
+Utilisateur connecté
+
+Naviguer dans l'Espace Savoir pour accéder à la liste de mes matières 
+
+Haute
+
+US-13
+
+Utilisateur connecté
+
+Visualiser les ressources au format PDF directement sans quitter l'application.
+
+Haute
+
+US-14
+
+Utilisateur connecté
+
+Télécharger et sauvegarder localement dans mon appareil les documents.
+
+Haute
+
+US-15
+
+Utilisateur connecté
+
+Consulter le détail d'un devoir   instructions, fichiers joints et l’échéance.
+
+Haute
+
+US-16
+
+Utilisateur connecté
+
+Annoter directement le document PDF d'un devoir (surligner, notes).
+
+Haute
+
+US-17
+
+Utilisateur connecté
+
+Dessiner à main levée (Freehand) sur le PDF d'un devoir.
+
+Haute
+
+US-18
+
+Utilisateur connecté
+
+Soumettre ma réponse au devoir (PDF annoté/dessiné ) via un envoi Multipart.
+
+Haute
+
+US-19
+
+Utilisateur connecté
+
+Suivre l'état de mes devoirs, consulter mes notes et feedbacks de l'enseignant.
+
+Haute
+
+US-20
+
+Utilisateur connecté
+
+Demander une prolongation de délai  pour un devoir en spécifiant un motif.
+
+Moyenne
+
+3.3 Diagrammes de Séquence UML
+
+3.3.1 Séquence : Configuration par QR Code
+
+Diagramme de séquence — Scan QR Code et configuration du tenant
+
+  Utilisateur   QrScannerScreen  SchoolQrParser   ApiConfig    SharedPrefs
+
+      |               |                |               |             |
+
+      |── Ouvrir app ─►               |               |             |
+
+      |               |── startCamera()─►             |             |
+
+      |── Pointer QR ─►               |               |             |
+
+      |               |── onDetect() ──►              |             |
+
+      |               |               |── parse() ────►             |
+
+      |               |               |◄── School obj─|             |
+
+      |               |◄── School obj─|               |             |
+
+      |               |───────────────────────────── applySchool()  |
+
+      |               |               |               |── save() ───►
+
+      |◄── Affiche confirmation (nom + logo) ─────────|             |
+
+      |── Confirmer ──►               |               |             |
+
+      |               |────────────────── navigate('/login') ────────►
+
+3.3.2 Séquence : Authentification Sanctum
+
+Diagramme de séquence — Login Laravel Sanctum (CSRF + Bearer)
+
+  Utilisateur   LoginScreen   AuthService    DioInterceptor  LaravelAPI   TenantDB
+
+      |              |             |               |              |            |
+
+      |── Saisir ────►             |               |              |            |
+
+      |  email+pass  |── login() ──►               |              |            |
+
+      |              |             |─ GET /sanctum/csrf-cookie ───►            |
+
+      |              |             |◄── 204 + XSRF-TOKEN cookie ──|            |
+
+      |              |             |─ POST /api/v1/login ─────────►            |
+
+      |              |             |  Host + X-Tenant-Id + Origin  |           |
+
+      |              |             |                               |─ validate ►|
+
+      |              |             |◄── 200 { token: 'abc...' } ───|            |
+
+      |              |             |─── storeToken() securely ──────────────────►
+
+      |              |◄── success ─|               |              |            |
+
+      |◄── Redirection dashboard ──|               |              |            |
+
+3.3.3 Séquence : Envoi et Réception de Message (Chat)
+
+Diagramme de séquence — Chat WebSocket (Laravel Reverb)
+
+  Utilisateur A  ChatDetailScreen  ChatProvider  ChatService  Reverb WS  Utilisateur B
+
+      |               |                |              |            |            |
+
+      |── Saisit ──── ►               |              |            |            |
+
+      |   message      |── sendMsg() ──►              |            |            |
+
+      |                |               |── POST /api/v1/messages ──►            |
+
+      |                |               |◄── 201 { message } ──────|            |
+
+      |                |               |              |────── broadcast ────────►
+
+      |                |               |              |    MessageSent event    |
+
+      |                |               |              |                         |
+
+      |                |               |              |◄─── WS event ─── ReverbService (B)
+
+      |                |               |              |                         |── addMessage()
+
+      |                |               |              |                         |◄── UI update
+
+      |                |               |              |                    Utilisateur B voit
+
+      |                |               |              |                    le message en RT
+
+3.3.4 Séquence : Affichage du Tableau de Bord (Accueil)
+
+Diagramme de séquence — Affichage du Tableau de Bord (Accueil)
+
+  Utilisateur  HomeScreen  DashboardProvider  HomeService  LaravelAPI
+
+       |            |              |               |          (TenantDB)
+
+       |            |              |               |              |
+
+       |-- Ouvrir AccueilScreen -&gt;|              |               |
+
+       |            |             |               |               |
+
+       |            |-- initState() / loadDashboard() -&gt;|        |
+
+       |            |             |               |               |
+
+       |            |             |-- fetchDashboard() -&gt;|        |
+
+       |            |             |               |               |
+
+       |            |             |               |- GET /api/v1/dashboard -&gt;|
+
+       |            |             |               |  [Host + X-Tenant-Id + Origin]
+
+       |            |             |               |              |
+
+       |            |             |               |&lt;- 200 { moyenne, devoirsUrgents,|
+
+       |            |             |               |    absences, planning }  |
+
+       |            |             |               |              |
+
+       |            |             |&lt;- DashboardData obj ---------|
+
+       |            |             |               |              |
+
+       |            |             |-- notifyListeners() -&gt;|      |
+
+       |            |             |   (setState)   |             |
+
+       |            |             |               |              |
+
+       |&lt;-- Affiche widgets dynamiques (MoyenneCard,|            |
+
+       |    DevoirsCard, AbsenceCard, PlanningCard) |            |
+
+       |            |             |               |              |
+
+3.3.4 Séquence : Télechargement de Cours et Rendu de Devoir(LMS)
+
+Diagramme de séquence — Téléchargement de Cours et Rendu de Devoir (LMS)
+
+  Utilisateur  LmsScreen  LmsProvider  LmsService  LaravelAPI  LocalStorage
+
+       |           |            |            |       (TenantDB)      |
+
+       |           |            |            |            |          |
+
+       |-- Naviguer vers cours -&gt;|           |            |          |
+
+       |           |            |            |            |          |
+
+       |-- Cliquer 'Telecharger cours PDF' -&gt;|            |          |
+
+       |           |            |            |            |          |
+
+       |           |-- downloadCourse(id) -&gt;||            |          |
+
+       |           |            |            |            |          |
+
+       |           |            |-- GET /api/v1/courses/{id}/download -&gt;|
+
+       |           |            |            |  [Host + X-Tenant-Id + Origin]
+
+       |           |            |            |            |          |
+
+       |           |            |            |&lt;- 200 [binary PDF] ---|
+
+       |           |            |            |            |          |
+
+       |           |            |            |-- saveFile() via PathProvider -&gt;|
+
+       |           |            |            |            |          |
+
+       |           |            |            |            |&lt;- chemin local sauvegarde|
+
+       |           |            |            |            |          |
+
+       |&lt;-- Affiche 'Cours telecharge' (SnackBar) --------|          |
+
+       |           |            |            |            |          |
+
+       |           |            |            |            |          |
+
+       |-- Soumettre devoir PDF (submitAssignment) -------&gt;|          |
+
+       |           |            |            |            |          |
+
+       |           |-- submitAssignment(id, fichier) -----&gt;|          |
+
+       |           |            |            |            |          |
+
+       |           |            |-- POST /api/v1/assignments/{id}/submit -&gt;|
+
+       |           |            |            |  (Multipart/form-data)  |
+
+       |           |            |            |  [Host + X-Tenant-Id + Origin]
+
+       |           |            |            |            |          |
+
+       |           |            |            |&lt;- 201 Created { statut: soumis }|
+
+       |           |            |            |            |          |
+
+       |           |            |&lt;- AssignmentModel mis a jour ------|
+
+       |           |            |            |            |          |
+
+       |           |-- notifyListeners() / setState() ----&gt;|         |
+
+       |           |            |            |            |          |
+
+       |&lt;-- Affiche succes 'Devoir soumis avec succes' (SnackBar)    |
+
+       |           |            |            |            |          |
+
+4. Réalisation — Développement des Modules
+
+4.1 Module QR Code — Configuration Dynamique du Tenant
+
+4.1.1 Problématique et Solution
+
+Contrairement à une application classique avec une URL serveur codée en dur, ManarMobile doit s'adapter à une architecture multi-tenant où chaque établissement possède son propre serveur et sa propre base de données. Imposer une configuration manuelle aux utilisateurs serait complexe et source d'erreurs.
+
+Pour y remédier, la solution adoptée consiste à centraliser toute la configuration nécessaire dans un QR Code généré par le portail web de l'établissement. Un simple scan permet de paramétrer l'application en quelques secondes sans aucune saisie. Cette approche ergonomique s'inspire des meilleures pratiques des solutions SaaS et MDM du marché, telles que Slack ou WhatsApp Business.
+
+4.1.2 Format du QR Code — Deep Link manar://
+
+Le QR Code généré par le portail web encode un deep link au format URI propre à ManarMobile :
+
+manar://configure?data=&lt;base64_encoded_json&gt;
+
+Le payload JSON, une fois décodé du Base64, contient l'intégralité des paramètres nécessaires à la configuration du tenant :
+
+{
+
+  "school_name":   "Lycée Mohammed VI",
+
+  "database_name": "tenanteve",
+
+  "api_url":       "https://api.ecole-m6.manar.com",
+
+  "logo_url":      "https://assets.manar.com/ecoles/lm6_logo.png",
+
+  "tenant_id":     "eve",
+
+  "tenant_host":   "eve.manar.com"
+
+}
+
+Note : le champ database_name suit la convention Stancl Tenancy — la base de données « tenanteve » correspond au tenant ID « eve ». SchoolQrParser normalise automatiquement cet alias via l'extraction du préfixe « tenant ».
+
+4.1.3 Formats d'Entrée Supportés
+
+Le parser SchoolQrParser.dart a été conçu pour accepter plusieurs formats d'entrée afin de garantir la compatibilité avec les différentes configurations de portails des établissements partenaires.
+
+Format
+
+Exemple
+
+Scénario d'usage
+
+Deep link manar://
+
+manar://configure?data=eyJzY2hvb2...
+
+QR Code standard généré par le portail ManarUltimate
+
+JSON brut
+
+{"school_name":"...","api_url":"..."}
+
+QR Code d'un portail personnalisé par l'établissement
+
+URL tenant HTTPS
+
+https://eve.manar-ultimate.com/app
+
+Lien partagé par email ou SMS par l'administrateur
+
+Query param tenant
+
+?tenant=eve ou ?tenant_id=eve
+
+URL de portail avec paramètre tenant explicite en query string
+
+4.1.4 Flux Technique Détaillé — Chaîne de Responsabilités
+
+Étape 1 — Capture &amp; Scan (mobile_scanner) : Détection en temps réel du QR Code via le flux caméra et déclenchement automatique de la méthode onDetect().
+
+Étape 2 — Parsing &amp; Validation (SchoolQrParser) : Décodage Base64, extraction des champs via jsonDecode et gestion des exceptions de format.
+
+Étape 3 — Configuration de l'API (ApiConfig) : Mise à jour atomique de l'origine HTTP, du Host Stancl et de l'ID tenant, immédiatement pris en compte par l'intercepteur Dio.
+
+Étape 4 — Persistance locale : Sauvegarde de la configuration dans SharedPreferences et des données sensibles dans FlutterSecureStorage.
+
+Étape 5 — Validation &amp; Routage : Affichage du nom/logo pour confirmation utilisateur, puis redirection vers l'écran de connexion (LoginScreen).
+
+Alternative manuelle (ManualCodeScreen) : Saisie d'un code à 6 chiffres avec appel à l'endpoint /api/pairing/{code} pour récupérer la configuration du tenant.
+
+4.2 Module Authentification — Laravel Sanctum
+
+4.2.1 Choix de Laravel Sanctum
+
+Laravel Sanctum est la solution d'authentification officielle de Laravel pour les applications mobiles et les SPA (Single Page Applications). Il a été préféré à Laravel Passport et aux solutions JWT tierces pour plusieurs raisons techniques.
+
+Critère
+
+Laravel Sanctum ✓
+
+Laravel Passport
+
+JWT (tymon)
+
+Complexité d'installation
+
+Très simple — inclus dans Laravel
+
+Complexe — OAuth2, clés RSA
+
+Moyenne — bibliothèque tierce
+
+Cas d'usage cible
+
+Apps mobiles, SPA, APIs simples
+
+OAuth2 public, intégrations tiers
+
+APIs stateless, microservices
+
+Protection CSRF
+
+Intégrée nativement
+
+Intégrée (OAuth2)
+
+Non — manuel
+
+Révocation de token
+
+Immédiate (base de données)
+
+Immédiate
+
+Impossible avant expiration (JWT)
+
+Compatibilité multi-tenant
+
+Native avec Stancl Tenancy
+
+Possible avec configuration
+
+Complexe à scoper au tenant
+
+Overhead sur les requêtes
+
+Faible — lookup en base
+
+Faible
+
+Aucun — vérification locale
+
+4.2.2 Mécanisme d'Authentification Détaillé
+
+Le mécanisme d'authentification de ManarMobile repose sur une double stratégie de sécurité. La protection CSRF est obtenue via un cookie XSRF-TOKEN que l'application doit renvoyer dans chaque requête POST. Le token Bearer, émis après login, est utilisé pour toutes les requêtes API authentifiées.
+
+Flux complet d'authentification Sanctum — ManarMobile
+
+  ÉTAPE 1 — Obtention du cookie CSRF
+
+  ────────────────────────────────────────────────────────────────
+
+  GET /sanctum/csrf-cookie
+
+  Headers: Host: eve.manar.com  |  X-Tenant-Id: eve
+
+  Réponse: 204 No Content + Set-Cookie: XSRF-TOKEN=a1b2c3...
+
+  ÉTAPE 2 — Requête de login avec protection CSRF
+
+  ────────────────────────────────────────────────────────────────
+
+  POST /api/v1/login
+
+  Headers: Host: eve.manar.com  |  X-Tenant-Id: eve
+
+           Origin: https://api.ecole.manar.com
+
+           X-XSRF-TOKEN: a1b2c3...  (cookie renvoyé dans header)
+
+  Body:    { email: 'amine@test.com', password: 'password123' }
+
+  ÉTAPE 3 — Réponse serveur + stockage sécurisé
+
+  ────────────────────────────────────────────────────────────────
+
+  HTTP 200 OK
+
+  Body: { token: '3|xYzAbC...', user: { id: 5, name: 'Amine' } }
+
+  → Token stocké dans FlutterSecureStorage (Keystore/Keychain)
+
+  ÉTAPE 4 — Requêtes API ultérieures
+
+  ────────────────────────────────────────────────────────────────
+
+  GET /api/v1/schedule
+
+  Headers: Authorization: Bearer 3|xYzAbC...
+
+           Host: eve.manar.com  |  X-Tenant-Id: eve
+
+4.2.3 Gestion du Changement d'Établissement
+
+Si un utilisateur souhaite utiliser l'application avec un autre établissement, la méthode AuthService.prepareTenantSwitch() déclenche une séquence de nettoyage complet garantissant l'isolation parfaite entre les sessions :
+
+1. Révocation du token Sanctum actuel : POST /api/v1/logout sur le tenant courant — invalide le token en base de données côté serveur.
+
+2. Vidage du stockage local : suppression du token Bearer, des informations utilisateur en cache et des préférences tenant.
+
+3. Réinitialisation d'ApiConfig : remise à zéro de origin, tenantHost et tenantId — ApiConfig.reset().
+
+4. Invalidation du cache Riverpod : notification de tous les providers dépendants de l'état d'authentification.
+
+5. Navigation vers l'écran de scan QR pour la configuration du nouveau tenant.
+
+Cette séquence garantit qu'aucune donnée résiduelle d'un tenant ne peut interférer avec la session d'un autre établissement — propriété critique pour les utilisateurs multi-établissements.
+
+3.4 Module Tableau de Bord (Accueil)
+
+Description fonctionnelle
+
+Le Tableau de Bord d'Accueil constitue le point névralgique et l'interface principale affichée à l'étudiant immédiatement après une authentification réussie. Conçu selon des critères ergonomiques rigoureux, ce module a pour objectif d'offrir une vue d'ensemble instantanée, centralisée et synthétique sur la scolarité globale de l'utilisateur à travers un ensemble d'indicateurs clés de performance (KPIs). 
+
+L'interface se structure autour des éléments dynamiques suivants :
+
+Message de bienvenue personnalisé : Exploite de manière réactive le profil de l'étudiant connecté pour afficher son nom ou un pseudonyme nettoyé.
+
+Cartes de synthèse de performance : Affichage en temps réel de la moyenne générale calculée pour la période en cours.
+
+Compteurs de suivi académique : Indicateurs visuels mettant en exergue le nombre de leçons/cours disponibles, le volume de devoirs en attente de soumission et le cumul des absences ou retards enregistrés.
+
+Bloc d'EDT prédictif : Section affichant l'emploi du temps spécifique à la journée en cours.
+
+Architecture et flux technique
+
+Le chargement et la synchronisation des données de l'Accueil reposent sur un flux asynchrone parallélisé, orchestré par l'écosystème de gestion d'état Riverpod à travers deux providers majeurs : statsProvider et timetableProvider. Dès l'initialisation et l'affichage de l'écran, le cycle d'exécution technique se déploie selon les étapes rigoureuses détaillées dans le tableau ci-dessous :
+
+Étape
+
+Composant 
+
+Type de Requête
+
+Endpoint API Consommé
+
+Description du Flux &amp; Rôle Technique
+
+1
+
+authProvider
+
+Lecture Locale
+
+/api/v1/auth/me
+
+Extrait le nom de l'étudiant connecté pour l'UI.
+
+2
+
+statsProvider
+
+GET
+
+/api/v1/stats/summary
+
+Récupère la moyenne, leçons, devoirs à faire et absences.
+
+3
+
+timetableProvider
+
+GET
+
+/api/v1/timetable/today
+
+Appel parallèle visant à récupérer le planning et les cours prévus pour la journée courante.
+
+Chaque requête réseau émise par le client Dio intègre de manière systématique les en-têtes d'isolation multi-tenant configurés en amont par la classe globale ApiConfig :
+
+Origin (Origine TCP du serveur Laravel)
+
+Host (Identification du tenant par Stancl)
+
+X-Tenant-Id (Identifiant explicite du sous-domaine de l'établissement)
+
+Authorization (Token Bearer Sanctum propre au contexte du tenant)
+
+⚠️ Gestion du Changement de Profil (Multi-User / Parent) : En cas de changement de profil au sein de l'application (par exemple, un parent d'élève disposant d'un compte tuteur qui bascule dynamiquement l'affichage d'un enfant à un autre), le mécanisme invalide immédiatement l'ensemble des caches des providers statsProvider et timetableProvider. Cette invalidation force une relance instantanée des requêtes HTTP vers les endpoints du backend afin de mettre à jour les compteurs de l'Accueil sans persistance de données croisées.
+
+Points forts du code
+
+Afin de pallier les comportements asynchrones instables et d'éviter l'affichage transitoire de valeurs par défaut erronées ou incohérentes (telles que le pseudonyme temporaire générique 'Élève' ou une note moyenne initialisée à blanc ou à zéro), le widget implémente un garde de chargement réactif (Reactive Loading Guard). Ce composant intercepte les états intermédiaires de Riverpod (AsyncLoading) pour afficher un Shimmer Effect fluide avant le rendu final des données.
+
+De plus, une logique de nettoyage des chaînes de caractères (Data Sanitization) est exécutée sur le nom de l'étudiant : si le nom complet est absent ou non renseigné dans le token JWT retourné, le système déploie un mécanisme de repli (fallback) basé sur le fractionnement de l'adresse e-mail via l'instruction split('@')[0], isolant ainsi une identité textuelle propre et exploitable.
+
+Enfin, l'architecture s'appuie sur l'utilisation fine de StateNotifierProvider, ce qui garantit une mutation d'état fluide et atomique. Ce choix technique élimine de manière définitive le phénomène de scintillement de l'interface (Flicker Effect) fréquemment observé lors des phases critiques de changement d'établissement ou de permutation de profils scolaires.
+
+3.5 Module Espace Savoir (Cours &amp; Ressources)
+
+Description fonctionnelle
+
+L'Espace Savoir  s'inscrit comme le pilier central de la gestion pédagogique synchrone et asynchrone au sein de l'application mobile. Ce module offre à l'étudiant authentifié une interface immersive et fluide lui permettant d'accéder instantanément à l'intégralité du catalogue des matières académiques rattachées à son niveau d'étude (par exemple : Frontend Development, Database Design, Mobile Architecture).
+
+L'expérience utilisateur a été pensée pour structurer l'apprentissage de manière intuitive à travers les fonctionnalités clés suivantes :
+
+Arborescence dynamique de fichiers: Au sein de chaque matière, l'étudiant navigue de façon fluide à travers une structure hiérarchique de dossiers et sous-dossiers pédagogiques, calquée sur l'organisation interne de l'établissement.
+
+Consultation native multi-format: Le système intègre des lecteurs multimédias capables d'ouvrir et d'afficher directement dans l'application les ressources de cours : documents PDF via une visionneuse dédiée, vidéos YouTube encapsulées, enregistrements audios de cours magistraux, ainsi que diverses pièces jointes complémentaires.
+
+Moteur de téléchargement (Mode Hors-ligne): Pour pallier les contraintes de connectivité ou de réseau instable, un mécanisme permet de rapatrier et sauvegarder localement les documents afin d'assurer une continuité d'apprentissage hors-ligne (Offline Read).
+
+Architecture et flux technique
+
+L'infrastructure logicielle  dédiée à la navigation et à la récupération des flux  pédagogiques s'appuie intégralement sur l'API LMS robuste du backend Laravel. Afin de garantir un rendu réactif de l'interface utilisateur sans bloquer le thread principal, le  cycle de traitement et de transit de la  donnée a été standardisé et structuré selon la matrice technique suivante :
+
+Étape
+
+Composant 
+
+Type de Requête
+
+Endpoint API Consommé
+
+Description du Flux &amp; Rôle Technique
+
+1
+
+lmsSubjectsProvider
+
+GET
+
+/api/lms/subjects
+
+Récupère la liste des matières académiques de la classe.
+
+2
+
+FolderContentScreen
+
+GET
+
+/api/lms/folders/{id}
+
+Récupère les sous-dossiers et fichiers de la matière choisie.
+
+3
+
+LmsDownloadService
+
+GET
+
+/api/lms/posts/{id}/download
+
+Télécharge le flux binaire du cours sélectionné.
+
+4
+
+Path_provider
+
+Stockage Local
+
+Espace privé sécurisé
+
+Sauvegarde locale dans l'application pour Android 13+.
+
+Chaque ressource téléchargée (notamment les fichiers PDF) fait l'objet d'une routine de persistance locale minutieusement sécurisée :Origin (Origine TCP du serveur Laravel)
+
+Extraction binaire : Le protocole LmsDownloadService.downloadFile intercepte la ressource sous forme d'octets bruts pour optimiser la bande passante et éviter les corruptions de fichiers
+
+Écriture sandboxée : Grâce aux fonctionnalités du package path_provider, le flux binaire est écrit directement dans l'espace de stockage isolé et privé de l'application via la commande getApplicationDocumentsDirectory().
+
+Résolution des contraintes Android 13+ : Cette approche d'écriture interne (dans le répertoire sécurisé de l'application) garantit un accès permanent en lecture/écriture. Elle élimine de manière définitive le besoin d'invoquer des permissions de stockage externes globales (Runtime Permissions), évitant ainsi les exceptions récurrentes de type Permission Denied introduites par les dernières versions d'Android.
+
+Rendu sécurisé : Une fois le fichier localisé en local, il est poussé vers le composant LmsNetworkPdfViewer à l'aide de requêtes HTTP authentifiées pour un affichage fluide et protégé.
+
+Points forts du code
+
+L'implémentation de ce module met en évidence la résolution de deux problématiques techniques complexes liées à l'environnement de développement LAN et à l'ergonomie de défilement (User UX) :
+
+🛠️ Contournement des Restrictions SSL en Environnement LAN : 
+
+Lors des phases de tests intensifs sur le réseau local (LAN) via des adresses IP directes ou des tunnels de communication temporaires (comme ngrok), les restrictions de sécurité SSL de Flutter bloquent nativement les requêtes non certifiées. Pour résoudre ce problème, le service de téléchargement intègre un client HTTP personnalisé baptisé TenantAwareClient, configuré explicitement avec la propriété badCertificateCallback = true. Ce mécanisme critique permet de contourner la vérification stricte des certificats en mode debug, autorisant le rapatriement transparent des cours et des fichiers binaires sans altérer l'infrastructure de production.
+
+🧠 Persistance de l'état de l'UI via PageStorageKey :
+
+Lors d'une navigation profonde au sein d'une arborescence complexe de sous-dossiers, le fait de revenir à l'écran précédent réinitialisait systématiquement la position de défilement (Scroll Position) de l'étudiant, dégradant le confort d'utilisation. Pour y remédier, l'arborescence des dossiers utilise de manière stratégique une PageStorageKey. Cette clé technique force le framework Flutter à mémoriser dynamiquement en mémoire vive les coordonnées exactes du scroll. Ainsi, lors des retours en arrière, l'état visuel est instantanément restauré, offrant une navigation d'une fluidité absolue.
+
+3.6 Module Espace Interactif (Devoirs &amp; Annotations PDF)
+
+Description fonctionnelle
+
+L'Espace Interactif gère le suivi des devoirs et les évaluations formatives de l'étudiant. Il liste les devoirs avec leur statut de rendu et affiche un bandeau de compte à rebours dynamique s'adaptant automatiquement selon le fuseau horaire de l'étudiant.
+
+La fonctionnalité maîtresse de ce module est l'éditeur de devoirs interactif ('Répondre directement'), permettant à l'étudiant d'annoter directement le sujet du devoir au format PDF :
+
+Surlignage, soulignement, et barré : Outils interactifs d'analyse de texte superposés au PDF.
+
+Dessin à main levée (Freehand drawing) : Permet d'écrire des réponses manuscrites ou de tracer des schémas directement au doigt.
+
+Module audio : Enregistrement de commentaires vocaux explicatifs d'une durée maximale de 5 minutes.
+
+Suivi des notes : Consultation directe des évaluations de l'enseignant et de son feedback textuel.
+
+Architecture et flux technique
+
+La gestion de l'annotation tactile et de la fusion binaire locale s'articule autour d'un flux asynchrone ordonné, consommant des endpoints REST spécifiques et exploitant des couches tactiles superposées. Les étapes détaillées sont résumées ci-dessous :
+
+Étape
+
+Composant 
+
+Type de Requête
+
+Endpoint API Consommé
+
+Description du Flux &amp; Rôle Technique
+
+1
+
+lmsDashboardHomeworkProvider
+
+GET
+
+/api/lms/posts/{id}/my-work
+
+Récupère le statut, la note, les fichiers et le feedback du devoir.
+
+2
+
+fetchMediaBytesRobust
+
+GET
+
+/storage/lms-seed/{fileName}
+
+Téléchargement résilient du PDF sujet avec 3 couches de secours.
+
+3
+
+SfPdfViewer.memory
+
+Memory Rendering
+
+(Instanciation RAM)
+
+Charge les octets du PDF en mémoire pour affichage immédiat.
+
+4
+
+PdfFreehandOverlay
+
+Touch Events
+
+(Événements écrans)
+
+Fusionne localement les dessins vectoriels dans le fichier PDF.
+
+5
+
+mergeFreehandIntoPdf
+
+Binary Manipulation
+
+(Traitement local)
+
+Fusion vectorielle des tracés à main levée dans le document PDF source en manipulant directement les octets du fichier.
+
+6
+
+submitWork
+
+POST
+
+/api/lms/posts/{postId}/submit
+
+Envoi Multipart de la copie PDF et des audios associés.
+
+La fonction `fetchMediaBytesRobust` résout les plantages réseau en appliquant une logique de tolérance aux pannes : si la première requête avec en-têtes d'authentification complets échoue (ex: jeton expiré ou profil parent tuteur bloqué), elle tente immédiatement une requête anonyme sur l'URL publique du stockage Laravel. Si cela échoue à nouveau, elle instancie un client `HttpClient` natif équipé d'un contournement des certificats SSL pour forcer le téléchargement des octets du PDF. Cela élimine tout risque d'affichage de l'écran d'erreur rouge lors de l'accès au canevas de dessin.
+
+Points forts du code
+
+La fusion des dessins vectoriels s'effectue localement sur le terminal mobile à l'aide de la méthode `mergeFreehandIntoPdf` qui manipule directement la structure interne du PDF (`syncfusion_flutter_pdf`). Cette approche novatrice évite de générer et de superposer des images raster PNG transparentes lourdes, ce qui permet de maintenir la taille du document soumis en dessous de 500 Ko et d'économiser la bande passante mobile tout en préservant une qualité de tracé vectoriel infinie.
+
+De plus, l'utilisation de `SfPdfViewer.memory` évite tout conflit d'accès concurrent au fichier sur le disque physique lors des phases de rafraîchissement rapide de l'état graphique (hot-reload ou rotations d'écran), assurant une stabilité exemplaire du canvas interactif.
+
+4.3 Module Chat — Messagerie en Temps Réel
+
+4.3.1 Contexte et Objectifs
+
+Le module de messagerie instantanée constitue la fonctionnalité la plus complexe techniquement au sein de l'application ManarMobile. Sa conception repose sur la synchronisation de deux paradigmes de communication complémentaires :
+
+L'API REST Classique : Utilisée pour le chargement initial et la pagination de l'historique des conversations passées.
+
+Le Protocole WebSocket : Déployé pour assurer une communication bidirectionnelle persistante, permettant la réception et l'envoi instantanés de messages en temps réel.
+
+Cette dualité, calquée sur les standards d'applications comme WhatsApp ou Slack, impose des défis d'ingénierie rigoureux. L'enjeu majeur consistait à garantir une expérience utilisateur fluide en gérant efficacement les états de connexion WebSocket, la reconnexion automatique avec stratégie de backoff, la récupération des données manquées lors des coupures réseau, et le support des thèmes clair/sombre.
+
+4.3.2 Architecture en Couches du Module Chat
+
+Couche
+
+Fichier(s) principaux
+
+Responsabilité détaillée
+
+Modèles
+
+Message.dart Conversation.dart
+
+Sérialisation JSON↔Dart, typage fort. Message: id, content, senderId, conversationId, createdAt, isRead.
+
+Service REST
+
+ChatService.dart (Dio)
+
+GET /api/v1/conversations, GET /api/v1/conversations/{id}/messages, POST /api/v1/messages. Gestion erreurs Dio.
+
+WebSocket
+
+ReverbService.dart
+
+Connexion au serveur Reverb, auth canal privé via /broadcasting/auth, parsing événements MessageSent, heartbeat.
+
+État Global
+
+ChatProvider.dart (Riverpod StateNotifier)
+
+Gère liste conversations et messages. Fusionne historique REST et événements WebSocket. Notifie les widgets via Riverpod.
+
+Inbox
+
+ChatInboxScreen.dart
+
+ListView des conversations : avatar, nom, aperçu dernier message, horodatage, badge non-lus.
+
+Conversation
+
+ChatDetailScreen.dart
+
+ListView inversée des messages. Barre de saisie. Envoi. Scroll automatique vers le bas sur nouveau message.
+
+Composants UI
+
+MessageBubble.dart, ChatAvatar.dart
+
+Widgets réutilisables. MessageBubble adapte couleur et alignement selon senderId vs currentUserId. Support thèmes.
+
+Cette structuration en couches du module Chat permet de découpler strictement la logique métier de la présentation visuelle. En séparant la récupération des données historiques (Service REST) de la gestion des flux en temps réel (WebSocket), l'application garantit une maintenance simplifiée et une réutilisabilité optimale des composants UI. La centralisation de l'état global via Riverpod assure une synchronisation fluide et prévisible des données à travers l'ensemble des écrans du module.
+
+Points forts:
+
+Séparation stricte des responsabilités (SoC) : L'UI (ChatDetailScreen, MessageBubble) se contente d'afficher les données sans se soucier des protocoles réseau sous-jacents (Dio ou Reverb).
+
+Réactivité et Performance : L'utilisation de Riverpod StateNotifier couplée à une ListView inversée optimise le rendu graphique et réduit la consommation de mémoire, même lors de la réception massive de messages.
+
+Résilience du Temps Réel : Le service ReverbService intègre nativement la gestion des canaux privés sécurisés et le mécanisme de heartbeat pour maintenir une connexion stable et sécurisée.
+
+Extensibilité du code : Grâce au typage fort des modèles (Message, Conversation), l'ajout de nouvelles fonctionnalités (comme l'envoi de fichiers médias ou les réactions) peut se faire sans impacter le reste du système.
+
+5. Tests et Validation
+
+5.1 Stratégie de Tests
+
+La stratégie de tests adoptée couvre plusieurs niveaux de la pyramide des tests, allant des tests unitaires isolant la logique métier jusqu'aux tests de fumée validant le comportement de bout en bout sur appareil réel.
+
+Niveau
+
+Outil
+
+Modules couverts
+
+Objectif
+
+Tests unitaires
+
+flutter_test (Dart)
+
+SchoolQrParser, AuthService, ChatNotifier,
+
+CourseProvider,AssignmentService
+
+Valider la logique métier isolée des dépendances externes (parsing, calcul des moyennes, validation des fichiers devoirs).
+
+Tests d'intégration
+
+integration_test
+
+Flux QR → Login → Chat →Accueil → Espace Savoir → Rendu de Devoir
+
+Valider l'enchaînement des écrans, l'état global Riverpod et la navigation fluide entre l'accueil et le LMS.
+
+Tests de fumée
+
+Exécution manuelle LAN
+
+Tous les modules
+
+Valider le comportement sur appareil réel avec serveur LAN (téléchargement de cours PDF, soumission réelle de devoirs).
+
+Analyse statique
+
+dart analyze
+
+Ensemble du codebase
+
+Détecter les erreurs de type, les fuites de mémoire potentielles et les avertissements à la compilation.
+
+5.3 Tests de Fumée sur Appareil Réel
+
+ID Test
+
+Description
+
+Résultat attendu
+
+Statut
+
+QR-01
+
+Scanner QR Code du portail LAN
+
+Confirmation établissement &lt; 2s
+
+✅ Passé
+
+QR-02
+
+Code jumelage 6 chiffres valide
+
+Configuration appliquée ou message d'erreur clair
+
+✅ Passé
+
+QR-03
+
+Réouverture app après scan (persistance)
+
+Pas de re-scan — login direct
+
+✅ Passé
+
+AUTH-01
+
+Login amine@test.com / password123
+
+Token reçu, redirection dashboard
+
+✅ Passé
+
+AUTH-02
+
+Login avec mot de passe incorrect ou serveur hors-ligne
+
+Message d'erreur traduit ou timeout clair, pas de crash
+
+✅ Passé
+
+CHAT-01
+
+Ouvrir conversation &amp; envoyer un message
+
+Historique chargé (REST) et envoi/réception en temps réel (WS)
+
+✅ Passé
+
+CHAT-02
+
+Couper Wi-Fi 10s puis rétablir en plein chat
+
+Reconnexion WS automatique et récupération des messages via REST
+
+✅ Passé
+
+ACC-01
+
+Chargement initial de l'écran d'accueil
+
+Affichage immédiat des indicateurs (moyenne, planning, alertes)
+
+✅ Passé
+
+LMS-01
+
+Navigation dans le catalogue des cours (Savoir)
+
+Affichage structuré des chapitres et ouverture des documents
+
+✅ Passé
+
+LMS-02
+
+Téléchargement d'un support de cours PDF
+
+Fichier enregistré localement et accessible hors-ligne
+
+✅ Passé
+
+LMS-03
+
+Soumission d'un devoir avec fichier joint (Interactif)
+
+Téléversement réussi, mise à jour du statut et du compte à rebours
+
+✅ Passé
+
+6. Manuel d'Utilisateur
+
+6.1 Prérequis
+
+Smartphone Android 8.0+ ou iOS 13.0+.
+
+Connexion Wi-Fi ou données mobiles actives (3G minimum pour le chat temps réel).
+
+QR Code fourni par l'administrateur de l'établissement OU un code de jumelage à 6 chiffres.
+
+Identifiants de connexion (adresse email + mot de passe) fournis par l'établissement.
+
+6.2 Diagramme de Navigation
+
+Le schéma suivant illustre le flux de navigation complet des modules développés, depuis le premier lancement jusqu'à l'utilisation du chat.
+
+[ Lancement de l'application ]
+
+↓
+
+[ Écran QR Code ] — Scan du portail établissement (manar://configure?data=...)
+
+↓  (Scan réussi → SchoolQrParser → ApiConfig.applySchool())
+
+[ Confirmation de l'établissement ] — Nom + logo du tenant affiché
+
+↓  (Confirmation utilisateur)
+
+[ Écran de Connexion ] — Authentification Laravel Sanctum (CSRF + Bearer)
+
+↓  (Connexion réussie → token scopé au tenant)
+
+[ ÉCRAN ACCUEIL ] — Consultation des KPIs (Moyenne, absences, devoirs)
+
+↓  (Clic sur l'onglet LMS dans la navigation principale)
+
+[ Module LMS ] — Espace Savoir→ Grille des matières de la classe
+
+↓  (Sélection d'une matière → Ouverture de FolderContentScreen)
+
+[Explorateur de Dossiers] — Liste des dossiers d'apprentissage et des ressources 
+
+↓  (Sélection d'une ressource PDF)
+
+[ Lecture PDF ] — Visualisation intégrée et téléchargement PDF
+
+↓  (Retour à la liste des posts )
+
+[ Module LMS ] — Espace Interactif→ Suivi des devoirs de la classe
+
+↓  (Sélection d’un devoir)
+
+[Détail du Devoir] — Instructions, date d'échéance et compte à rebours interactif
+
+↓  (Clic sur le bouton « Répondre directement»)
+
+[ Canvas d'Annotation] — Dessin à main , surlignage, ajout de notes et audio
+
+↓  (Clic sur « Envoyer mon travail ») →Fusion locale du PDF→Envoi Multipart
+
+ [ Soumission Réussie] — Retour au devoir, statut, note et feedback mis à jour
+
+↓
+
+[ Module Chat] — Inbox → Sélection conversation → Messagerie temps réel
+
+6.3 Guide d'Utilisation Pas à Pas
+
+6.3.1 Configuration &amp; Authentification
+
+Configuration (QR Code) : Lancez l'application, appuyez sur « Scanner le QR Code », autorisez la caméra et scannez le code du portail de votre école. Validez le nom/logo affiché pour être redirigé vers la connexion.
+
+Connexion : Saisissez votre e-mail institutionnel et votre mot de passe, puis appuyez sur « Se connecter » pour accéder directement au tableau de bord.
+
+6.3.2 Navigation &amp; Tableau de Bord (Accueil)
+
+Consultation globale : Dès la connexion, l'écran d'accueil affiche dynamiquement vos indicateurs clés (moyenne générale, alertes d'absences, devoirs urgents et planning du jour).
+
+Raccourcis : Utilisez les raccourcis visuels pour naviguer rapidement vers la messagerie ou l'espace de cours.
+
+6.3.3 Espace d'Apprentissage (LMS — Savoir &amp; Interactif)
+
+Accès aux cours (Savoir) : Allez sur l'onglet « LMS » pour parcourir le catalogue de vos matières, explorer l'arborescence des chapitres et télécharger vos supports de cours (PDF).
+
+Rendu des devoirs (Interactif) : Consultez la liste des évaluations avec leur compte à rebours, déposez votre fichier dans la boîte de dépôt sécurisée et suivez vos notes et corrections.
+
+6.3.4 Utilisation du Chat
+
+Messagerie : Ouvrez l'onglet « Chat », sélectionnez une conversation pour charger l'historique, puis échangez des messages en temps réel avec vos enseignants ou camarades de manière instantanée.
+
+6.4 Écrans Finaux
+
+Écran 1 — QR Code Scanner
+
+Écran 2 — Confirmation de l'établissement
+
+Écran 3 — Connexion
+
+Écran 4— Accueil
+
+L'interface d'Accueil présente un tableau de bord épuré et intuitif pour l'étudiant. Elle regroupe un message de bienvenue personnalisé, des indicateurs clés dynamiques (nombre de cours, moyenne générale, devoirs en cours et absences cumulées) ainsi qu'un aperçu en temps réel des prochains cours programmés pour la journée.
+
+Écran 5—LMS-Espace Savoir
+
+Cette interface dédiée à l’Espace Savoir se divise en deux étapes fluides. À gauche, l'étudiant accède au catalogue complet de ses matières sous forme de cartes interactives. À droite, après sélection d’une matière (ex: Frontend Development), l’écran affiche une arborescence structurée par catégories (Cours, Multimédia, Information, Article) avec des filtres rapides pour faciliter l’accès aux ressources pédagogiques.
+
+Écran 5—LMS-Espace Savoir
+
+Cette interface met en avant la gestion détaillée des contenus pédagogiques et des annonces. À gauche, l’étudiant accède au suivi des devoirs d'une matière avec leur statut (ex: Corrigé, En attente) ainsi qu'aux ressources multimédias associées, comme les vidéos YouTube intégrées. À droite, l’écran illustre la section des annonces institutionnelles, affichant des alertes administratives urgentes et ciblées pour optimiser la communication interne.
+
+Écran 6— LMS-Espace Interactif
+
+Cette interface illustre la gestion de l'Espace Interactif dédié aux évaluations. À gauche, l'étudiant consulte la liste centralisée de ses devoirs par matière avec des indicateurs d'état (ex: Terminé). À droite, l’écran affiche le détail complet d'un devoir spécifique, mettant en évidence les informations clés telles que les consignes, l'auteur, la date limite, ainsi qu'une alerte visuelle réactive en cas d'échéance dépassée ou de session verrouillée.
+
+Écran 6— LMS-Espace Interactif
+
+Cette interface se focalise sur le processus de soumission d'un devoir actif (ex: Devoir - API REST Testing). À gauche, l’écran affiche un compte à rebours dynamique avant l'échéance ainsi que des actions contextuelles comme la demande de délai ou l'accès à l'annotation PDF. À droite, la boîte de dialogue native (Rendre le devoir) permet à l’étudiant de téléverser ses fichiers supports (PDF, images, zip, audio) ou de saisir un texte avant l'envoi finalisé.
+
+Écran 6— LMS-Espace Interactif
+
+CCette interface présente les fonctionnalités collaboratives et de flexibilité liées aux évaluations. À gauche, la boîte de dialogue (Demander un délai) permet à l'étudiant de soumettre une demande de prolongation en saisissant un motif et une nouvelle date souhaitée. À droite, le volet (Espace de discussion) offre un canal d'échange textuel dédié à chaque devoir pour permettre aux étudiants de partager leurs avis ou de poser des questions.
+
+Écran 7 — Chat (Inbox &amp; Conversation)
+
+7. Fiche Technique — Environnement &amp; Déploiement
+
+7.1 Environnement d'Exécution
+
+Composant
+
+Version / Détail
+
+Flutter SDK
+
+Stable channel (≥ 3.x)
+
+Dart
+
+≥ 3.x
+
+IDE
+
+Visual Studio Code / Android Studio
+
+PHP
+
+≥ 8.2
+
+Laravel
+
+10.x
+
+Laravel Sanctum
+
+3.x — CSRF + Bearer token
+
+Laravel Reverb
+
+1.x — Serveur WebSocket natif
+
+Stancl Tenancy
+
+Multi-tenant, isolation par base de données
+
+MySQL
+
+8.0 (InnoDB — transactions + clés étrangères)
+
+Systèmes cibles
+
+Android 8.0+ / iOS 13+
+
+7.2 Méthode de Déploiement
+
+Backend Laravel (développement LAN)
+
+Le serveur API doit être lancé en mode LAN pour être accessible depuis les appareils physiques et émulateurs sur le même réseau Wi-Fi :
+
+cd backend
+
+php artisan serve --host=0.0.0.0 --port=8000
+
+Note : l'option --host=0.0.0.0 est obligatoire. L'utilisation de adb reverse est obsolète dans ce projet.
+
+Application Flutter (développement LAN)
+
+cd mobile
+
+flutter pub get
+
+flutter run \
+
+  --dart-define=LAN_API_BASE=http://&lt;IP_LAN&gt;:8000 \
+
+  --dart-define=LAN_TENANCY_HOST=eve.manar.com \
+
+  --dart-define=TENANT_ID=eve
+
+Build de production (APK Android)
+
+flutter build apk \
+
+  --dart-define=LAN_API_BASE=http://&lt;IP_LAN&gt;:8000 \
+
+  --dart-define=LAN_TENANCY_HOST=eve.manar.com
+
+7.3 Comptes de Démonstration (Tenant : eve)
+
+Rôle
+
+Email
+
+Mot de passe
+
+Seeder
+
+Modules accessibles
+
+Admin tenant
+
+admin@manar.com
+
+password
+
+TenantDatabaseSeeder
+
+Tous (admin)
+
+Admin tenant
+
+eve@manar.com
+
+password
+
+TenantDatabaseSeeder
+
+Tous (admin)
+
+Étudiant
+
+sofia@test.com
+
+password123
+
+DemoAuditStudentsSeeder
+
+EDT, LMS, Chat, Profil
+
+Étudiant
+
+amine@test.com
+
+password123
+
+DemoAuditStudentsSeeder
+
+EDT, LMS, Chat, Profil
+
+Étudiant
+
+test3@test.com
+
+12345678
+
+Test3TuteurSeeder (opt.)
+
+EDT, Chat
+
+Tuteur/Parent
+
+tuteur3@test.com
+
+12345678
+
+Test3TuteurSeeder (opt.)
+
+Suivi parent
+
+L'APK généré est distribué aux utilisateurs via Firebase App Distribution ou un lien de téléchargement direct. Pour iOS, la distribution s'effectue via TestFlight ou l'App Store Connect.
+
+Configuration de la base de données tenant
+
+L'initialisation d'un nouveau tenant (établissement) suit les étapes suivantes côté backend :
+
+# 1 — Migrations du tenant
+
+php artisan tenants:migrate --tenants=eve
+
+# 2 — Données de base (école, rôles, admins portail)
+
+php artisan tenants:run db:seed \
+
+  --option="class=Database\\Seeders\\TenantDatabaseSeeder" --tenants=eve
+
+# 3 — Étudiants de démonstration
+
+php artisan tenants:run db:seed \
+
+  --option="class=Database\\Seeders\\DemoAuditStudentsSeeder" --tenants=eve
+
+8. Points Forts, Difficultés et Perspectives
+
+8.1 Points Forts du Code
+
+8.1.1 Robustesse du SchoolQrParser
+
+Le SchoolQrParser adopte une programmation défensive en gérant automatiquement quatre formats d'entrée. L'usage d'exceptions typées (SchoolQrParseException) assure des messages d'erreur précis pour l'utilisateur.
+
+8.1.2 Architecture Auth Découplée
+
+L'injection de l' AuthService via Riverpod isole complètement la logique d'authentification des widgets Flutter. Ce découplage simplifie les tests unitaires et permet de changer de mécanisme de sécurité sans impacter l'UI.
+
+8.1.3 Gestion d'État et Performance (Accueil &amp; LMS)
+
+Les providers Riverpod (Course / Dashboard) assurent une mise à jour réactive des écrans d'accueil et du LMS. L'intégration d'un cache local performant offre un accès instantané aux cours, même en mode hors-ligne.
+
+8.1.4 Dualité REST + WebSocket dans ChatProvider
+
+Le ChatProvider centralise et synchronise efficacement l'historique REST et les flux WebSocket temps réel. Un mécanisme de déduplication par ID garantit l'absence absolue de doublons lors de la réception des messages.
+
+8.2 Difficultés Rencontrées et Solutions
+
+Difficulté
+
+Module
+
+Solution adoptée
+
+Résultat
+
+Configuration tenant non persistée et logo bloqué en HTTP
+
+QR Code
+
+Sauvegarde dans SharedPreferences et ajout du fichier network_security_config.xml.
+
+Résolu — Configuration persistée et logo affiché en debug.
+
+Doublons de messages et Timeouts WebSocket après inactivité.
+
+Chat
+
+Déduplication par ID dans StateNotifier et implémentation d'un mécanisme de Heartbeat (ping/pong).
+
+Résolu — Flux en temps réel stable et aucun message doublé.
+
+Surcharge des requêtes au chargement du tableau de bord.
+
+Accueil
+
+Centralisation des appels API via un intercepteur unique et gestion des données par un seul Provider.
+
+Résolu — Réduction des requêtes et affichage de l'accueil &lt; 1.5s.
+
+Gestion des gros fichiers PDF et déconnexion lors du rendu de devoir.
+
+LMS
+
+Implémentation du package dio_smart_retry et du téléchargement/téléversement asynchrone en tâche de fond.
+
+Résolu — Téléchargements fluides et reprise automatique du dépôt.
+
+8.3 Pistes d'Amélioration
+
+Notifications push (Firebase FCM) : alerter l'utilisateur de nouveaux messages même lorsque l'application est en arrière-plan.
+
+Envoi de fichiers dans le Chat : photos, documents PDF, enregistrements audio.
+
+Authentification biométrique : empreinte digitale ou Face ID pour les connexions ultérieures.
+
+Mode hors-ligne : cache local (Hive ou SQLite) pour la consultation de l'historique sans réseau.
+
+Tests automatisés end-to-end : pipeline CI/CD avec exécution automatique des tests d'intégration Flutter.
+
+Pagination des messages : chargement par lots (lazy loading) pour les conversations avec un historique volumineux.
+
+Conclusion
+
+Ce stage au sein de Paperless a constitué une expérience professionnelle et humaine hautement enrichissante. Il m'a permis d'appliquer, de consolider et d'approfondir les compétences acquises durant ma formation dans le contexte concret du développement d'une application mobile d'envergure, ManarMobile, destinée à moderniser la gestion des établissements scolaires marocains.
+
+L'ensemble des modules développés — QR Code &amp; Configuration Tenant, Authentification, Chat en Temps Réel, Tableau de Bord (Accueil) et l'Espace d'Apprentissage (LMS Savoir &amp; Interactif) — forment désormais le socle technique et fonctionnel de l'application. Leur réalisation a nécessité la maîtrise et l'intégration de technologies avancées et complémentaires : l'architecture multi-tenant avec Stancl Tenancy, la sécurisation des flux via Laravel Sanctum, la communication bidirectionnelle en temps réel avec Laravel Reverb, ainsi qu'une gestion d'état moderne, réactive et performante propulsée par Riverpod côté Flutter.
+
+Sur le plan des apprentissages techniques et méthodologiques, ce projet a permis de relever des défis d'ingénierie logicielle stimulants. D'une part, la synchronisation des données REST/WebSocket pour la messagerie et l'isolation stricte des données à destination de multiples clients (SaaS) ont mis en évidence la complexité de la programmation réseau en environnement mobile. D'autre part, la conception d'un catalogue de cours (LMS) avec gestion du cache hors-ligne et l'agrégation dynamique des indicateurs clés sur l'écran d'accueil ont illustré l'importance capitale d'une architecture propre (Clean Architecture) pour optimiser les performances et l'expérience utilisateur (UX).
+
+Enfin, les obstacles surmontés tout au long de ce parcours ont constitué de précieuses opportunités d'apprentissage. Ils m'ont permis de renforcer ma capacité de recherche autonome, d'analyse technique et de collaboration étroite au sein d'une équipe. Ce stage confirme que le développement logiciel professionnel est avant tout un effort collectif et itératif, où la rigueur architecturale et la communication sont les clés de voûte de la réussite d'un projet technologique.
+

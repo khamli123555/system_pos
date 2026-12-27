@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 node_modules
 .env
 .DS_Store
@@ -11,3 +12,26 @@ server/node_modules
 client/node_modules
 uploads
 client/dist
+=======
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+server/.env
+mobile/.env
+client/.env
+
+# Database & Logs
+*.sqlite
+*.log
+hs_err_pid*
+replay_pid*
+
+# Build & Cache
+dist/
+build/
+.expo/
+.vite/
+>>>>>>> fec5016

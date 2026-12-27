@@ -15,6 +15,7 @@ router.post('/login', loginLimiter, authController.login);
 router.post('/refresh-token', authController.refreshToken);
 router.post('/verify-admin', loginLimiter, authController.verifyAdmin);
 router.get('/waiters', verifyToken, authController.getWaiters);
+router.get('/me', verifyToken, authController.getMe);
 
 // User Management Routes (Admin Only)
 router.get('/users', verifyToken, requireRole('admin'), authController.getAllUsers);

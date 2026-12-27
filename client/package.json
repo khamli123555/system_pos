@@ -1,14 +1,20 @@
 {
-  "name": "server",
+  "name": "client",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
+<<<<<<< HEAD
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "start": "vite preview"
+=======
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite"
+>>>>>>> fec5016
   },
   "keywords": [],
   "author": "",
@@ -16,32 +22,32 @@
   "type": "commonjs",
   "dependencies": {
     "axios": "^1.13.5",
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
-    "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "helmet": "^8.1.0",
-    "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.0",
     "jspdf-autotable": "^5.0.7",
     "lucide-react": "^0.575.0",
+<<<<<<< HEAD
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
     "pg": "^8.17.2",
     "qrcode.react": "^4.2.0",
+=======
+>>>>>>> fec5016
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.13.0",
+<<<<<<< HEAD
     "recharts": "^3.8.1",
     "sequelize": "^6.37.7",
     "socket.io-client": "^4.8.3"
+=======
+    "recharts": "^3.7.0"
+>>>>>>> fec5016
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.1",
     "@vitejs/plugin-react": "^5.1.4",
     "autoprefixer": "^10.4.24",
-    "nodemon": "^3.1.11",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.2.1",
     "vite": "^7.3.1"

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rapport de Stage PFE - Resto Tétouan POS</title>
+    <meta name="authors" content="Oussama El Khamlichi">
+  </head>
+  <body>
+    <nav role="doc-toc">
+      <div>
+        <p>Sommaire de l’Ouvrage</p>
+      </div>
+      <ol style="list-style-type: none">
+        <li>
+          <div><a href="#loc-1">1. Présentation du Projet Resto Tétouan POS</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-2">1.1 Contexte Général</a></li>
+            <li><a href="#loc-3">1.2 Objectifs du Projet</a></li>
+            <li><a href="#loc-4">1.3 Périmètre de la Contribution — Oussama El Khamlichi (Partie Backend &amp; Caisse)</a></li>
+            <li><a href="#loc-5">1.4 Périmètre de la Contribution — Oussama El Khamlichi (Partie Mobile &amp; KDS)</a></li>
+            <li><a href="#loc-6">1.6 Équipe et Répartition du Travail</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-7">2. Architecture Technique du Système</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-8">2.1 Vue d’Ensemble</a></li>
+            <li><a href="#loc-9">2.2 Conception Multi-Client &amp; Réseau Local (LAN Setup)</a></li>
+            <li><a href="#loc-10">2.3 Stack Technologique &amp; Benchmarking</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-11">3. Analyse des Besoins</a></div>
+          <ol style="list-style-type: none">
+            <li>
+              <div><a href="#loc-12">3.1 Cahier des Charges</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-13">3.1.1 Exigences Fonctionnelles — Module Liaison LAN &amp; Configuration</a></li>
+                <li><a href="#loc-14">3.1.2 Exigences Fonctionnelles — Module Authentification &amp; Rôles</a></li>
+                <li><a href="#loc-15">3.1.5 Exigences Fonctionnelles — Module Catalogue &amp; Menus (Plats)</a></li>
+                <li><a href="#loc-16">3.1.6 Exigences Fonctionnelles — Module Commande Tactile &amp; KDS</a></li>
+                <li><a href="#loc-17">3.1.7 Exigences Fonctionnelles — Module Caisse &amp; Impression</a></li>
+                <li><a href="#loc-18">3.1.8 Exigences Non-Fonctionnelles</a></li>
+              </ol>
+            </li>
+            <li><a href="#loc-19">3.2 Backlog Produit — User Stories</a></li>
+            <li>
+              <div><a href="#loc-20">3.3 Diagrammes de Séquence &amp; Modélisation UML</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-21">3.3.1 Séquence : Liaison LAN / Liaison de l’IP locale</a></li>
+                <li><a href="#loc-22">3.3.2 Séquence : Authentification JWT</a></li>
+                <li><a href="#loc-23">3.3.3 Séquence : Prise de Commande par le Serveur</a></li>
+                <li><a href="#loc-24">3.3.4 Séquence : Affichage et Transition KDS Cuisine</a></li>
+                <li><a href="#loc-25">3.3.5 Séquence : Encaissement et Impression (Caisse)</a></li>
+                <li><a href="#loc-26">3.3.6 Modélisation de la Base de Données (MCD &amp; MLD)</a></li>
+                <li><a href="#loc-27">3.3.7 Conception Orientée Objet (Cas d’Utilisation &amp; Diagramme de Classes)</a></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-28">4. Réalisation — Développement des Modules</a></div>
+          <ol style="list-style-type: none">
+            <li>
+              <div><a href="#loc-29">4.1 Module Configuration LAN — Liaison du Client</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-30">4.1.1 Problématique et Solution</a></li>
+                <li><a href="#loc-31">4.1.2 Mécanisme de Persistance Locale</a></li>
+                <li><a href="#loc-32">4.1.3 Validation de Format et Fallback</a></li>
+                <li><a href="#loc-33">4.1.4 Flux Technique de Liaison Réseau</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-34">4.2 Module Authentification &amp; Rôles — Sessions de Caisse</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-35">4.2.1 Choix de l’Authentification JWT</a></li>
+                <li><a href="#loc-36">4.2.2 Mécanisme de Session Financière Découpé</a></li>
+                <li><a href="#loc-37">4.2.3 Gestion de l’Exclusion et Changement d’Utilisateur</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#sec-34">3.4 Module Tableau de Bord (Accueil)</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-38">Description fonctionnelle</a></li>
+                <li><a href="#loc-39">Architecture et flux technique</a></li>
+                <li><a href="#loc-40">Points forts du code</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#sec-35">3.5 Module Espace Catalogue (Menus &amp; Articles)</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-41">Description fonctionnelle</a></li>
+                <li><a href="#loc-42">Architecture et flux technique</a></li>
+                <li><a href="#loc-43">Points forts du code</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#sec-36">3.6 Module Espace Prise de Commande &amp; Préparation Cuisine (KDS)</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-44">Description fonctionnelle</a></li>
+                <li><a href="#loc-45">Architecture et flux technique</a></li>
+                <li><a href="#loc-46">Points forts du code</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-47">4.3 Module Communication Salle-Cuisine &amp; Impression ESC/POS</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-48">4.3.1 Contexte et Objectifs</a></li>
+                <li><a href="#loc-49">4.3.2 Architecture du Module d’Impression réseau TCP (port 9100)</a></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-50">5. Tests et Validation</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-51">5.1 Stratégie de Tests</a></li>
+            <li><a href="#loc-52">5.3 Tests de Fumée sur Appareil Réel</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-53">6. Manuel d’Utilisateur</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-54">6.1 Prérequis</a></li>
+            <li><a href="#loc-55">6.2 Diagramme de Navigation</a></li>
+            <li>
+              <div><a href="#loc-56">6.3 Guide d’Utilisation Pas à Pas</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-57">6.3.1 Configuration &amp; Authentification</a></li>
+                <li><a href="#loc-58">6.3.2 Navigation &amp; Tableau de Bord (Accueil)</a></li>
+                <li><a href="#loc-59">6.3.3 Espace d’Apprentissage (Menus, Plan de table &amp; Commande)</a></li>
+                <li><a href="#loc-60">6.3.4 Utilisation du KDS &amp; Caisse</a></li>
+              </ol>
+            </li>
+            <li>
+              <div><a href="#loc-61">6.4 Écrans Finaux</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-62">1. Page de Connexion (Mobile)</a></li>
+                <li><a href="#loc-63">2. Plan de Table Interactif (Salle)</a></li>
+                <li><a href="#loc-64">3. Catalogue des Plats &amp; Catégories</a></li>
+                <li><a href="#loc-65">4. Personnalisation des Plats et Options</a></li>
+                <li><a href="#loc-66">5. Récapitulatif et Envoi du Panier</a></li>
+                <li><a href="#loc-67">6. Console Cuisine KDS</a></li>
+                <li><a href="#loc-68">7. Console d’Encaissement du Caissier (Web)</a></li>
+                <li><a href="#loc-69">8. Rapports Financiers &amp; Session de Caisse</a></li>
+                <li><a href="#loc-70">9. Tableau de Bord Administrateur (Web)</a></li>
+              </ol>
+            </li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-71">7. Fiche Technique — Environnement &amp; Déploiement</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-72">7.1 Environnement d’Exécution</a></li>
+            <li><a href="#loc-73">7.2 Méthode de Déploiement</a></li>
+            <li><a href="#loc-74">7.3 Comptes de Démonstration (Tenant : Resto Tétouan)</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-75">8. Points Forts, Difficultés et Perspectives</a></div>
+          <ol style="list-style-type: none">
+            <li>
+              <div><a href="#loc-76">8.1 Points Forts du Code</a></div>
+              <ol style="list-style-type: none">
+                <li><a href="#loc-77">8.1.1 Robustesse du Lock Table SQL</a></li>
+                <li><a href="#loc-78">8.1.2 Architecture Auth Découplée</a></li>
+                <li><a href="#loc-79">8.1.3 Gestion d’État et Performance (Caisse &amp; Mobile)</a></li>
+                <li><a href="#loc-80">8.1.4 Dualité REST + ESC/POS dans PrinterProvider</a></li>
+              </ol>
+            </li>
+            <li><a href="#loc-81">8.2 Difficultés Rencontrées et Solutions</a></li>
+            <li><a href="#loc-82">8.3 Pistes d’Amélioration</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-83">Conclusion Générale &amp; Perspectives</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-84">Conclusion Générale</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-85">Bibliographie et Webographie</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-86">Documentation Technique Officielle</a></li>
+          </ol>
+        </li>
+        <li>
+          <div><a href="#loc-87">Annexes</a></div>
+          <ol style="list-style-type: none">
+            <li><a href="#loc-88">Annexe A – Liste des Endpoints d’API REST</a></li>
+            <li><a href="#loc-89">Annexe B – Planification Gantt de Projet</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+    <p>Au terme de ce projet de fin d’études, je tiens à remercier chaleureusement toutes les personnes qui ont contribué au bon déroulement de ce stage et à la rédaction de ce rapport.</p>
+    <p>J’adresse ma gratitude à Mr. <strong>Youssef Erradi</strong>, directeur de l’entreprise <strong>Paperless</strong>, pour son accueil et pour m’avoir accompagné tout au long de ma présence en entreprise. Son expertise métier a été essentielle pour identifier les axes d’amélioration opérationnelle de l’établissement.</p>
+    <p>Je tiens à exprimer ma profonde reconnaissance à mon enseignant encadrant, Mr. <strong>Oussama Rahmouni</strong>, pour le suivi régulier et structuré qu’il a assuré durant la phase académique, m’aidant ainsi à modéliser et à architecturer proprement l’application.</p>
+    <p>Enfin, je remercie l’ensemble des enseignants du <strong>ISMO Tétouan</strong> pour la qualité de l’apprentissage dispensé durant ce cursus Full Stack.</p>
+    <p>Ce rapport présente la conception et le développement de la plateforme <strong>Resto Tétouan</strong>, une application intégrée de Point de Vente (POS) et de suivi de cuisine (KDS) pour terminaux web et mobiles. La solution vise à simplifier la prise de commandes en salle et à sécuriser la comptabilité comptable. L’architecture repose sur un serveur d’API REST développé en <strong>Node.js</strong> et <strong>Express</strong>, sécurisé par <strong>JWT</strong> et relié à une base de données MySQL. L’interface se compose d’une console web <strong>React</strong> pour la caisse et d’une application mobile <strong>React Native (Expo)</strong> pour les serveurs et la cuisine.</p>
+    <p>This report details the implementation of <strong>Resto Tétouan</strong>, a unified Point of Sale (POS) and Kitchen Display System (KDS) application. The project digitalizes order taking and secures cashier financial sessions. The decoupled architecture uses a <strong>Node.js/Express</strong> REST API, secured via <strong>JWT</strong> tokens and persisted in a MySQL database. The client interfaces consist of a <strong>React</strong> web app for cashiers and administrators, and a <strong>React Native (Expo)</strong> mobile app for servers and kitchen displays.</p>
+    <p>La transition digitale est devenue un pilier fondamental de la compétitivité et de la qualité de service dans le secteur de la restauration. La fluidité dans la transmission des commandes et la fiabilité des flux comptables d’encaissement sont indispensables. La gestion sur papier présente de nombreuses limites (erreurs de saisie, pertes de bons, manque d’historique analytique).</p>
+    <p>C’est dans cette optique de modernisation logicielle que s’inscrit ce projet de fin d’études, mené lors d’un stage de fin d’études d’un mois au sein de l’entreprise <strong>Paperless</strong>. Ce travail consiste à concevoir et développer une application Point de Vente (POS) et KDS connectée, reliant la salle, la cuisine et la caisse.</p>
+    <p>Le présent rapport décrit la conception et la réalisation de cette solution, depuis les spécifications des besoins jusqu’aux phases de test et de validation de l’application logicielle.</p>
+    <div id="loc-1">
+      <p>1. Présentation du Projet Resto Tétouan POS</p>
+    </div>
+    <p id="loc-2">1.1 Contexte Général</p>
+    <p>Le projet de fin d’études a été réalisé au sein de l’entreprise <strong>Paperless</strong> à Tétouan, pour le compte du restaurant client <strong>Resto Tétouan</strong>. Cet établissement de restauration propose des spécialités locales et de la restauration rapide (grillades, sandwichs, tagines) et emploie 15 salariés répartis sur les postes de service, de cuisine et de caisse.</p>
+    <p>La transition digitale touche désormais directement les commerces locaux au Maroc, encouragée par les réseaux locaux Wi-Fi et l’usage des smartphones. Resto Tétouan a souhaité remplacer ses anciens carnets de bons papier auto-copiants pour supprimer les déplacements répétés des serveurs et réduire les erreurs de lecture en cuisine.</p>
+    <table>
+      <tr>
+        <td><strong>Fiche descriptive</strong></td>
+        <td><strong>Détail de l’organisme</strong></td>
+      </tr>
+      <tr>
+        <td>Raison sociale</td>
+        <td>Resto Tétouan S.A.R.L</td>
+      </tr>
+      <tr>
+        <td>Secteur d’activité</td>
+        <td>Restauration commerciale</td>
+      </tr>
+      <tr>
+        <td>Ville / Adresse</td>
+        <td>Tétouan, Maroc</td>
+      </tr>
+      <tr>
+        <td>Taille de l’entreprise</td>
+        <td>15 collaborateurs sur site</td>
+      </tr>
+    </table>
+    <p id="loc-3">1.2 Objectifs du Projet</p>
+    <p>Le projet Resto Tétouan POS répond à plusieurs objectifs stratégiques et techniques. Sur le plan fonctionnel, l’application vise à offrir une expérience utilisateur fluide et intuitive pour l’ensemble des acteurs de l’établissement. Sur le plan technique, elle pose les fondations d’une architecture extensible, sécurisée et maintenable à long terme en local.</p>
+    <p>Les objectifs principaux se regroupent selon les axes suivants :</p>
+    <ul>
+      <li><strong>Accessibilité</strong> : Permettre aux serveurs d’accéder au catalogue de vente et de passer des commandes directement depuis leur smartphone, sans contrainte matérielle complexe.</li>
+      <li><strong>Performance locale (LAN)</strong> : Assurer un fonctionnement ininterrompu même en cas de coupure de la connexion Internet externe, grâce à un hébergement sur le réseau local Wi-Fi.</li>
+      <li><strong>Ordonnancement temps réel</strong> : Remplacer les tickets papier en cuisine par un KDS tactile ordonné chronologiquement avec alertes visuelles.</li>
+      <li><strong>Sécurisation de la caisse</strong> : Mettre en œuvre des sessions de caisse obligatoires avec déclaration du fonds physique et déduplication des requêtes d’encaissement (idempotence).</li>
+    </ul>
+    <p id="loc-4">1.3 Périmètre de la Contribution — Oussama El Khamlichi (Partie Backend &amp; Caisse)</p>
+    <p>Dans le cadre de ce stage chez Resto Tétouan, Oussama El Khamlichi a été responsable de la modélisation et du développement du système de persistance et du panneau de contrôle web d’encaissement.</p>
+    <table>
+      <tr>
+        <td><strong>Module</strong></td>
+        <td><strong>Description synthétique</strong></td>
+        <td><strong>Importance pour le projet</strong></td>
+      </tr>
+      <tr>
+        <td>Back-end API REST</td>
+        <td>Création du serveur Express, modèles Sequelize et base MySQL.</td>
+        <td>Cœur logique central et persistance des données métier.</td>
+      </tr>
+      <tr>
+        <td>Authentification &amp; Rôles</td>
+        <td>Middleware de décodage JWT et gestion des routes par rôles.</td>
+        <td>Condition d’accès sécurisé aux différentes fonctionnalités.</td>
+      </tr>
+      <tr>
+        <td>Console Web Caisse</td>
+        <td>Prise en charge des paiements (espèces, carte) et du split de note.</td>
+        <td>Sécurisation financière et comptable en fin de shift.</td>
+      </tr>
+    </table>
+    <p id="loc-5">1.4 Périmètre de la Contribution — Oussama El Khamlichi (Partie Mobile &amp; KDS)</p>
+    <p>En plus du backend et de la console d’encaissement, Oussama El Khamlichi a conçu et réalisé les interfaces tactiles interactives pour les serveurs et l’équipe de cuisine.</p>
+    <table>
+      <tr>
+        <td><strong>Module</strong></td>
+        <td><strong>Description synthétique</strong></td>
+        <td><strong>Importance pour le projet</strong></td>
+      </tr>
+      <tr>
+        <td>POS Mobile (Salle)</td>
+        <td>Prise de commande tactile et gestion du plan de table.</td>
+        <td>Interface de travail directe des serveurs en salle.</td>
+      </tr>
+      <tr>
+        <td>KDS Cuisine</td>
+        <td>File d’attente dynamique et notifications sur écran tactile.</td>
+        <td>Remplacement complet des bons papier en cuisine.</td>
+      </tr>
+      <tr>
+        <td>Impression Thermique</td>
+        <td>Pont TCP Node.js transmettant des instructions binaires ESC/POS.</td>
+        <td>Automatisant physiquement l’édition des reçus clients.</td>
+      </tr>
+    </table>
+    <p id="loc-6">1.6 Équipe et Répartition du Travail</p>
+    <p>Le projet a été développé en autonomie par Oussama El Khamlichi, sous la double supervision du tuteur entreprise et de l’encadrant académique :</p>
+    <ul>
+      <li><strong>Développeur Full Stack (Oussama El Khamlichi)</strong> : Responsable de la conception de la base de données, du développement de l’API REST, des interfaces React et React Native, et de l’intégration du système.</li>
+      <li><strong>Tuteur Entreprise (Mr. Youssef Erradi)</strong> : Chargé de valider les besoins métier, de définir les flux d’encaissement et de tester la robustesse du système en situation réelle.</li>
+      <li><strong>Encadrant Académique (Mr. Oussama Rahmouni)</strong> : Validation des choix d’architecture (UML, base de données relationnelle) et suivi méthodologique de la rédaction.</li>
+    </ul>
+    <div id="loc-7">
+      <p>2. Architecture Technique du Système</p>
+    </div>
+    <p id="loc-8">2.1 Vue d’Ensemble</p>
+    <p>L’architecture logicielle de Resto Tétouan repose sur un modèle découplé client-serveur local. Ce choix permet de centraliser la logique métier et les données sur un serveur physique unique au sein du restaurant, tout en fournissant des interfaces adaptées et réactives pour chaque profil d’utilisateur.</p>
+    <p id="loc-9">2.2 Conception Multi-Client &amp; Réseau Local (LAN Setup)</p>
+    <p>Pour pallier les coupures Internet intermittentes fréquentes à Tétouan, l’application est déployée sur le réseau Wi-Fi LAN local de l’établissement :</p>
+    <ul>
+      <li><strong>Le Serveur Local</strong> : Un ordinateur sur site exécute la base de données MySQL 8.0 et le serveur d’API REST Express.js. Il possède une adresse IP locale fixe (ex : <code>192.168.1.50</code>).</li>
+      <li><strong>Les Clients Réseau</strong> : Les smartphones des serveurs (React Native/Expo), la tablette de cuisine (KDS) et le PC de caisse (React/Vite) se connectent au même sous-réseau Wi-Fi local et dirigent leurs requêtes vers l’IP fixe du serveur.</li>
+      <li>
+        <p><strong>Avantages du réseau LAN</strong> :</p>
+        <ul>
+          <li><strong>Résilience</strong> : Fonctionnement indépendant de tout fournisseur d’accès à Internet externe.</li>
+          <li><strong>Sécurité</strong> : Les données financières et opérationnelles ne quittent jamais le réseau physique du restaurant.</li>
+          <li><strong>Performances</strong> : Latence réseau réduite (&lt; 10ms), garantissant une réactivité maximale des interfaces tactiles.</li>
+        </ul>
+      </li>
+    </ul>
+    <p id="loc-10">2.3 Stack Technologique &amp; Benchmarking</p>
+    <p>Le choix de la pile technique JavaScript unifiée (React, React Native, Node.js) a été comparé aux solutions existantes du marché :</p>
+    <table>
+      <tr>
+        <td><strong>Technologie</strong></td>
+        <td><strong>Rôle</strong></td>
+        <td><strong>Alternative écartée</strong></td>
+        <td><strong>Justification</strong></td>
+      </tr>
+      <tr>
+        <td>Node.js / Express</td>
+        <td>API REST &amp; Pont TCP</td>
+        <td>PHP / Laravel</td>
+        <td>Léger, exécution asynchrone rapide, gestion directe des sockets TCP.</td>
+      </tr>
+      <tr>
+        <td>React / Vite.js</td>
+        <td>Console Web Caissier</td>
+        <td>Angular / SSR</td>
+        <td>Build ultra-rapide (Vite), Context API natif léger, courbe d’apprentissage réduite.</td>
+      </tr>
+      <tr>
+        <td>React Native / Expo</td>
+        <td>Application mobile</td>
+        <td>Kotlin / Swift natif</td>
+        <td>Base de code unique pour Android et iOS, intégration rapide des APIs Expo.</td>
+      </tr>
+      <tr>
+        <td>MySQL 8.0</td>
+        <td>Base de données</td>
+        <td>MongoDB / PostgreSQL</td>
+        <td>Support complet des transactions ACID et verrous d’exclusion concurrentiels (InnoDB).</td>
+      </tr>
+    </table>
+    <div id="loc-11">
+      <p>3. Analyse des Besoins</p>
+    </div>
+    <p id="loc-12">3.1 Cahier des Charges</p>
+    <p id="loc-13">3.1.1 Exigences Fonctionnelles — Module Liaison LAN &amp; Configuration</p>
+    <ul>
+      <li><strong>Configuration IP Locale</strong> : Saisie et mémorisation manuelle de l’adresse IP locale du serveur d’API dans l’interface.</li>
+      <li><strong>Sauvegarde locale</strong> : Stockage des paramètres de liaison persistants sur le terminal mobile.</li>
+    </ul>
+    <p id="loc-14">3.1.2 Exigences Fonctionnelles — Module Authentification &amp; Rôles</p>
+    <ul>
+      <li><strong>Connexion Sécurisée</strong> : Authentification par token JWT crypté.</li>
+      <li><strong>Redirection selon Rôle</strong> : Redirection automatique vers l’écran approprié (Plan de table, Cuisine KDS, Session de caisse).</li>
+    </ul>
+    <p id="loc-15">3.1.5 Exigences Fonctionnelles — Module Catalogue &amp; Menus (Plats)</p>
+    <ul>
+      <li><strong>Affichage Structuré</strong> : Organisation des articles par catégories de produits (Entrées, Plats, Desserts, Boissons).</li>
+      <li><strong>Gestion de Rupture (Code 86)</strong> : Possibilité pour la cuisine de marquer temporairement un produit comme indisponible, grisant l’option instantanément en salle.</li>
+    </ul>
+    <p id="loc-16">3.1.6 Exigences Fonctionnelles — Module Commande Tactile &amp; KDS</p>
+    <ul>
+      <li><strong>Plan de table interactif</strong> : Visualisation en temps réel de l’état des tables (Libre, Occupée, En attente addition).</li>
+      <li><strong>File d’attente KDS</strong> : Affichage ordonné des tickets de préparation avec compte à rebours de retard.</li>
+    </ul>
+    <p id="loc-17">3.1.7 Exigences Fonctionnelles — Module Caisse &amp; Impression</p>
+    <ul>
+      <li><strong>Règlement de factures</strong> : Encaissement global ou fractionné (split) par convive ou par article.</li>
+      <li><strong>Impression direct réseau</strong> : Impression physique automatique des additions sur le port 9100.</li>
+    </ul>
+    <p id="loc-18">3.1.8 Exigences Non-Fonctionnelles</p>
+    <ul>
+      <li><strong>Sécurité</strong> : Cryptage des mots de passe avec bcrypt, JWT expirable.</li>
+      <li><strong>Performance</strong> : Temps de latence des requêtes locales &lt; 500ms.</li>
+    </ul>
+    <p id="loc-19">3.2 Backlog Produit — User Stories</p>
+    <p>Le backlog produit organise le développement du système Resto Tétouan sous forme d’User Stories :</p>
+    <table>
+      <tr>
+        <td><strong>ID</strong></td>
+        <td><strong>Rôle</strong></td>
+        <td><strong>En tant que…</strong></td>
+        <td><strong>Je veux… Afin de…</strong></td>
+      </tr>
+      <tr>
+        <td>US-01</td>
+        <td>Serveur</td>
+        <td>Serveur en salle</td>
+        <td>Sélectionner une table libre pour y ouvrir une nouvelle commande.</td>
+      </tr>
+      <tr>
+        <td>US-02</td>
+        <td>Serveur</td>
+        <td>Serveur en salle</td>
+        <td>Ajouter des plats avec suppléments et transmettre en cuisine en un clic.</td>
+      </tr>
+      <tr>
+        <td>US-03</td>
+        <td>Cuisinier</td>
+        <td>Cuisinier</td>
+        <td>Visualiser la file d’attente des commandes et marquer un plat comme prêt.</td>
+      </tr>
+      <tr>
+        <td>US-04</td>
+        <td>Caissier</td>
+        <td>Caissier</td>
+        <td>Ouvrir ma session financière en déclarant mon fonds de caisse initial.</td>
+      </tr>
+      <tr>
+        <td>US-05</td>
+        <td>Caissier</td>
+        <td>Caissier</td>
+        <td>Afficher la note d’une table et encaisser (split ou total) avec impression.</td>
+      </tr>
+      <tr>
+        <td>US-06</td>
+        <td>Gérant</td>
+        <td>Gérant de l’établissement</td>
+        <td>Consulter les statistiques financières de ventes en temps réel.</td>
+      </tr>
+    </table>
+    <p id="loc-20">3.3 Diagrammes de Séquence &amp; Modélisation UML</p>
+    <p id="loc-21">3.3.1 Séquence : Liaison LAN / Liaison de l’IP locale</p>
+    <p>Détaille l’intégration réseau lors de la configuration manuelle et de la persistance de l’IP du serveur dans l’application mobile.</p>
+    <p id="loc-22">3.3.2 Séquence : Authentification JWT</p>
+    <p>Décrit la cinématique de validation de jeton JWT pour authentifier chaque requête API.</p>
+    <p id="loc-23">3.3.3 Séquence : Prise de Commande par le Serveur</p>
+    <p>Détaille les échanges lors de la saisie et de la validation d’une nouvelle commande en salle par le serveur.</p>
+    <p id="loc-24">3.3.4 Séquence : Affichage et Transition KDS Cuisine</p>
+    <p>Montre le cycle de mise à jour en temps réel des états de préparation cuisine.</p>
+    <p id="loc-25">3.3.5 Séquence : Encaissement et Impression (Caisse)</p>
+    <p>Décrit la validation de paiement, l’invalidation de la commande active et l’envoi de la socket d’impression TCP.</p>
+    <p id="loc-26">3.3.6 Modélisation de la Base de Données (MCD &amp; MLD)</p>
+    <p>Le schéma relationnel MCD décrit les entités (Users, Categories, Products, Orders, OrderItems, Payments, CashierSessions) et leurs relations. Le MLD traduit ces entités en tables relationnelles physiques avec contraintes d’intégrité référentielle, indexations de clés primaires (PK) et de clés étrangères (FK) reliant les commandes à leurs lignes et aux sessions de caisse.</p>
+    <p id="loc-27">3.3.7 Conception Orientée Objet (Cas d’Utilisation &amp; Diagramme de Classes)</p>
+    <p>Le diagramme de cas d’utilisation définit les frontières d’actions du serveur, du cuisinier, du caissier et du gérant. Le diagramme de classes structure la logique objet sous-jacente en définissant la composition forte entre la commande et ses lignes de vente, ainsi que l’agrégation des produits.</p>
+    <div id="loc-28">
+      <p>4. Réalisation — Développement des Modules</p>
+    </div>
+    <p id="loc-29">4.1 Module Configuration LAN — Liaison du Client</p>
+    <p id="loc-30">4.1.1 Problématique et Solution</p>
+    <p>Le client mobile (serveurs et cuisine) doit pouvoir cibler dynamiquement l’adresse IP locale du serveur Express au sein du réseau local LAN de l’établissement sans nécessiter de recompilation. La solution implémentée s’appuie sur un volet de configuration réseau intégré dans l’écran de connexion mobile, permettant de saisir manuellement l’adresse IP locale du serveur Express.</p>
+    <p id="loc-31">4.1.2 Mécanisme de Persistance Locale</p>
+    <p>Une fois saisie par l’utilisateur, l’adresse IP du serveur local est sauvegardée localement dans le stockage persistant de l’appareil (via React Native Async Storage ou le Context Context d’authentification). Cela évite de ressaisir l’adresse IP à chaque lancement de l’application.</p>
+    <p id="loc-32">4.1.3 Validation de Format et Fallback</p>
+    <p>Le module intègre des contrôles de validation de format regex pour s’assurer que la chaîne saisie correspond à une adresse IPv4 locale valide (ex: 192.168.1.15) ou un nom d’hôte valide. Si aucun serveur personnalisé n’est configuré, l’application se rabat par défaut sur l’API de production configurée.</p>
+    <p id="loc-33">4.1.4 Flux Technique de Liaison Réseau</p>
+    <p>Lors de la validation de la configuration, l’application mobile réinitialise dynamiquement l’adresse de base du client HTTP (Axios) utilisée pour toutes les requêtes ultérieures. Ainsi, toutes les requêtes de connexion et d’envoi de commandes sont immédiatement redirigées vers le serveur LAN local.</p>
+    <p id="loc-34">4.2 Module Authentification &amp; Rôles — Sessions de Caisse</p>
+    <p id="loc-35">4.2.1 Choix de l’Authentification JWT</p>
+    <p>Le protocole JWT (JSON Web Tokens) a été retenu pour sa flexibilité sans état (stateless) garantissant l’extensibilité et d’excellentes performances d’accès réseau.</p>
+    <p id="loc-36">4.2.2 Mécanisme de Session Financière Découpé</p>
+    <p>Le backend vérifie de manière systématique l’état ouvert de la session du tiroir-caisse pour l’utilisateur connecté avant d’autoriser toute transaction ou écriture comptable.</p>
+    <p id="loc-37">4.2.3 Gestion de l’Exclusion et Changement d’Utilisateur</p>
+    <p>En cas de déconnexion, les informations stockées localement sont invalidées, réinitialisant l’état global et redirigeant l’utilisateur vers la page de login sécurisée.</p>
+    <p id="sec-34">3.4 Module Tableau de Bord (Accueil)</p>
+    <p id="loc-38">Description fonctionnelle</p>
+    <p>Le Tableau de Bord Web d’Administration constitue l’écran principal d’accueil du gérant après authentification. Il présente une série d’indicateurs clés de performance (KPIs) mis à jour en temps réel :</p>
+    <ul>
+      <li><strong>Chiffre d’Affaires du jour</strong> : calculé sur la somme des règlements de la session en cours.</li>
+      <li><strong>Panier Moyen</strong> : CA divisé par le nombre de commandes réglées.</li>
+      <li><strong>Taux d’annulation</strong> : commandes annulées par rapport au volume total créé.</li>
+      <li><strong>Graphique hebdomadaire</strong> : courbe d’activité financière des 7 derniers jours.</li>
+    </ul>
+    <p id="loc-39">Architecture et flux technique</p>
+    <p>Dès l’affichage du tableau de bord, des appels parallèles asynchrones sont émis vers l’API d’administration afin de consolider et retourner l’agrégation des ventes.</p>
+    <p id="loc-40">Points forts du code</p>
+    <p>Pour restituer graphiquement l’évolution financière, nous intégrons la bibliothèque de graphiques vectoriels React. Les requêtes de regroupement SQL optimisent la base de données en agrégeant efficacement les transactions par plages de dates.</p>
+    <p id="sec-35">3.5 Module Espace Catalogue (Menus &amp; Articles)</p>
+    <p id="loc-41">Description fonctionnelle</p>
+    <p>Le catalogue des articles permet de présenter le menu du restaurant de manière tactile et rapide. Les articles y sont segmentés par catégories, et chaque plat peut être accompagné de notes de cuisine spécifiques.</p>
+    <p id="loc-42">Architecture et flux technique</p>
+    <p>Afin d’optimiser l’affichage et de limiter les requêtes répétées sur le serveur local, le catalogue de produits est stocké localement sur le terminal mobile. Un mécanisme de vérification de version d’articles permet de ne télécharger le catalogue à nouveau que si des changements de prix ou d’articles ont été validés côté administration.</p>
+    <p id="loc-43">Points forts du code</p>
+    <p>L’affichage exploite des listes optimisées pour mobiles avec persistance des coordonnées de défilement pour offrir une navigation réactive et fluide sans scintillement visuel.</p>
+    <p id="sec-36">3.6 Module Espace Prise de Commande &amp; Préparation Cuisine (KDS)</p>
+    <p id="loc-44">Description fonctionnelle</p>
+    <p>Ce module assure la liaison opérationnelle entre la salle et la cuisine. Le serveur saisit la commande sur le plan de table mobile, tandis que le cuisinier gère les tickets de préparation sur la console KDS murale.</p>
+    <p id="loc-45">Architecture et flux technique</p>
+    <p>La création d’une commande s’effectue via une transaction sécurisée par un verrou de ligne en base de données afin d’éviter qu’une même table ne soit ouverte simultanément par deux serveurs différents en salle. Une fois validé, le ticket est poussé en cuisine.</p>
+    <p id="loc-46">Points forts du code</p>
+    <p>L’idempotence des requêtes réseau est assurée par une clé unique générée par le terminal avant l’envoi de la commande. De plus, la console KDS empêche la mise en veille automatique de l’appareil pour assurer la visibilité constante.</p>
+    <p id="loc-47">4.3 Module Communication Salle-Cuisine &amp; Impression ESC/POS</p>
+    <p id="loc-48">4.3.1 Contexte et Objectifs</p>
+    <p>L’édition physique de l’addition et du bon de préparation cuisine est cruciale dans la restauration. L’application intègre un module d’impression binaire ESC/POS en backend.</p>
+    <p id="loc-49">4.3.2 Architecture du Module d’Impression réseau TCP (port 9100)</p>
+    <p>Le serveur se connecte directement à la socket TCP de l’imprimante réseau sur le port par défaut et transmet les codes binaires ESC/POS standards pour le dimensionnement du texte, le formatage des colonnes et la découpe automatique du papier.</p>
+    <div id="loc-50">
+      <p>5. Tests et Validation</p>
+    </div>
+    <p id="loc-51">5.1 Stratégie de Tests</p>
+    <p>La fiabilité du système en conditions réelles d’affluence commerciale repose sur trois niveaux de validation logicielle :</p>
+    <ol>
+      <li value="1"><strong>Tests Unitaires</strong> : Validation isolée des calculs de facturation et de la transaction d’écriture.</li>
+      <li value="2"><strong>Tests d’Intégration</strong> : Validation des endpoints REST d’API sous JWT à l’aide de simulations de requêtes.</li>
+      <li value="3"><strong>Tests de Fumée</strong> : Simulation réelle en restaurant sur smartphones physiques et imprimantes connectées au routeur Wi-Fi local.</li>
+    </ol>
+    <p id="loc-52">5.3 Tests de Fumée sur Appareil Réel</p>
+    <p>Voici la grille des scénarios fonctionnels critiques validés sur site :</p>
+    <table>
+      <tr>
+        <td><strong>ID</strong></td>
+        <td><strong>Module</strong></td>
+        <td><strong>Scénario de test</strong></td>
+        <td><strong>Résultat attendu</strong></td>
+        <td><strong>Statut</strong></td>
+      </tr>
+      <tr>
+        <td>TF-01</td>
+        <td>Liaison LAN</td>
+        <td>Configuration IP manuelle</td>
+        <td>IP paramétrée et vérifiée</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-02</td>
+        <td>Connexion</td>
+        <td>Jeton JWT valide</td>
+        <td>Authentification OK</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-03</td>
+        <td>Plan Salle</td>
+        <td>Verrouillage table</td>
+        <td>Empêche double commande</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-04</td>
+        <td>Commande</td>
+        <td>Envoi cuisine</td>
+        <td>Affiché sur KDS &lt; 1s</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-05</td>
+        <td>Cuisine</td>
+        <td>Marquer plat prêt</td>
+        <td>Notifie le serveur mobile</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-06</td>
+        <td>Caisse</td>
+        <td>Ouverture session</td>
+        <td>Vérifie déclaration fonds</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-07</td>
+        <td>Caisse</td>
+        <td>Encaissement split</td>
+        <td>Gère paiement partiel</td>
+        <td>✔ Passé</td>
+      </tr>
+      <tr>
+        <td>TF-08</td>
+        <td>Impression</td>
+        <td>Reçu ESC/POS</td>
+        <td>Impression binaire physique</td>
+        <td>✔ Passé</td>
+      </tr>
+    </table>
+    <div id="loc-53">
+      <p>6. Manuel d’Utilisateur</p>
+    </div>
+    <p id="loc-54">6.1 Prérequis</p>
+    <p>Pour exploiter l’application, l’établissement doit disposer :</p>
+    <ul>
+      <li>D’un routeur Wi-Fi local configuré (sans connexion Internet obligatoire).</li>
+      <li>D’un ordinateur central dédié au serveur local.</li>
+      <li>De terminaux Android/iOS pour les serveurs et d’une tablette tactile pour la cuisine.</li>
+      <li>D’une imprimante ticket réseau ESC/POS compatible TCP/IP.</li>
+    </ul>
+    <p id="loc-55">6.2 Diagramme de Navigation</p>
+    <p>Le parcours d’utilisation suit la logique opérationnelle standard :</p>
+    <ol>
+      <li value="1"><strong>Configuration initiale</strong> : Configuration de l’adresse IP du serveur local dans les paramètres au premier lancement.</li>
+      <li value="2"><strong>Authentification</strong> : Login avec identifiants pour définir le rôle actif.</li>
+      <li value="3"><strong>Processus Service</strong> : Plan de table -> Prise de commande -> KDS cuisine -> Encaissement caisse -> Impression du reçu ticket.</li>
+    </ol>
+    <p id="loc-56">6.3 Guide d’Utilisation Pas à Pas</p>
+    <p id="loc-57">6.3.1 Configuration &amp; Authentification</p>
+    <ol>
+      <li value="1">Ouvrez l’application mobile, ouvrez le panneau de configuration en bas de l’écran, et saisissez l’adresse IP locale du serveur de l’établissement.</li>
+      <li value="2">Saisissez votre identifiant et mot de passe pour charger votre profil d’utilisateur.</li>
+    </ol>
+    <p id="loc-58">6.3.2 Navigation &amp; Tableau de Bord (Accueil)</p>
+    <ol>
+      <li value="1">Le gérant consulte les ventes de la journée sur son panneau d’administration.</li>
+      <li value="2">Le caissier saisit obligatoirement le montant du fonds de caisse physique avant de déverrouiller la caisse.</li>
+    </ol>
+    <p id="loc-59">6.3.3 Espace d’Apprentissage (Menus, Plan de table &amp; Commande)</p>
+    <ol>
+      <li value="1">Les serveurs cliquent sur une table verte (Libre) pour y associer un panier.</li>
+      <li value="2">Sélectionnez les plats désirés, configurez les options (cuisson, suppléments) et cliquez sur “Transmettre”.</li>
+    </ol>
+    <p id="loc-60">6.3.4 Utilisation du KDS &amp; Caisse</p>
+    <ol>
+      <li value="1">Les cuisiniers consultent l’ordre chronologique des commandes et passent les plats à l’état “Prêt” par simple appui tactile.</li>
+      <li value="2">Le caissier sélectionne la table occupée (bleue), choisit le mode de paiement et valide pour imprimer le ticket.</li>
+    </ol>
+    <p id="loc-61">6.4 Écrans Finaux</p>
+    <p>Dans cette section, nous présentons les captures d’écran de l’application Resto Tétouan POS, ordonnées selon les étapes clés du parcours utilisateur. Pour chaque écran, un titre, une description détaillée de ses fonctionnalités ainsi que sa capture d’écran encadrée sont fournis.</p>
+    <p id="loc-62">1. Page de Connexion (Mobile)</p>
+    <p>Cette interface constitue le point d’accès pour les serveurs et l’équipe de cuisine sur leurs terminaux mobiles. Elle intègre un volet de configuration réseau masqué pour saisir manuellement l’adresse IP locale du serveur Express afin d’établir la liaison au réseau LAN.</p>
+    <p id="loc-63">2. Plan de Table Interactif (Salle)</p>
+    <p>Cet écran présente le plan de salle dynamique permettant aux serveurs de suivre l’état d’occupation de chaque table. Les tables libres s’affichent en vert pour l’ouverture d’une nouvelle commande, et les tables occupées en bleu.</p>
+    <p id="loc-64">3. Catalogue des Plats &amp; Catégories</p>
+    <p>Cet écran permet au serveur de naviguer tactilement dans le catalogue de plats et boissons par catégorie. Il offre une interface fluide pour saisir rapidement la commande du client et l’ajouter au panier de la table.</p>
+    <p id="loc-65">4. Personnalisation des Plats et Options</p>
+    <p>Cette modale offre une personnalisation de chaque article (suppléments, extras, sauces). Le serveur peut également y ajouter une note textuelle de cuisson qui sera imprimée ou affichée sur la file de préparation cuisine.</p>
+    <p id="loc-66">5. Récapitulatif et Envoi du Panier</p>
+    <p>Cet écran récapitule les articles commandés par la table avant validation. Dès validation, la commande est transmise en cuisine, enregistrée en base de données SQL et affichée instantanément sur la file KDS.</p>
+    <p id="loc-67">6. Console Cuisine KDS</p>
+    <p>Cette console tactile murale liste en temps réel les tickets de préparation commandés en salle par ordre d’arrivée. Les cuisiniers cliquent sur un plat pour lancer la préparation ou le marquer comme prêt, notifiant le serveur.</p>
+    <p id="loc-68">7. Console d’Encaissement du Caissier (Web)</p>
+    <p>Cette interface web centralise les factures des tables occupées en attente de paiement final. Le caissier y valide le règlement par espèces ou carte bancaire et peut effectuer des divisions de note (split).</p>
+    <p id="loc-69">8. Rapports Financiers &amp; Session de Caisse</p>
+    <p>Cet écran permet la déclaration du fonds de caisse physique d’ouverture et de clôture du shift. Il propose également des options pour tester la connectivité réseau TCP avec l’imprimante thermique ticket.</p>
+    <p id="loc-70">9. Tableau de Bord Administrateur (Web)</p>
+    <p>Cette console présente au gérant les indicateurs financiers clés agrégés en temps réel (chiffre d’affaires journalier, panier moyen). Elle intègre des graphiques hebdomadaires vectoriels interactifs.</p>
+    <div id="loc-71">
+      <p>7. Fiche Technique — Environnement &amp; Déploiement</p>
+    </div>
+    <p id="loc-72">7.1 Environnement d’Exécution</p>
+    <p>L’application POS Resto Tétouan nécessite l’environnement logiciel suivant :</p>
+    <table>
+      <tr>
+        <td><strong>Composant</strong></td>
+        <td><strong>Version / Détail</strong></td>
+        <td><strong>Justification</strong></td>
+      </tr>
+      <tr>
+        <td>Node.js SDK</td>
+        <td>Stable LTS (v18.x ou v20.x)</td>
+        <td>Environnement d’exécution performant côté serveur.</td>
+      </tr>
+      <tr>
+        <td>Express.js</td>
+        <td>v4.18.x</td>
+        <td>Framework d’API REST robuste et léger.</td>
+      </tr>
+      <tr>
+        <td>React</td>
+        <td>v18.x</td>
+        <td>Bibliothèque web pour l’interface de caisse et d’administration.</td>
+      </tr>
+      <tr>
+        <td>React Native / Expo</td>
+        <td>Expo SDK v49 ou v50</td>
+        <td>Framework mobile pour serveurs et cuisine.</td>
+      </tr>
+      <tr>
+        <td>Sequelize ORM</td>
+        <td>v6.x</td>
+        <td>Modélisation relationnelle et gestion de transactions SQL.</td>
+      </tr>
+      <tr>
+        <td>MySQL</td>
+        <td>8.0 (InnoDB)</td>
+        <td>Transactions ACID et verrous transactionnels concurrentiels.</td>
+      </tr>
+      <tr>
+        <td>Tailwind CSS</td>
+        <td>v3.x</td>
+        <td>Style d’interface web moderne et réactif.</td>
+      </tr>
+      <tr>
+        <td>SQLite</td>
+        <td>Local (Développement)</td>
+        <td>Moteur de base léger sans configuration pour les tests.</td>
+      </tr>
+    </table>
+    <p id="loc-73">7.2 Méthode de Déploiement</p>
+    <p>Le backend de l’application REST API doit être lancé en mode réseau local LAN pour être accessible par tous les terminaux de l’établissement :</p>
+    <ol>
+      <li value="1">
+        <p><strong>Démarrage du Backend Node/Express (LAN)</strong> :</p>
+        <ul>
+          <li>Configurez le serveur local avec une adresse IP locale fixe (ex : <code>192.168.1.50</code>).</li>
+          <li>Lancez le serveur Node.js sur l’hôte <code>0.0.0.0</code> :</li>
+        </ul>
+        <pre><code data-lang="bash"><span style="color: #4b69c6">cd</span> server<br><span style="color: #4b69c6">npm</span> install<br><span style="color: #4b69c6">node</span> app.js --host<span style="color: #d73948">=</span>0.0.0.0 --port<span style="color: #d73948">=</span>5000</code></pre>
+      </li>
+      <li value="2">
+        <p><strong>Démarrage du Frontend React (LAN)</strong> :</p>
+        <ul>
+          <li>Lancez le serveur de développement web :</li>
+        </ul>
+        <pre><code data-lang="bash"><span style="color: #4b69c6">cd</span> client<br><span style="color: #4b69c6">npm</span> install<br><span style="color: #4b69c6">npm</span> run dev<span style="color: #d73948"> --</span> --host=0.0.0.0 --port=3000</code></pre>
+      </li>
+      <li value="3">
+        <p><strong>Démarrage de l’Application Mobile (LAN)</strong> :</p>
+        <ul>
+          <li>Lancez le serveur Expo en configurant l’IP du serveur local :</li>
+        </ul>
+        <pre><code data-lang="bash"><span style="color: #4b69c6">cd</span> mobile<br><span style="color: #4b69c6">npx</span> expo start --clear</code></pre>
+      </li>
+    </ol>
+    <p id="loc-74">7.3 Comptes de Démonstration (Tenant : Resto Tétouan)</p>
+    <p>Pour évaluer l’application lors des phases d’essais sur site, les comptes de tests prédéfinis suivants ont été intégrés en base :</p>
+    <table>
+      <tr>
+        <td><strong>Nom d’utilisateur</strong></td>
+        <td><strong>Mot de passe</strong></td>
+        <td><strong>Rôle</strong></td>
+        <td><strong>Description</strong></td>
+      </tr>
+      <tr>
+        <td>admin_test</td>
+        <td>admin123</td>
+        <td>admin</td>
+        <td>Accès au tableau de bord, aux graphes et CRUD.</td>
+      </tr>
+      <tr>
+        <td>waiter_test</td>
+        <td>waiter123</td>
+        <td>waiter</td>
+        <td>Accès à la prise de commande mobile et plan de table.</td>
+      </tr>
+      <tr>
+        <td>kitchen_test</td>
+        <td>kitchen123</td>
+        <td>kitchen</td>
+        <td>Accès à la console cuisine KDS murale.</td>
+      </tr>
+      <tr>
+        <td>cashier_test</td>
+        <td>cashier123</td>
+        <td>cashier</td>
+        <td>Accès aux sessions de caisse et facturation web.</td>
+      </tr>
+    </table>
+    <div id="loc-75">
+      <p>8. Points Forts, Difficultés et Perspectives</p>
+    </div>
+    <p id="loc-76">8.1 Points Forts du Code</p>
+    <p id="loc-77">8.1.1 Robustesse du Lock Table SQL</p>
+    <p>L’utilisation de verrous exclusifs dans les transactions SQL garantit l’intégrité absolue des commandes de table, bloquant momentanément les accès concurrentiels conflictuels.</p>
+    <p id="loc-78">8.1.2 Architecture Auth Découplée</p>
+    <p>Le middleware d’autorisation découplé intercepte séparément les requêtes API, assurant une protection efficace contre les accès non autorisés et simplifiant la maintenance.</p>
+    <p id="loc-79">8.1.3 Gestion d’État et Performance (Caisse &amp; Mobile)</p>
+    <p>La centralisation du contexte applicatif de session et l’attachement d’intercepteurs réseau permettent une réactivité immédiate de l’interface sous 1.0 seconde.</p>
+    <p id="loc-80">8.1.4 Dualité REST + ESC/POS dans PrinterProvider</p>
+    <p>La combinaison de validations d’encaissement via HTTP et de transmission d’instructions binaires sur sockets TCP vers le port d’impression réseau fiabilise l’édition des reçus physiques.</p>
+    <p id="loc-81">8.2 Difficultés Rencontrées et Solutions</p>
+    <p>Le tableau ci-dessous synthétise les obstacles rencontrés lors du développement et les choix d’ingénierie adoptés pour les surmonter :</p>
+    <table>
+      <tr>
+        <td><strong>Difficulté</strong></td>
+        <td><strong>Module</strong></td>
+        <td><strong>Solution adoptée</strong></td>
+        <td><strong>Résultat</strong></td>
+      </tr>
+      <tr>
+        <td>Déconnexion après F5</td>
+        <td>Auth / Admin</td>
+        <td>Rechargement automatique du jeton local dans useEffect.</td>
+        <td>Résolu — Session active maintenue.</td>
+      </tr>
+      <tr>
+        <td>Doubles encaissements de tickets</td>
+        <td>Caisse</td>
+        <td>Clé d’idempotence unique stockée en base de données.</td>
+        <td>Résolu — Aucun ticket double en caisse.</td>
+      </tr>
+      <tr>
+        <td>Rupture de stock invisible en salle</td>
+        <td>Catalogue</td>
+        <td>Mise en place d’un polling de rafraîchissement.</td>
+        <td>Résolu — Plats en rupture grisés instantanément.</td>
+      </tr>
+      <tr>
+        <td>Erreur CORS lors de l’impression</td>
+        <td>Impression</td>
+        <td>Configuration du sous-réseau local autorisée CORS.</td>
+        <td>Résolu — Impression réseau fonctionnelle.</td>
+      </tr>
+    </table>
+    <p id="loc-82">8.3 Pistes d’Amélioration</p>
+    <p>Pour faire évoluer l’application « Resto Tétouan POS » à l’avenir, nous prévoyons les améliorations suivantes :</p>
+    <ul>
+      <li><strong>Impression Bluetooth</strong> : Permettre l’impression de notes provisoires directement depuis le smartphone des serveurs via imprimantes portatives de ceinture.</li>
+      <li><strong>QR Code commande table</strong> : Intégrer un portail web externe pour commander par scan de QR Code sur table.</li>
+      <li><strong>Hébergement Cloud (SaaS)</strong> : Faire évoluer le backend Express pour supporter une architecture multi-tenant et louer l’application à d’autres restaurants.</li>
+    </ul>
+    <div id="loc-83">
+      <p>Conclusion Générale &amp; Perspectives</p>
+    </div>
+    <p id="loc-84">Conclusion Générale</p>
+    <p>La réalisation de ce projet de fin d’études a permis de concevoir et de développer une solution complète de Point de Vente et de Kitchen Display System (POS/KDS) répondant précisément aux besoins de modernisation de l’établissement <strong>Resto Tétouan</strong>. Le déploiement de cette plateforme logicielle a permis d’éliminer définitivement l’usage archaïque du carnet de commandes papier, de supprimer les allers-retours répétitifs des serveurs en salle, de réduire de manière significative les erreurs de préparation en cuisine et de sécuriser les flux de recettes financières au poste d’encaissement grâce à un contrôle strict des ouvertures et clôtures de sessions de caisse.</p>
+    <p>Sur le plan technique, ce projet a constitué une excellente opportunité de consolidation et de mise en pratique des compétences acquises lors de ma formation au sein du <strong>ISMO Tétouan</strong> (Filière Développement Digital — Option Web Full Stack). La mise en œuvre d’une architecture découplée m’a permis d’appréhender les problématiques d’intégration client-serveur, de sécurisation d’API REST par jetons JWT, de modélisation relationnelle MySQL sous contraintes de performance et de développement mobile cross-platform avec React Native (Expo). L’utilisation de la méthodologie Scrum, rythmée par des sprints hebdomadaires, a été essentielle pour structurer l’avancement du projet, intégrer les retours réguliers de mon tuteur de stage Mr. <strong>Youssef Erradi</strong> et bénéficier du suivi pédagogique avisé de mon encadrant académique Mr. <strong>Oussama Rahmouni</strong>.</p>
+    <div id="loc-85">
+      <p>Bibliographie et Webographie</p>
+    </div>
+    <p id="loc-86">Documentation Technique Officielle</p>
+    <ul>
+      <li><strong>Node.js &amp; Express.js Documentation</strong> : <em><a href="https://nodejs.org/en/docs/">https://nodejs.org/en/docs/</a></em></li>
+      <li><strong>React.js Reference Guide</strong> : <em><a href="https://react.dev/reference/react">https://react.dev/reference/react</a></em></li>
+      <li><strong>Sequelize ORM Documentation</strong> : <em><a href="https://sequelize.org/docs/v6/">https://sequelize.org/docs/v6/</a></em></li>
+      <li><strong>Tailwind CSS Documentation</strong> : <em><a href="https://tailwindcss.com/docs">https://tailwindcss.com/docs</a></em></li>
+      <li><strong>Vite.js Configuration Guide</strong> : <em><a href="https://vitejs.dev/guide/">https://vitejs.dev/guide/</a></em></li>
+      <li><strong>Expo &amp; React Native Documentation</strong> : <em><a href="https://docs.expo.dev/">https://docs.expo.dev/</a></em></li>
+      <li><strong>Axios HTTP Client Guide</strong> : <em><a href="https://axios-http.com/docs/intro">https://axios-http.com/docs/intro</a></em></li>
+      <li><strong>React Router v6 Documentation</strong> : <em><a href="https://reactrouter.com/en/main">https://reactrouter.com/en/main</a></em></li>
+      <li><strong>PM2 Process Manager Guide</strong> : <em><a href="https://pm2.keymetrics.io/docs/usage/quick-start/">https://pm2.keymetrics.io/docs/usage/quick-start/</a></em></li>
+      <li><strong>Recharts Library Documentation</strong> : <em><a href="https://recharts.org/en-US/">https://recharts.org/en-US/</a></em></li>
+      <li><strong>jsPDF and jsPDF-AutoTable guides</strong> : <em><a href="https://github.com/simonbengtsson/jspdf-autotable">https://github.com/simonbengtsson/jspdf-autotable</a></em></li>
+      <li><strong>Lucide Icons Reference</strong> : <em><a href="https://lucide.dev/icons">https://lucide.dev/icons</a></em></li>
+    </ul>
+    <div id="loc-87">
+      <p>Annexes</p>
+    </div>
+    <p id="loc-88">Annexe A – Liste des Endpoints d’API REST</p>
+    <table>
+      <tr>
+        <td><strong>Méthode</strong></td>
+        <td><strong>Endpoint</strong></td>
+        <td><strong>Description</strong></td>
+        <td><strong>Authentification</strong></td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/auth/login</td>
+        <td>Authentification et token</td>
+        <td>Aucune</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/auth/register</td>
+        <td>Création de compte employé</td>
+        <td>Administrateur</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/auth/me</td>
+        <td>Profil de l’utilisateur connecté</td>
+        <td>Oui (JWT)</td>
+      </tr>
+      <tr>
+        <td>GET</td>
+        <td>/api/menu/products</td>
+        <td>Catalogue complet des produits</td>
+        <td>Oui (JWT)</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/orders</td>
+        <td>Création d’une commande</td>
+        <td>Oui (JWT)</td>
+      </tr>
+      <tr>
+        <td>PUT</td>
+        <td>/api/orders/:id/status</td>
+        <td>Mise à jour (KDS / Caisse)</td>
+        <td>Oui (JWT)</td>
+      </tr>
+      <tr>
+        <td>POST</td>
+        <td>/api/payments</td>
+        <td>Enregistrement de paiement</td>
+        <td>Oui (JWT)</td>
+      </tr>
+    </table>
+    <p id="loc-89">Annexe B – Planification Gantt de Projet</p>
+    <table>
+      <tr>
+        <td><strong>Tâche</strong></td>
+        <td><strong>S1 (Sem 1)</strong></td>
+        <td><strong>S2 (Sem 2)</strong></td>
+        <td><strong>S3 (Sem 3)</strong></td>
+        <td><strong>S4 (Sem 4)</strong></td>
+      </tr>
+      <tr>
+        <td>Analyse &amp; Conception</td>
+        <td>██████</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Conception BDD (MySQL)</td>
+        <td>██████</td>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Développement Backend</td>
+        <td></td>
+        <td>██████</td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Développement Mobile App</td>
+        <td></td>
+        <td>██████</td>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Développement Web POS</td>
+        <td></td>
+        <td></td>
+        <td>██████</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Sécurisation &amp; Idempotence</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>██████</td>
+      </tr>
+      <tr>
+        <td>Validation &amp; Rédaction</td>
+        <td>░░░░░░</td>
+        <td>██████</td>
+        <td>██████</td>
+        <td>██████</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -34,6 +34,10 @@ const Order = sequelize.define('Order', {
     payment_method: {
         type: DataTypes.ENUM('cash', 'card', 'other'),
         allowNull: true,
+    },
+    ticket_number: {
+        type: DataTypes.STRING,
+        allowNull: true,
     }
 });
 
